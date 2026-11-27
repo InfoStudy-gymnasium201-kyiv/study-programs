@@ -1,0 +1,3612 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelForge 2D — Автономний Ігровий Рушій</title>
+  <style>
+    /* ==========================================================================
+       1. ЗМІННІ ТА БАЗОВІ СТИЛІ (ТЕМА В СТИЛІ VS CODE / GODOT)
+       ========================================================================== */
+    :root {
+      --bg-root: #18181b;
+      --bg-panel: #1e1e22;
+      --bg-panel-header: #25252b;
+      --bg-input: #2b2b33;
+      --bg-hover: #32323c;
+      --bg-active: #3b3b47;
+      --border-color: #33333d;
+      --accent-primary: #3b82f6;
+      --accent-primary-hover: #2563eb;
+      --accent-success: #10b981;
+      --accent-warning: #f59e0b;
+      --accent-danger: #ef4444;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-root);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Смуги прокрутки */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-panel);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #42424d;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #525260;
+    }
+
+    /* ==========================================================================
+       2. ВЕРХНЯ ПАНЕЛЬ ІНСТРУМЕНТІВ (TOOLBAR)
+       ========================================================================== */
+    .toolbar {
+      height: 48px;
+      background-color: var(--bg-panel-header);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+      color: var(--text-main);
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: white;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-root);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button {
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    button:hover {
+      background-color: var(--bg-hover);
+      border-color: #4b4b59;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 12px;
+    }
+
+    button.mode-btn:hover {
+      color: var(--text-main);
+      background: var(--bg-hover);
+    }
+
+    button.mode-btn.active {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(59, 130, 246, 0.4);
+    }
+
+    button.mode-btn.play-btn.active {
+      background-color: var(--accent-success);
+      box-shadow: 0 1px 4px rgba(16, 185, 129, 0.4);
+    }
+
+    button.btn-primary {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: white;
+      font-weight: 600;
+    }
+    button.btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    button.btn-export {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border: none;
+      color: white;
+      font-weight: 600;
+    }
+    button.btn-export:hover {
+      filter: brightness(1.1);
+    }
+
+    button.btn-danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    button.btn-danger:hover {
+      background-color: rgba(239, 68, 68, 0.2);
+      border-color: var(--accent-danger);
+      color: white;
+    }
+
+    /* ==========================================================================
+       3. ОСНОВНА РОБОЧА ОБЛАСТЬ (3 КОЛОНКИ)
+       ========================================================================== */
+    .workspace {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 48px);
+      overflow: hidden;
+    }
+
+    /* ЛІВА ПАНЕЛЬ: БІБЛІОТЕКА СПРАЙТІВ */
+    .panel-left {
+      width: 240px;
+      background-color: var(--bg-panel);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .panel-header {
+      height: 36px;
+      background-color: var(--bg-panel-header);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .asset-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .asset-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-input);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .asset-item:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .asset-item.selected {
+      background-color: var(--bg-active);
+      border-color: var(--accent-primary);
+    }
+
+    .asset-preview {
+      width: 32px;
+      height: 32px;
+      background-color: #121215;
+      background-image: linear-gradient(45deg, #1f1f24 25%, transparent 25%),
+        linear-gradient(-45deg, #1f1f24 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1f1f24 75%),
+        linear-gradient(-45deg, transparent 75%, #1f1f24 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+      border-radius: 4px;
+      border: 1px solid #3f3f46;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+
+    .asset-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .asset-name {
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .asset-tag {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-player {
+      background-color: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-weight: 700;
+      font-size: 9px;
+    }
+
+    .panel-footer {
+      padding: 8px;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-panel-header);
+    }
+
+    .panel-footer button {
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* ЦЕНТРАЛЬНА ОБЛАСТЬ: РОБОЧЕ ПОЛОТНО */
+    .canvas-area {
+      flex: 1;
+      background-color: #121215;
+      background-image: radial-gradient(#27272a 1px, transparent 1px);
+      background-size: 16px 16px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sub-toolbar {
+      min-height: 42px;
+      background-color: rgba(30, 30, 34, 0.92);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      z-index: 5;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-btn.active {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: white;
+    }
+
+    .palette-swatches {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.15);
+    }
+
+    .swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 1px #000;
+    }
+
+    .color-picker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-input);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+    }
+
+    input[type="color"] {
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .viewport-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow: auto;
+    }
+
+    .canvas-frame {
+      position: relative;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      border: 2px solid #3f3f46;
+      background-color: #09090b;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* ІГРОВИЙ HUD ТА ДІАЛОГИ ПІД ЧАС ТЕСТУ */
+    .game-hud-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hud-pill {
+      background: rgba(15, 15, 19, 0.85);
+      border: 2px solid #52525b;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    .hud-dialog {
+      background: rgba(15, 15, 19, 0.94);
+      border: 2px solid #e4e4e7;
+      border-radius: 6px;
+      padding: 12px 16px;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+      pointer-events: auto;
+    }
+
+    .hud-dialog-hint {
+      font-size: 10px;
+      color: #a1a1aa;
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    .game-end-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 10;
+      pointer-events: auto;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .game-end-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    /* QTE МІНІ-ГРА ПРИ ЗІТКНЕННІ З ВОРОГОМ */
+    .qte-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 10, 14, 0.86);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 9;
+      pointer-events: auto;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .qte-title {
+      color: #f87171;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .qte-key-box {
+      background: #18181b;
+      border: 3px solid #f59e0b;
+      color: #fde047;
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 800;
+      padding: 12px 24px;
+      border-radius: 10px;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.45);
+      animation: qtePulse 0.45s infinite alternate;
+    }
+
+    @keyframes qtePulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+
+    .qte-timer-track {
+      width: 220px;
+      height: 10px;
+      background: #27272a;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid #3f3f46;
+    }
+
+    .qte-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+      transition: width 0.04s linear;
+    }
+
+    /* ПРАВА ПАНЕЛЬ: ІНСПЕКТОР ВЛАСТИВОСТЕЙ */
+    .panel-right {
+      width: 300px;
+      background-color: var(--bg-panel);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .inspector-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .inspector-section {
+      background-color: var(--bg-panel-header);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 6px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent-primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 54px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    /* СПЛИВАЮЧЕ ПОВІДОМЛЕННЯ (TOAST) */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background-color: #27272a;
+      border: 1px solid #3f3f46;
+      border-left: 4px solid var(--accent-primary);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* АДАПТИВНІСТЬ ДЛЯ НЕВЕЛИКИХ ЕКРАНІВ */
+    @media (max-width: 960px) {
+      .panel-left {
+        width: 190px;
+      }
+      .panel-right {
+        width: 250px;
+      }
+      .brand span {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       1. ВЕРХНЯ ПАНЕЛЬ ІНСТРУМЕНТІВ (TOOLBAR)
+       ======================================================================== -->
+  <header class="toolbar">
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.4">
+        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+      </svg>
+      <span>PixelForge 2D</span>
+      <span class="brand-badge">ENGINE</span>
+    </div>
+
+    <div class="toolbar-group" role="tablist">
+      <button id="btnModeSprite" class="mode-btn active" title="Малювання спрайтів 16x16">
+        🎨 Редактор спрайтів
+      </button>
+      <button id="btnModeLevel" class="mode-btn" title="Побудова карти рівня">
+        🗺️ Редактор рівня
+      </button>
+      <button id="btnModePlay" class="mode-btn play-btn" title="Запустити та протестувати гру">
+        ▶️ Грати / Тест
+      </button>
+    </div>
+
+    <div class="toolbar-actions">
+      <button id="btnSaveJson" title="Зберегти весь проєкт у файл JSON">
+        💾 Зберегти (JSON)
+      </button>
+      <button id="btnLoadJson" title="Завантажити проєкт з файлу JSON">
+        📂 Завантажити
+      </button>
+      <input type="file" id="fileInputJson" accept=".json" class="hidden" />
+      <button id="btnExportHtml" class="btn-export" title="Створити автономний HTML-файл гри">
+        🚀 Експортувати гру як HTML
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       ОСНОВНИЙ РОБОЧИЙ ПРОСТІР (3 ПАНЕЛІ)
+       ======================================================================== -->
+  <main class="workspace">
+
+    <!-- 2. ЛІВА ПАНЕЛЬ: БІБЛІОТЕКА ОБ'ЄКТІВ / АСЕТІВ -->
+    <aside class="panel-left">
+      <div class="panel-header">
+        <span>Спрайти / Об'єкти</span>
+        <span id="spriteCountBadge">0</span>
+      </div>
+      <div id="assetList" class="asset-list"></div>
+      <div class="panel-footer">
+        <button id="btnNewSprite" class="btn-primary">+ Новий спрайт</button>
+      </div>
+    </aside>
+
+    <!-- 3. ЦЕНТРАЛЬНА ОБЛАСТЬ: РОБОЧЕ ПОЛОТНО -->
+    <section class="canvas-area">
+
+      <!-- Панель інструментів для Редактора Спрайтів -->
+      <div id="spriteSubToolbar" class="sub-toolbar">
+        <div class="tool-group">
+          <button class="tool-btn active" data-tool="pencil" title="Олівець (ЛКМ)">✏️ Олівець</button>
+          <button class="tool-btn" data-tool="eraser" title="Гумка (або ПКМ)">🧽 Гумка</button>
+          <button class="tool-btn" data-tool="bucket" title="Заливка області">🪣 Заливка</button>
+          <button class="tool-btn" data-tool="eyedropper" title="Піпетка">💧 Піпетка</button>
+          <button id="btnClearSprite" class="btn-danger" title="Очистити полотно спрайта">🗑️ Очистити</button>
+        </div>
+
+        <div class="tool-group">
+          <div id="paletteSwatches" class="palette-swatches"></div>
+          <div class="color-picker-wrap" title="Довільний колір">
+            <input type="color" id="customColorPicker" value="#ffffff" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Панель інструментів для Редактора Рівня -->
+      <div id="levelSubToolbar" class="sub-toolbar hidden">
+        <div class="tool-group">
+          <label for="selCurrentLevel" style="color: var(--text-main); font-weight: 600;">🗺️ Рівень:</label>
+          <select id="selCurrentLevel" style="width: auto; min-width: 140px;"></select>
+          <input type="text" id="inpLevelName" style="width: 130px;" placeholder="Назва рівня" title="Перейменувати поточний рівень" />
+          <button id="btnAddLevel" class="btn-primary" title="Створити новий рівень">+ Рівень</button>
+          <button id="btnDeleteLevel" class="btn-danger" title="Видалити поточний рівень">🗑️ Видалити</button>
+        </div>
+        <div class="tool-group">
+          <label class="checkbox-row" style="margin-right: 4px;">
+            <input type="checkbox" id="chkShowGrid" checked />
+            Сітка
+          </label>
+          <div class="color-picker-wrap" title="Колір фону поточного рівня">
+            <span style="font-size: 11px; color: var(--text-muted);">Фон:</span>
+            <input type="color" id="levelBgColorPicker" value="#141824" />
+          </div>
+          <button id="btnClearLevel" class="btn-danger" title="Очистити тайли поточного рівня">🧹 Очистити</button>
+        </div>
+      </div>
+
+      <!-- Панель статусу для Режиму Гри -->
+      <div id="playSubToolbar" class="sub-toolbar hidden">
+        <div class="tool-group">
+          <span style="color: #34d399; font-weight: 600;">● Тестування гри</span>
+          <span id="playLevelLabel" style="color: var(--text-main); font-weight: 600; font-size: 12px;"></span>
+          <span style="color: var(--text-muted); font-size: 12px;">
+            | <b>WASD / Стрілки</b> — рух, <b>Space / E</b> — дія
+          </span>
+        </div>
+        <div class="tool-group">
+          <label class="checkbox-row" style="margin-right: 8px;">
+            <input type="checkbox" id="chkSoundEnabled" checked />
+            🔊 Звук
+          </label>
+          <button id="btnRestartGame">🔄 Перезапустити гру</button>
+        </div>
+      </div>
+
+      <!-- Контейнер полотна -->
+      <div class="viewport-wrapper" id="viewportWrapper">
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="mainCanvas"></canvas>
+
+          <!-- Ігровий HUD поверх Canvas -->
+          <div id="gameHud" class="game-hud-overlay hidden">
+            <div class="hud-top">
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <div class="hud-pill" id="hudScore">Очки: 0</div>
+                <div class="hud-pill" id="hudLevelName" style="font-size: 12px; color: #93c5fd;">Рівень 1</div>
+              </div>
+              <div class="hud-pill" id="hudHint" style="font-size: 11px; color: #a1a1aa;">WASD / Стрілки</div>
+            </div>
+
+            <div id="hudDialog" class="hud-dialog hidden">
+              <div id="hudDialogText">Текст діалогу</div>
+              <div class="hud-dialog-hint">[Натисніть Space або E, щоб продовжити]</div>
+            </div>
+          </div>
+
+          <!-- QTE-вікно бою з ворогом -->
+          <div id="qteOverlay" class="qte-overlay hidden">
+            <div class="qte-title" id="qteEnemyName">⚔️ НАПАД ВОРОГА!</div>
+            <div style="color: #e4e4e7; font-size: 13px;">Швидко натисніть клавішу руху:</div>
+            <div class="qte-key-box" id="qteTargetKey">⬆️ W / ↑</div>
+            <div class="qte-timer-track">
+              <div class="qte-timer-fill" id="qteTimerFill"></div>
+            </div>
+          </div>
+
+          <!-- Екран Перемоги / Поразки -->
+          <div id="gameEndModal" class="game-end-modal hidden">
+            <div id="gameEndTitle" class="game-end-title">ПЕРЕМОГА!</div>
+            <div id="gameEndSubtitle" style="color: var(--text-muted); font-size: 14px;">Ваш рахунок: 0</div>
+            <button id="btnModalRestart" class="btn-primary" style="padding: 10px 20px; font-size: 14px;">
+              🔄 Грати знову
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ПРАВА ПАНЕЛЬ: ІНСПЕКТОР ЛОГІКИ ТА ВЛАСТИВОСТЕЙ -->
+    <aside class="panel-right">
+      <div class="panel-header">
+        <span>Інспектор об'єкта</span>
+      </div>
+      <div id="inspectorContent" class="inspector-content">
+        <!-- Основні властивості -->
+        <div class="inspector-section">
+          <div class="section-title">Основне</div>
+          <div class="form-group">
+            <label for="inpSpriteName">Назва спрайту</label>
+            <input type="text" id="inpSpriteName" placeholder="Наприклад: Монета" />
+          </div>
+
+          <div class="form-group">
+            <label for="selSpriteType">Тип / Фізика</label>
+            <select id="selSpriteType">
+              <option value="player">🟢 Гравець (Керування персонажем)</option>
+              <option value="wall">🧱 Стіна (Твердий об'єкт)</option>
+              <option value="decor">🌿 Прохідний (Фон / Декор)</option>
+              <option value="trigger">⚡ Тригер / Інтерактивний об'єкт</option>
+              <option value="enemy">👾 Ворог (Переслідує гравця + QTE)</option>
+            </select>
+          </div>
+
+          <label class="checkbox-row" style="margin-top: 2px;">
+            <input type="checkbox" id="chkIsPlayer" />
+            <span>Призначити головним Гравцем</span>
+          </label>
+        </div>
+
+        <!-- Налаштування Ворога (AI та QTE-реакція) -->
+        <div id="enemySection" class="inspector-section hidden">
+          <div class="section-title" style="color: #f87171;">Поведінка ворога та QTE</div>
+
+          <div class="form-group">
+            <label for="inpEnemySpeed">Швидкість переслідування (тайлів/с)</label>
+            <input type="number" id="inpEnemySpeed" value="2.8" min="0.5" max="8" step="0.2" />
+          </div>
+
+          <div class="form-group">
+            <label for="inpEnemySight">Радіус виявлення гравця (тайлів)</label>
+            <input type="number" id="inpEnemySight" value="8" min="1" max="25" step="1" />
+          </div>
+
+          <div class="form-group">
+            <label for="inpEnemyQteTime">Час на реакцію в QTE (секунд)</label>
+            <input type="number" id="inpEnemyQteTime" value="1.5" min="0.4" max="5" step="0.1" />
+          </div>
+
+          <div class="form-group">
+            <label for="inpEnemyReward">Очки за перемогу над ворогом</label>
+            <input type="number" id="inpEnemyReward" value="20" step="5" />
+          </div>
+        </div>
+
+        <!-- Логіка взаємодії (для Тригерів та інших об'єктів) -->
+        <div id="logicSection" class="inspector-section">
+          <div class="section-title">Подія взаємодії (При контакті)</div>
+
+          <div class="form-group">
+            <label for="selTriggerActivation">Спосіб активації</label>
+            <select id="selTriggerActivation">
+              <option value="touch">При торканні (Зіткненні)</option>
+              <option value="interact">При натисканні Space / E поруч</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="inpScoreDelta">Дія 1: Змінити рахунок (Очки)</label>
+            <input type="number" id="inpScoreDelta" value="0" step="1" />
+          </div>
+
+          <div class="form-group">
+            <label for="txtDialogMsg">Дія 2: Повідомлення / Діалог</label>
+            <textarea id="txtDialogMsg" placeholder="Залиште порожнім, якщо діалог не потрібен..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="selAfterState">Дія 3: Стан об'єкта після події</label>
+            <select id="selAfterState">
+              <option value="none">Нічого не робити (Залишити)</option>
+              <option value="destroy">Знищити цей об'єкт</option>
+              <option value="transform">Перетворити на інший спрайт</option>
+            </select>
+          </div>
+
+          <div id="transformTargetGroup" class="form-group hidden">
+            <label for="selTransformTarget">Цільовий спрайт перетворення</label>
+            <select id="selTransformTarget"></select>
+          </div>
+
+          <div class="form-group">
+            <label for="selGameState">Дія 4: Стан гри / Перехід рівня</label>
+            <select id="selGameState">
+              <option value="none">Продовжувати гру</option>
+              <option value="next_level">➡️ Перейти на наступний рівень</option>
+              <option value="goto_level">🎯 Перейти на вказаний рівень</option>
+              <option value="win">🏆 Перемога (Екран перемоги)</option>
+              <option value="lose">💀 Поразка (Перезапуск гри)</option>
+            </select>
+          </div>
+
+          <div id="targetLevelGroup" class="form-group hidden">
+            <label for="selTargetLevel">Цільовий рівень для переходу</label>
+            <select id="selTargetLevel"></select>
+          </div>
+
+          <div class="form-group">
+            <label for="inpRequiredScore">Умова: Мінімум очок для активації</label>
+            <input type="number" id="inpRequiredScore" value="0" min="0" step="1" />
+          </div>
+
+          <div class="form-group">
+            <label for="txtLockedMsg">Повідомлення, якщо очок недостатньо</label>
+            <input type="text" id="txtLockedMsg" placeholder="Наприклад: Потрібно 30 очок!" />
+          </div>
+        </div>
+
+        <!-- Видалення спрайта -->
+        <div class="inspector-section">
+          <button id="btnDeleteSprite" class="btn-danger" style="width: 100%; justify-content: center;">
+            🗑️ Видалити цей спрайт
+          </button>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Спливаюче сповіщення -->
+  <div id="toast" class="toast">Повідомлення</div>
+
+  <script>
+    /* ==========================================================================
+       PIXELFORGE 2D — ПОВНИЙ КОД ІГРОВОГО РУШІЯ ТА РЕДАКТОРА
+       ========================================================================== */
+    (function () {
+      "use strict";
+
+      // Константи конфігурації сітки
+      const SPRITE_SIZE = 16; // 16x16 пікселів
+      const GRID_COLS = 20;   // 20 тайлів завширшки
+      const GRID_ROWS = 15;   // 15 тайлів заввишки
+
+      // Палітра популярних піксель-арт кольорів (PICO-8 / Sweetie-16)
+      const DEFAULT_PALETTE = [
+        "#000000", "#1d2b53", "#7e2553", "#008751",
+        "#ab5236", "#5f574f", "#c2c3c7", "#fff1e8",
+        "#ff004d", "#ffa300", "#ffec27", "#00e436",
+        "#29adff", "#83769c", "#ff77a8", "#ffccaa"
+      ];
+
+      // ========================================================================
+      // 1. ВБУДОВАНИЙ 8-БІТНИЙ СИНТЕЗАТОР ЗВУКУ (WEB AUDIO API)
+      // ========================================================================
+      const SoundEngine = {
+        ctx: null,
+        enabled: true,
+
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+        },
+
+        playTone(freq, type, duration, volume = 0.12, slideTo = null) {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            if (slideTo) {
+              osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+            }
+
+            gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+          } catch (e) {
+            // Ігноруємо помилки автозапуску аудіо до першого кліку
+          }
+        },
+
+        step() {
+          this.playTone(140, "triangle", 0.045, 0.05, 90);
+        },
+
+        pickup() {
+          this.playTone(587.33, "square", 0.08, 0.1);
+          setTimeout(() => this.playTone(880, "square", 0.14, 0.1), 65);
+        },
+
+        dialog() {
+          this.playTone(440, "sine", 0.06, 0.08, 520);
+        },
+
+        locked() {
+          this.playTone(160, "sawtooth", 0.15, 0.1, 110);
+        },
+
+        win() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, idx) => {
+            setTimeout(() => this.playTone(n, "square", 0.16, 0.11), idx * 100);
+          });
+        },
+
+        lose() {
+          const notes = [392.0, 349.23, 311.13, 261.63];
+          notes.forEach((n, idx) => {
+            setTimeout(() => this.playTone(n, "sawtooth", 0.18, 0.11), idx * 120);
+          });
+        },
+
+        qteAlert() {
+          this.playTone(300, "sawtooth", 0.08, 0.12, 620);
+          setTimeout(() => this.playTone(620, "square", 0.1, 0.12), 75);
+        },
+
+        qteSlash() {
+          this.playTone(780, "square", 0.07, 0.12, 1180);
+          setTimeout(() => this.playTone(1046.5, "triangle", 0.14, 0.12), 65);
+        }
+      };
+
+      // ========================================================================
+      // 2. СТАН ПРОЄКТУ ТА СТАРТОВИЙ ШАБЛОН (PRE-LOADED DEMO)
+      // ========================================================================
+      function createEmptyPixels() {
+        return Array.from({ length: SPRITE_SIZE }, () => Array(SPRITE_SIZE).fill(null));
+      }
+
+      // Допоміжна функція для створення піксель-арту з ASCII-схеми
+      function parseArt(rows, colorMap) {
+        const grid = createEmptyPixels();
+        for (let y = 0; y < SPRITE_SIZE; y++) {
+          const row = rows[y] || "";
+          for (let x = 0; x < SPRITE_SIZE; x++) {
+            const ch = row[x];
+            if (ch && colorMap[ch]) {
+              grid[y][x] = colorMap[ch];
+            }
+          }
+        }
+        return grid;
+      }
+
+      function createDefaultProject() {
+        // 1. Спрайт: Герой (Гравець)
+        const heroArt = parseArt([
+          "....RRRRRR......",
+          "...RRRRRRRR.....",
+          "...BBBSSBS......",
+          "..BSBSSSBS......",
+          "..BSBBSSSSB.....",
+          "..BBSSSSBBBB....",
+          "....SSSSSSS.....",
+          "...CCRRCCRR.....",
+          "..CCCRRCCRRR....",
+          "..CCCRRRRRRR....",
+          "..SSCRYYRRYY....",
+          "..SSSRRRRRRR....",
+          "..SS.RRRRRR.....",
+          ".....BBB.BBB....",
+          "....BBBB.BBBB...",
+          "................"
+        ], {
+          R: "#ff004d",
+          B: "#7e2553",
+          S: "#ffccaa",
+          C: "#29adff",
+          Y: "#ffec27"
+        });
+
+        // 2. Спрайт: Цегляна стіна
+        const wallArt = parseArt([
+          "BBBBBBBBBBBBBBBB",
+          "RRRRRRWRRRRRRRWR",
+          "RRRRRRWRRRRRRRWR",
+          "RRRRRRWRRRRRRRWR",
+          "WWWWWWWWWWWWWWWW",
+          "RRRWRRRRRRRWRRRR",
+          "RRRWRRRRRRRWRRRR",
+          "RRRWRRRRRRRWRRRR",
+          "WWWWWWWWWWWWWWWW",
+          "RRRRRRWRRRRRRRWR",
+          "RRRRRRWRRRRRRRWR",
+          "RRRRRRWRRRRRRRWR",
+          "WWWWWWWWWWWWWWWW",
+          "RRRWRRRRRRRWRRRR",
+          "RRRWRRRRRRRWRRRR",
+          "BBBBBBBBBBBBBBBB"
+        ], {
+          R: "#ab5236",
+          W: "#5f574f",
+          B: "#1d2b53"
+        });
+
+        // 3. Спрайт: Золота монета
+        const coinArt = parseArt([
+          "................",
+          ".....YYYYYY.....",
+          "....YOOOOOOY....",
+          "...YOYYYYYYOY...",
+          "...YOYWWWWYOY...",
+          "..YOYWYYYYYOOY..",
+          "..YOYWYYYYYOOY..",
+          "..YOYWYYYYYOOY..",
+          "..YOYWYYYYYOOY..",
+          "..YOYWYYYYYOOY..",
+          "..YOYWYYYYYOOY..",
+          "...YOYWWWWYOY...",
+          "...YOYYYYYYOY...",
+          "....YOOOOOOY....",
+          ".....YYYYYY.....",
+          "................"
+        ], {
+          Y: "#ffec27",
+          O: "#ffa300",
+          W: "#fff1e8"
+        });
+
+        // 4. Спрайт: Портал / Скриня
+        const portalArt = parseArt([
+          "....PPPPPPPP....",
+          "...PCCCCCCCCP...",
+          "..PCWWWWWWWWCP..",
+          ".PCWPPPPPPPPWCP.",
+          ".PCWPCCCCCCPWCP.",
+          ".PCWPCWWWWCPWCP.",
+          ".PCWPCPPPPC PWCP",
+          ".PCWPCPWWPCPWCP.",
+          ".PCWPCPWWPCPWCP.",
+          ".PCWPCPPPPC PWCP",
+          ".PCWPCWWWWCPWCP.",
+          ".PCWPCCCCCCPWCP.",
+          ".PCWPPPPPPPPWCP.",
+          "..PCWWWWWWWWCP..",
+          "...PCCCCCCCCP...",
+          "....PPPPPPPP...."
+        ], {
+          P: "#7e2553",
+          C: "#29adff",
+          W: "#fff1e8"
+        });
+
+        // 5. Спрайт: Привид-переслідувач (Ворог)
+        const enemyArt = parseArt([
+          "................",
+          ".....RRRRRR.....",
+          "...RRRRRRRRRR...",
+          "..RRRRRRRRRRRR..",
+          "..RRWWWRRWWWRR..",
+          ".RRRWWBRRWWBRRR.",
+          ".RRRWWBRRWWBRRR.",
+          ".RRRRRRRRRRRRRR.",
+          ".RRRRRBBBBBRRRR.",
+          ".RRRRBYYYYYBRRR.",
+          ".RRRRRBBBBBRRRR.",
+          ".RRRRRRRRRRRRRR.",
+          ".RRRRRRRRRRRRRR.",
+          ".RRR.RRRRRR.RRR.",
+          ".RR...RRRR...RR.",
+          "................"
+        ], {
+          R: "#ff004d",
+          W: "#fff1e8",
+          B: "#000000",
+          Y: "#ffec27"
+        });
+
+        // Створення тестової карти Рівня 1 (20x15)
+        const level1Grid = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
+
+        for (let x = 0; x < GRID_COLS; x++) {
+          level1Grid[0][x] = "spr_wall";
+          level1Grid[GRID_ROWS - 1][x] = "spr_wall";
+        }
+        for (let y = 0; y < GRID_ROWS; y++) {
+          level1Grid[y][0] = "spr_wall";
+          level1Grid[y][GRID_COLS - 1] = "spr_wall";
+        }
+
+        for (let y = 1; y <= 9; y++) level1Grid[y][5] = "spr_wall";
+        for (let y = 5; y <= 13; y++) level1Grid[y][10] = "spr_wall";
+        for (let y = 1; y <= 9; y++) level1Grid[y][14] = "spr_wall";
+
+        level1Grid[2][2] = "spr_hero";
+        level1Grid[12][2] = "spr_coin";
+        level1Grid[2][8] = "spr_coin";
+        level1Grid[12][12] = "spr_coin";
+        level1Grid[11][7] = "spr_enemy";
+        level1Grid[7][17] = "spr_portal";
+
+        // Створення тестової карти Рівня 2 (20x15)
+        const level2Grid = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
+        for (let x = 0; x < GRID_COLS; x++) {
+          level2Grid[0][x] = "spr_wall";
+          level2Grid[GRID_ROWS - 1][x] = "spr_wall";
+        }
+        for (let y = 0; y < GRID_ROWS; y++) {
+          level2Grid[y][0] = "spr_wall";
+          level2Grid[y][GRID_COLS - 1] = "spr_wall";
+        }
+        for (let x = 3; x <= 16; x++) {
+          if (x !== 10) level2Grid[5][x] = "spr_wall";
+          if (x !== 6 && x !== 14) level2Grid[9][x] = "spr_wall";
+        }
+        level2Grid[2][2] = "spr_hero";
+        level2Grid[2][17] = "spr_coin";
+        level2Grid[7][10] = "spr_coin";
+        level2Grid[12][3] = "spr_coin";
+        level2Grid[7][14] = "spr_enemy";
+        level2Grid[12][17] = "spr_trophy";
+
+        return {
+          title: "Моя перша гра",
+          cols: GRID_COLS,
+          rows: GRID_ROWS,
+          sprites: [
+            {
+              id: "spr_hero",
+              name: "Герой",
+              type: "player",
+              pixels: heroArt,
+              logic: {
+                activation: "touch",
+                scoreDelta: 0,
+                dialog: "",
+                afterState: "none",
+                transformTo: "",
+                gameState: "none",
+                targetLevelId: "",
+                requiredScore: 0,
+                lockedMsg: ""
+              }
+            },
+            {
+              id: "spr_wall",
+              name: "Цегляна стіна",
+              type: "wall",
+              pixels: wallArt,
+              logic: {
+                activation: "touch",
+                scoreDelta: 0,
+                dialog: "",
+                afterState: "none",
+                transformTo: "",
+                gameState: "none",
+                targetLevelId: "",
+                requiredScore: 0,
+                lockedMsg: ""
+              }
+            },
+            {
+              id: "spr_coin",
+              name: "Золота монета",
+              type: "trigger",
+              pixels: coinArt,
+              logic: {
+                activation: "touch",
+                scoreDelta: 10,
+                dialog: "Ви знайшли золоту монету! (+10 очок)",
+                afterState: "destroy",
+                transformTo: "",
+                gameState: "none",
+                targetLevelId: "",
+                requiredScore: 0,
+                lockedMsg: ""
+              }
+            },
+            {
+              id: "spr_portal",
+              name: "Портал на 2-й рівень",
+              type: "trigger",
+              pixels: portalArt,
+              logic: {
+                activation: "touch",
+                scoreDelta: 0,
+                dialog: "Портал відкрито! Перехід на наступний рівень...",
+                afterState: "none",
+                transformTo: "",
+                gameState: "next_level",
+                targetLevelId: "",
+                requiredScore: 30,
+                lockedMsg: "Портал зачинено! Зберіть щонайменше 30 очок (3 монети)."
+              }
+            },
+            {
+              id: "spr_trophy",
+              name: "Фінальний портал",
+              type: "trigger",
+              pixels: portalArt,
+              logic: {
+                activation: "touch",
+                scoreDelta: 0,
+                dialog: "Ви пройшли всі рівні! Вітаємо з перемогою!",
+                afterState: "none",
+                transformTo: "",
+                gameState: "win",
+                targetLevelId: "",
+                requiredScore: 60,
+                lockedMsg: "Зберіть усі монети на обох рівнях (потрібно 60 очок)!"
+              }
+            },
+            {
+              id: "spr_enemy",
+              name: "Темний привид",
+              type: "enemy",
+              pixels: enemyArt,
+              enemyConfig: {
+                speed: 2.8,
+                sightRadius: 8,
+                qteDuration: 1.5,
+                rewardScore: 20
+              },
+              logic: {
+                activation: "touch",
+                scoreDelta: 0,
+                dialog: "",
+                afterState: "none",
+                transformTo: "",
+                gameState: "none",
+                targetLevelId: "",
+                requiredScore: 0,
+                lockedMsg: ""
+              }
+            }
+          ],
+          levels: [
+            {
+              id: "lvl_1",
+              name: "Рівень 1: Лабіринт",
+              bgColor: "#141824",
+              grid: level1Grid
+            },
+            {
+              id: "lvl_2",
+              name: "Рівень 2: Зал скарбів",
+              bgColor: "#1b1426",
+              grid: level2Grid
+            }
+          ]
+        };
+      }
+
+      // Глобальний стан застосунку
+      let project = createDefaultProject();
+      let isDirty = false; // Прапорець незбережених змін
+
+      const editorState = {
+        mode: "sprite", // 'sprite' | 'level' | 'play'
+        selectedSpriteId: "spr_hero",
+        selectedLevelId: "lvl_1",
+        tool: "pencil", // 'pencil' | 'eraser' | 'bucket' | 'eyedropper'
+        currentColor: "#ffec27",
+        showGrid: true,
+        isMouseDown: false,
+        mouseButton: 0
+      };
+
+      // Стан ігрового циклу (Runtime)
+      const runtime = {
+        running: false,
+        rafId: null,
+        lastTime: 0,
+        score: 0,
+        currentLevelIndex: 0,
+        levelGrid: [],
+        player: {
+          x: 2,
+          y: 2,
+          px: 2,
+          py: 2,
+          spriteId: "spr_hero",
+          facingX: 1,
+          facingY: 0,
+          stepTimer: 0
+        },
+        enemies: [],
+        qte: null,
+        keys: {},
+        activeDialog: null,
+        pendingAction: null,
+        gameOver: false,
+        triggeredCooldowns: new Set()
+      };
+
+      // ========================================================================
+      // 3. ПОСИЛАННЯ НА DOM-ЕЛЕМЕНТИ
+      // ========================================================================
+      const dom = {
+        btnModeSprite: document.getElementById("btnModeSprite"),
+        btnModeLevel: document.getElementById("btnModeLevel"),
+        btnModePlay: document.getElementById("btnModePlay"),
+        btnSaveJson: document.getElementById("btnSaveJson"),
+        btnLoadJson: document.getElementById("btnLoadJson"),
+        fileInputJson: document.getElementById("fileInputJson"),
+        btnExportHtml: document.getElementById("btnExportHtml"),
+
+        assetList: document.getElementById("assetList"),
+        spriteCountBadge: document.getElementById("spriteCountBadge"),
+        btnNewSprite: document.getElementById("btnNewSprite"),
+
+        spriteSubToolbar: document.getElementById("spriteSubToolbar"),
+        levelSubToolbar: document.getElementById("levelSubToolbar"),
+        playSubToolbar: document.getElementById("playSubToolbar"),
+
+        paletteSwatches: document.getElementById("paletteSwatches"),
+        customColorPicker: document.getElementById("customColorPicker"),
+        btnClearSprite: document.getElementById("btnClearSprite"),
+
+        selCurrentLevel: document.getElementById("selCurrentLevel"),
+        inpLevelName: document.getElementById("inpLevelName"),
+        btnAddLevel: document.getElementById("btnAddLevel"),
+        btnDeleteLevel: document.getElementById("btnDeleteLevel"),
+        chkShowGrid: document.getElementById("chkShowGrid"),
+        levelBgColorPicker: document.getElementById("levelBgColorPicker"),
+        btnClearLevel: document.getElementById("btnClearLevel"),
+
+        playLevelLabel: document.getElementById("playLevelLabel"),
+        chkSoundEnabled: document.getElementById("chkSoundEnabled"),
+        btnRestartGame: document.getElementById("btnRestartGame"),
+
+        viewportWrapper: document.getElementById("viewportWrapper"),
+        canvasFrame: document.getElementById("canvasFrame"),
+        mainCanvas: document.getElementById("mainCanvas"),
+
+        gameHud: document.getElementById("gameHud"),
+        hudScore: document.getElementById("hudScore"),
+        hudLevelName: document.getElementById("hudLevelName"),
+        hudHint: document.getElementById("hudHint"),
+        hudDialog: document.getElementById("hudDialog"),
+        hudDialogText: document.getElementById("hudDialogText"),
+
+        qteOverlay: document.getElementById("qteOverlay"),
+        qteEnemyName: document.getElementById("qteEnemyName"),
+        qteTargetKey: document.getElementById("qteTargetKey"),
+        qteTimerFill: document.getElementById("qteTimerFill"),
+
+        gameEndModal: document.getElementById("gameEndModal"),
+        gameEndTitle: document.getElementById("gameEndTitle"),
+        gameEndSubtitle: document.getElementById("gameEndSubtitle"),
+        btnModalRestart: document.getElementById("btnModalRestart"),
+
+        inpSpriteName: document.getElementById("inpSpriteName"),
+        selSpriteType: document.getElementById("selSpriteType"),
+        chkIsPlayer: document.getElementById("chkIsPlayer"),
+        enemySection: document.getElementById("enemySection"),
+        inpEnemySpeed: document.getElementById("inpEnemySpeed"),
+        inpEnemySight: document.getElementById("inpEnemySight"),
+        inpEnemyQteTime: document.getElementById("inpEnemyQteTime"),
+        inpEnemyReward: document.getElementById("inpEnemyReward"),
+        logicSection: document.getElementById("logicSection"),
+        selTriggerActivation: document.getElementById("selTriggerActivation"),
+        inpScoreDelta: document.getElementById("inpScoreDelta"),
+        txtDialogMsg: document.getElementById("txtDialogMsg"),
+        selAfterState: document.getElementById("selAfterState"),
+        transformTargetGroup: document.getElementById("transformTargetGroup"),
+        selTransformTarget: document.getElementById("selTransformTarget"),
+        selGameState: document.getElementById("selGameState"),
+        targetLevelGroup: document.getElementById("targetLevelGroup"),
+        selTargetLevel: document.getElementById("selTargetLevel"),
+        inpRequiredScore: document.getElementById("inpRequiredScore"),
+        txtLockedMsg: document.getElementById("txtLockedMsg"),
+        btnDeleteSprite: document.getElementById("btnDeleteSprite"),
+
+        toast: document.getElementById("toast")
+      };
+
+      const ctx = dom.mainCanvas.getContext("2d");
+
+      // ========================================================================
+      // 4. ДОПОМІЖНІ ФУНКЦІЇ ТА МЕНЕДЖМЕНТ ДАНИХ
+      // ========================================================================
+      function showToast(msg, borderColor = "#3b82f6") {
+        dom.toast.textContent = msg;
+        dom.toast.style.borderLeftColor = borderColor;
+        dom.toast.classList.add("show");
+        clearTimeout(dom.toast._timer);
+        dom.toast._timer = setTimeout(() => {
+          dom.toast.classList.remove("show");
+        }, 2600);
+      }
+
+      function markDirty() {
+        isDirty = true;
+      }
+
+      function getSelectedSprite() {
+        return project.sprites.find(s => s.id === editorState.selectedSpriteId) || project.sprites[0];
+      }
+
+      function getSpriteById(id) {
+        return project.sprites.find(s => s.id === id) || null;
+      }
+
+      function getCurrentLevel() {
+        return project.levels.find(l => l.id === editorState.selectedLevelId) || project.levels[0];
+      }
+
+      function createEmptyLevelGrid() {
+        return Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
+      }
+
+      // Призначення єдиного головного гравця
+      function setMainPlayerSprite(spriteId) {
+        project.sprites.forEach(s => {
+          if (s.id === spriteId) {
+            s.type = "player";
+          } else if (s.type === "player") {
+            s.type = "decor";
+          }
+        });
+        markDirty();
+      }
+
+      // Генерація міні-прев'ю спрайту на окремий Canvas
+      function renderSpriteToCanvas(sprite, targetCanvas, scale = 2) {
+        targetCanvas.width = SPRITE_SIZE * scale;
+        targetCanvas.height = SPRITE_SIZE * scale;
+        const tCtx = targetCanvas.getContext("2d");
+        tCtx.imageSmoothingEnabled = false;
+        tCtx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+
+        if (!sprite || !sprite.pixels) return;
+        for (let y = 0; y < SPRITE_SIZE; y++) {
+          for (let x = 0; x < SPRITE_SIZE; x++) {
+            const color = sprite.pixels[y][x];
+            if (color) {
+              tCtx.fillStyle = color;
+              tCtx.fillRect(x * scale, y * scale, scale, scale);
+            }
+          }
+        }
+      }
+
+      // ========================================================================
+      // 5. ОНОВЛЕННЯ ІНТЕРФЕЙСУ (БІБЛІОТЕКА СПРАЙТІВ ТА ІНСПЕКТОР)
+      // ========================================================================
+      function renderAssetList() {
+        dom.assetList.innerHTML = "";
+        dom.spriteCountBadge.textContent = project.sprites.length;
+
+        const typeLabels = {
+          player: "Гравець",
+          wall: "Стіна",
+          decor: "Прохідний",
+          trigger: "Тригер",
+          enemy: "👾 Ворог"
+        };
+
+        project.sprites.forEach(sprite => {
+          const item = document.createElement("div");
+          item.className = "asset-item" + (sprite.id === editorState.selectedSpriteId ? " selected" : "");
+
+          const preview = document.createElement("canvas");
+          preview.className = "asset-preview";
+          renderSpriteToCanvas(sprite, preview, 2);
+
+          const info = document.createElement("div");
+          info.className = "asset-info";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "asset-name";
+          nameEl.textContent = sprite.name || "Без назви";
+
+          const tagEl = document.createElement("div");
+          tagEl.className = "asset-tag";
+
+          if (sprite.type === "player") {
+            const badge = document.createElement("span");
+            badge.className = "badge-player";
+            badge.textContent = "ГРАВЕЦЬ";
+            tagEl.appendChild(badge);
+          } else {
+            tagEl.textContent = typeLabels[sprite.type] || sprite.type;
+          }
+
+          info.appendChild(nameEl);
+          info.appendChild(tagEl);
+          item.appendChild(preview);
+          item.appendChild(info);
+
+          item.addEventListener("click", () => {
+            editorState.selectedSpriteId = sprite.id;
+            renderAssetList();
+            syncInspectorFromSprite();
+            if (editorState.mode === "sprite") {
+              renderCanvas();
+            }
+          });
+
+          dom.assetList.appendChild(item);
+        });
+      }
+
+      function syncInspectorFromSprite() {
+        const sprite = getSelectedSprite();
+        if (!sprite) return;
+
+        dom.inpSpriteName.value = sprite.name;
+        dom.selSpriteType.value = sprite.type;
+        dom.chkIsPlayer.checked = sprite.type === "player";
+
+        // Перемикаємо секції інспектора залежно від типу об'єкта
+        const isPlayer = sprite.type === "player";
+        const isEnemy = sprite.type === "enemy";
+
+        dom.enemySection.classList.toggle("hidden", !isEnemy);
+        dom.logicSection.classList.toggle("hidden", isEnemy);
+        dom.logicSection.style.opacity = isPlayer ? "0.45" : "1";
+        dom.logicSection.style.pointerEvents = isPlayer ? "none" : "auto";
+
+        if (isEnemy) {
+          if (!sprite.enemyConfig) {
+            sprite.enemyConfig = { speed: 2.8, sightRadius: 8, qteDuration: 1.5, rewardScore: 20 };
+          }
+          dom.inpEnemySpeed.value = sprite.enemyConfig.speed ?? 2.8;
+          dom.inpEnemySight.value = sprite.enemyConfig.sightRadius ?? 8;
+          dom.inpEnemyQteTime.value = sprite.enemyConfig.qteDuration ?? 1.5;
+          dom.inpEnemyReward.value = sprite.enemyConfig.rewardScore ?? 20;
+        }
+
+        const logic = sprite.logic;
+        dom.selTriggerActivation.value = logic.activation || "touch";
+        dom.inpScoreDelta.value = logic.scoreDelta || 0;
+        dom.txtDialogMsg.value = logic.dialog || "";
+        dom.selAfterState.value = logic.afterState || "none";
+        dom.selGameState.value = logic.gameState || "none";
+        dom.inpRequiredScore.value = logic.requiredScore || 0;
+        dom.txtLockedMsg.value = logic.lockedMsg || "";
+
+        // Заповнюємо список цільових спрайтів для перетворення
+        dom.selTransformTarget.innerHTML = "";
+        project.sprites.forEach(s => {
+          if (s.id !== sprite.id) {
+            const opt = document.createElement("option");
+            opt.value = s.id;
+            opt.textContent = s.name;
+            dom.selTransformTarget.appendChild(opt);
+          }
+        });
+        if (logic.transformTo) {
+          dom.selTransformTarget.value = logic.transformTo;
+        }
+        dom.transformTargetGroup.classList.toggle("hidden", logic.afterState !== "transform");
+
+        // Заповнюємо список цільових рівнів для переходу
+        dom.selTargetLevel.innerHTML = "";
+        project.levels.forEach((lvl, idx) => {
+          const opt = document.createElement("option");
+          opt.value = lvl.id;
+          opt.textContent = `${idx + 1}. ${lvl.name}`;
+          dom.selTargetLevel.appendChild(opt);
+        });
+        if (logic.targetLevelId) {
+          dom.selTargetLevel.value = logic.targetLevelId;
+        }
+        dom.targetLevelGroup.classList.toggle("hidden", logic.gameState !== "goto_level");
+      }
+
+      function syncLevelToolbarUI() {
+        const currentLvl = getCurrentLevel();
+        if (!currentLvl) return;
+
+        dom.selCurrentLevel.innerHTML = "";
+        project.levels.forEach((lvl, idx) => {
+          const opt = document.createElement("option");
+          opt.value = lvl.id;
+          opt.textContent = `${idx + 1}. ${lvl.name}`;
+          dom.selCurrentLevel.appendChild(opt);
+        });
+
+        dom.selCurrentLevel.value = currentLvl.id;
+        dom.inpLevelName.value = currentLvl.name;
+        dom.levelBgColorPicker.value = currentLvl.bgColor || "#141824";
+      }
+
+      function initPaletteUI() {
+        dom.paletteSwatches.innerHTML = "";
+        DEFAULT_PALETTE.forEach(color => {
+          const swatch = document.createElement("div");
+          swatch.className = "swatch" + (color.toLowerCase() === editorState.currentColor.toLowerCase() ? " active" : "");
+          swatch.style.backgroundColor = color;
+          swatch.title = color;
+          swatch.addEventListener("click", () => {
+            editorState.currentColor = color;
+            dom.customColorPicker.value = color;
+            if (editorState.tool === "eraser" || editorState.tool === "eyedropper") {
+              setActiveTool("pencil");
+            }
+            updatePaletteSelection();
+          });
+          dom.paletteSwatches.appendChild(swatch);
+        });
+      }
+
+      function updatePaletteSelection() {
+        const swatches = dom.paletteSwatches.querySelectorAll(".swatch");
+        swatches.forEach(sw => {
+          sw.classList.toggle(
+            "active",
+            sw.title.toLowerCase() === editorState.currentColor.toLowerCase()
+          );
+        });
+      }
+
+      function setActiveTool(toolName) {
+        editorState.tool = toolName;
+        document.querySelectorAll(".tool-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tool === toolName);
+        });
+      }
+
+      // ========================================================================
+      // 6. ПЕРЕМИКАННЯ РЕЖИМІВ РОБОТИ (СПРАЙТИ / РІВЕНЬ / ГРА)
+      // ========================================================================
+      function setMode(newMode) {
+        if (editorState.mode === "play" && newMode !== "play") {
+          stopGameRuntime();
+        }
+
+        editorState.mode = newMode;
+
+        dom.btnModeSprite.classList.toggle("active", newMode === "sprite");
+        dom.btnModeLevel.classList.toggle("active", newMode === "level");
+        dom.btnModePlay.classList.toggle("active", newMode === "play");
+
+        dom.spriteSubToolbar.classList.toggle("hidden", newMode !== "sprite");
+        dom.levelSubToolbar.classList.toggle("hidden", newMode !== "level");
+        dom.playSubToolbar.classList.toggle("hidden", newMode !== "play");
+
+        dom.gameHud.classList.toggle("hidden", newMode !== "play");
+        dom.qteOverlay.classList.add("hidden");
+        dom.gameEndModal.classList.add("hidden");
+
+        resizeCanvasForMode();
+
+        if (newMode === "play") {
+          startGameRuntime();
+        } else {
+          renderCanvas();
+        }
+      }
+
+      function resizeCanvasForMode() {
+        const wrapperRect = dom.viewportWrapper.getBoundingClientRect();
+        const availW = Math.max(320, wrapperRect.width - 48);
+        const availH = Math.max(240, wrapperRect.height - 48);
+
+        if (editorState.mode === "sprite") {
+          const size = Math.min(availW, availH, 480);
+          const snappedSize = Math.floor(size / SPRITE_SIZE) * SPRITE_SIZE;
+          dom.mainCanvas.width = snappedSize;
+          dom.mainCanvas.height = snappedSize;
+        } else {
+          // Режим рівня або гри (співвідношення 20:15)
+          const tileW = Math.floor(availW / GRID_COLS);
+          const tileH = Math.floor(availH / GRID_ROWS);
+          const tileSize = Math.max(16, Math.min(tileW, tileH, 44));
+          dom.mainCanvas.width = GRID_COLS * tileSize;
+          dom.mainCanvas.height = GRID_ROWS * tileSize;
+        }
+        ctx.imageSmoothingEnabled = false;
+      }
+
+      // ========================================================================
+      // 7. РЕНДЕРИНГ ПОЛОТНА (РЕДАКТОР СПРАЙТІВ ТА РЕДАКТОР РІВНЯ)
+      // ========================================================================
+      function renderCanvas() {
+        ctx.imageSmoothingEnabled = false;
+        const w = dom.mainCanvas.width;
+        const h = dom.mainCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        if (editorState.mode === "sprite") {
+          renderSpriteEditorCanvas(w, h);
+        } else if (editorState.mode === "level") {
+          renderLevelEditorCanvas(w, h);
+        }
+      }
+
+      function renderSpriteEditorCanvas(w, h) {
+        const sprite = getSelectedSprite();
+        if (!sprite) return;
+
+        const cellSize = w / SPRITE_SIZE;
+
+        // Шаховий фон прозорості
+        for (let y = 0; y < SPRITE_SIZE; y++) {
+          for (let x = 0; x < SPRITE_SIZE; x++) {
+            ctx.fillStyle = (x + y) % 2 === 0 ? "#1c1c21" : "#24242b";
+            ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+
+            const pixelColor = sprite.pixels[y][x];
+            if (pixelColor) {
+              ctx.fillStyle = pixelColor;
+              ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+            }
+          }
+        }
+
+        // Тонка піксельна сітка
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 1; i < SPRITE_SIZE; i++) {
+          const pos = Math.round(i * cellSize) + 0.5;
+          ctx.moveTo(pos, 0);
+          ctx.lineTo(pos, h);
+          ctx.moveTo(0, pos);
+          ctx.lineTo(w, pos);
+        }
+        ctx.stroke();
+      }
+
+      function renderLevelEditorCanvas(w, h) {
+        const currentLvl = getCurrentLevel();
+        if (!currentLvl) return;
+
+        const tileSize = w / GRID_COLS;
+
+        // Фон поточного рівня
+        ctx.fillStyle = currentLvl.bgColor || "#141824";
+        ctx.fillRect(0, 0, w, h);
+
+        // Відмальовка всіх тайлів рівня
+        for (let row = 0; row < GRID_ROWS; row++) {
+          for (let col = 0; col < GRID_COLS; col++) {
+            const sprId = currentLvl.grid[row][col];
+            if (sprId) {
+              const sprite = getSpriteById(sprId);
+              if (sprite) {
+                drawSpriteAtTile(sprite, col * tileSize, row * tileSize, tileSize);
+              }
+            }
+          }
+        }
+
+        // Сітка рівня
+        if (editorState.showGrid) {
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let c = 1; c < GRID_COLS; c++) {
+            const x = Math.round(c * tileSize) + 0.5;
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+          }
+          for (let r = 1; r < GRID_ROWS; r++) {
+            const y = Math.round(r * tileSize) + 0.5;
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      function drawSpriteAtTile(sprite, destX, destY, tileSize) {
+        const pxSize = tileSize / SPRITE_SIZE;
+        for (let y = 0; y < SPRITE_SIZE; y++) {
+          for (let x = 0; x < SPRITE_SIZE; x++) {
+            const color = sprite.pixels[y][x];
+            if (color) {
+              ctx.fillStyle = color;
+              ctx.fillRect(
+                Math.floor(destX + x * pxSize),
+                Math.floor(destY + y * pxSize),
+                Math.ceil(pxSize),
+                Math.ceil(pxSize)
+              );
+            }
+          }
+        }
+      }
+
+      // ========================================================================
+      // 8. ОБРОБКА МАЛЮВАННЯ МИШЕЮ (СПРАЙТИ ТА РІВЕНЬ)
+      // ========================================================================
+      function floodFill(pixels, startX, startY, targetColor, replacementColor) {
+        if (targetColor === replacementColor) return;
+        const stack = [[startX, startY]];
+        while (stack.length > 0) {
+          const [x, y] = stack.pop();
+          if (x < 0 || x >= SPRITE_SIZE || y < 0 || y >= SPRITE_SIZE) continue;
+          if (pixels[y][x] !== targetColor) continue;
+
+          pixels[y][x] = replacementColor;
+          stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+        }
+      }
+
+      function handleCanvasPointer(e) {
+        if (editorState.mode === "play") return;
+
+        const rect = dom.mainCanvas.getBoundingClientRect();
+        const relX = e.clientX - rect.left;
+        const relY = e.clientY - rect.top;
+
+        if (editorState.mode === "sprite") {
+          const cellSize = dom.mainCanvas.width / SPRITE_SIZE;
+          const gx = Math.floor(relX / cellSize);
+          const gy = Math.floor(relY / cellSize);
+          if (gx < 0 || gx >= SPRITE_SIZE || gy < 0 || gy >= SPRITE_SIZE) return;
+
+          const sprite = getSelectedSprite();
+          if (!sprite) return;
+
+          // Права кнопка миші завжди працює як гумка
+          if (editorState.mouseButton === 2 || editorState.tool === "eraser") {
+            sprite.pixels[gy][gx] = null;
+          } else if (editorState.tool === "pencil") {
+            sprite.pixels[gy][gx] = editorState.currentColor;
+          } else if (editorState.tool === "bucket") {
+            const targetColor = sprite.pixels[gy][gx];
+            floodFill(sprite.pixels, gx, gy, targetColor, editorState.currentColor);
+          } else if (editorState.tool === "eyedropper") {
+            const picked = sprite.pixels[gy][gx];
+            if (picked) {
+              editorState.currentColor = picked;
+              dom.customColorPicker.value = picked;
+              updatePaletteSelection();
+              setActiveTool("pencil");
+            }
+          }
+
+          markDirty();
+          renderCanvas();
+          renderAssetList();
+        } else if (editorState.mode === "level") {
+          const currentLvl = getCurrentLevel();
+          if (!currentLvl) return;
+
+          const tileSize = dom.mainCanvas.width / GRID_COLS;
+          const col = Math.floor(relX / tileSize);
+          const row = Math.floor(relY / tileSize);
+          if (col < 0 || col >= GRID_COLS || row < 0 || row >= GRID_ROWS) return;
+
+          if (editorState.mouseButton === 2) {
+            // Права кнопка миші видаляє тайл
+            if (currentLvl.grid[row][col] !== null) {
+              currentLvl.grid[row][col] = null;
+              markDirty();
+              renderCanvas();
+            }
+          } else if (editorState.mouseButton === 0) {
+            const selected = getSelectedSprite();
+            if (!selected) return;
+
+            // Якщо це Гравець — гарантуємо, що він лише один на карті поточного рівня
+            if (selected.type === "player") {
+              for (let r = 0; r < GRID_ROWS; r++) {
+                for (let c = 0; c < GRID_COLS; c++) {
+                  if (currentLvl.grid[r][c] === selected.id) {
+                    currentLvl.grid[r][c] = null;
+                  }
+                }
+              }
+            }
+
+            if (currentLvl.grid[row][col] !== selected.id) {
+              currentLvl.grid[row][col] = selected.id;
+              markDirty();
+              renderCanvas();
+            }
+          }
+        }
+      }
+
+      dom.mainCanvas.addEventListener("contextmenu", e => e.preventDefault());
+
+      dom.mainCanvas.addEventListener("mousedown", e => {
+        editorState.isMouseDown = true;
+        editorState.mouseButton = e.button;
+        handleCanvasPointer(e);
+      });
+
+      window.addEventListener("mousemove", e => {
+        if (editorState.isMouseDown) {
+          handleCanvasPointer(e);
+        }
+      });
+
+      window.addEventListener("mouseup", () => {
+        editorState.isMouseDown = false;
+      });
+
+      // ========================================================================
+      // 9. ІГРОВИЙ ЦИКЛ ТА ФІЗИКА (RUNTIME ENGINE)
+      // ========================================================================
+      function loadLevelIntoRuntime(levelIndex) {
+        const clampedIdx = Math.max(0, Math.min(project.levels.length - 1, levelIndex));
+        runtime.currentLevelIndex = clampedIdx;
+        runtime.activeDialog = null;
+        runtime.pendingAction = null;
+        runtime.qte = null;
+        runtime.enemies = [];
+        runtime.triggeredCooldowns.clear();
+        dom.hudDialog.classList.add("hidden");
+        dom.qteOverlay.classList.add("hidden");
+
+        const levelObj = project.levels[clampedIdx];
+        if (!levelObj) return;
+
+        dom.hudLevelName.textContent = levelObj.name;
+        dom.playLevelLabel.textContent = `Активний: ${levelObj.name}`;
+
+        // Копіюємо сітку рівня для ігрової сесії
+        runtime.levelGrid = levelObj.grid.map(row => [...row]);
+
+        // Шукаємо стартову позицію Гравця та всіх Ворогів на цьому рівні
+        let foundPlayer = false;
+        const playerSprite = project.sprites.find(s => s.type === "player") || project.sprites[0];
+
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            const id = runtime.levelGrid[r][c];
+            const spr = getSpriteById(id);
+            if (!spr) continue;
+
+            if (spr.type === "player" && !foundPlayer) {
+              runtime.player.x = c;
+              runtime.player.y = r;
+              runtime.player.spriteId = spr.id;
+              runtime.levelGrid[r][c] = null; // Гравець рухається вільно поверх сітки
+              foundPlayer = true;
+            } else if (spr.type === "enemy") {
+              runtime.enemies.push({
+                id: "en_" + r + "_" + c + "_" + Math.random().toString(36).slice(2, 6),
+                spriteId: spr.id,
+                px: c,
+                py: r
+              });
+              runtime.levelGrid[r][c] = null; // Ворог стає динамічним агентом
+            }
+          }
+        }
+
+        if (!foundPlayer) {
+          runtime.player.x = 1;
+          runtime.player.y = 1;
+          runtime.player.spriteId = playerSprite ? playerSprite.id : null;
+        }
+
+        runtime.player.px = runtime.player.x;
+        runtime.player.py = runtime.player.y;
+        runtime.player.facingX = 0;
+        runtime.player.facingY = 1;
+      }
+
+      function startGameRuntime() {
+        stopGameRuntime();
+
+        runtime.running = true;
+        runtime.score = 0;
+        runtime.gameOver = false;
+        runtime.qte = null;
+        runtime.keys = {};
+
+        dom.qteOverlay.classList.add("hidden");
+        dom.gameEndModal.classList.add("hidden");
+        updateHudScore();
+
+        // Починаємо з рівня, який зараз відкритий у редакторі (або з 0-го)
+        const startIdx = Math.max(0, project.levels.findIndex(l => l.id === editorState.selectedLevelId));
+        loadLevelIntoRuntime(startIdx);
+
+        runtime.lastTime = performance.now();
+        runtime.rafId = requestAnimationFrame(gameLoop);
+      }
+
+      function stopGameRuntime() {
+        runtime.running = false;
+        if (runtime.rafId) {
+          cancelAnimationFrame(runtime.rafId);
+          runtime.rafId = null;
+        }
+      }
+
+      function updateHudScore() {
+        dom.hudScore.textContent = `Очки: ${runtime.score}`;
+      }
+
+      function showGameDialog(text, onDismiss = null) {
+        runtime.activeDialog = text;
+        runtime.pendingAction = onDismiss;
+        dom.hudDialogText.textContent = text;
+        dom.hudDialog.classList.remove("hidden");
+        SoundEngine.dialog();
+      }
+
+      function closeGameDialog() {
+        runtime.activeDialog = null;
+        dom.hudDialog.classList.add("hidden");
+        if (typeof runtime.pendingAction === "function") {
+          const fn = runtime.pendingAction;
+          runtime.pendingAction = null;
+          fn();
+        }
+      }
+
+      function finishGame(isWin) {
+        runtime.gameOver = true;
+        runtime.qte = null;
+        dom.qteOverlay.classList.add("hidden");
+        dom.gameEndTitle.textContent = isWin ? "🏆 ПЕРЕМОГА!" : "💀 ПОРАЗКА!";
+        dom.gameEndTitle.style.color = isWin ? "#34d399" : "#f87171";
+        dom.gameEndSubtitle.textContent = `Ваш фінальний рахунок: ${runtime.score}`;
+        dom.gameEndModal.classList.remove("hidden");
+        if (isWin) SoundEngine.win();
+        else SoundEngine.lose();
+      }
+
+      // ========================================================================
+      // СИСТЕМА ВОРОГІВ ТА QTE-РЕАКЦІЇ
+      // ========================================================================
+      const QTE_DIRECTIONS = [
+        { id: "up", label: "⬆️ ВГОРУ (W / ↑)", codes: ["ArrowUp", "KeyW"] },
+        { id: "down", label: "⬇️ ВНИЗ (S / ↓)", codes: ["ArrowDown", "KeyS"] },
+        { id: "left", label: "⬅️ ВЛІВО (A / ←)", codes: ["ArrowLeft", "KeyA"] },
+        { id: "right", label: "➡️ ВПРАВО (D / →)", codes: ["ArrowRight", "KeyD"] }
+      ];
+
+      function startEnemyQTE(enemyObj, enemySpr) {
+        const cfg = enemySpr.enemyConfig || { duration: 1.5, qteDuration: 1.5, rewardScore: 20 };
+        const duration = Math.max(0.4, Number(cfg.qteDuration) || 1.5);
+        const randomDir = QTE_DIRECTIONS[Math.floor(Math.random() * QTE_DIRECTIONS.length)];
+
+        runtime.qte = {
+          enemy: enemyObj,
+          sprite: enemySpr,
+          dir: randomDir,
+          totalTime: duration,
+          timeLeft: duration
+        };
+
+        // Скидаємо затиснуті клавіші, щоб випадкове утримання руху не спрацювало миттєво
+        runtime.keys = {};
+
+        dom.qteEnemyName.textContent = `⚔️ НАПАД: ${enemySpr.name.toUpperCase()}!`;
+        dom.qteTargetKey.textContent = randomDir.label;
+        dom.qteTimerFill.style.width = "100%";
+        dom.qteOverlay.classList.remove("hidden");
+        SoundEngine.qteAlert();
+      }
+
+      function resolveEnemyQTE(isSuccess) {
+        if (!runtime.qte) return;
+        const { enemy, sprite } = runtime.qte;
+        runtime.qte = null;
+        dom.qteOverlay.classList.add("hidden");
+
+        if (isSuccess) {
+          // Гравець встиг натиснути правильну клавішу — перемагає ворога!
+          runtime.enemies = runtime.enemies.filter(e => e.id !== enemy.id);
+          const reward = Number(sprite.enemyConfig?.rewardScore) || 0;
+          if (reward !== 0) {
+            runtime.score += reward;
+            updateHudScore();
+          }
+          SoundEngine.qteSlash();
+          showGameDialog(`⚔️ Блискавична реакція! Ви перемогли ворога «${sprite.name}»${reward ? ` (+${reward} очок)` : ""}!`);
+        } else {
+          // Гравець не встиг або натиснув не ту клавішу — поразка
+          finishGame(false);
+        }
+      }
+
+      function updateEnemies(dt) {
+        for (let i = 0; i < runtime.enemies.length; i++) {
+          const enemy = runtime.enemies[i];
+          const spr = getSpriteById(enemy.spriteId);
+          if (!spr) continue;
+
+          const cfg = spr.enemyConfig || { speed: 2.8, sightRadius: 8 };
+          const speed = Number(cfg.speed) || 2.8;
+          const sight = Number(cfg.sightRadius) || 8;
+
+          const diffX = runtime.player.px - enemy.px;
+          const diffY = runtime.player.py - enemy.py;
+          const dist = Math.hypot(diffX, diffY);
+
+          // Перевірка торкання до гравця
+          if (dist < 0.72) {
+            startEnemyQTE(enemy, spr);
+            return;
+          }
+
+          // Переслідування гравця, якщо він у радіусі виявлення
+          if (dist <= sight && dist > 0.01) {
+            const nx = diffX / dist;
+            const ny = diffY / dist;
+            const stepX = nx * speed * dt;
+            const stepY = ny * speed * dt;
+
+            if (!collidesWithWall(enemy.px + stepX, enemy.py)) {
+              enemy.px += stepX;
+            }
+            if (!collidesWithWall(enemy.px, enemy.py + stepY)) {
+              enemy.py += stepY;
+            }
+          }
+        }
+      }
+
+      // Перевірка AABB колізії зі стінами (хітбокс гравця трохи менший за 1x1 тайл для плавного проходження коридорів)
+      function collidesWithWall(px, py) {
+        const margin = 0.16;
+        const left = px + margin;
+        const right = px + 1 - margin;
+        const top = py + margin;
+        const bottom = py + 1 - margin;
+
+        // Межі карти
+        if (left < 0 || right > GRID_COLS || top < 0 || bottom > GRID_ROWS) {
+          return true;
+        }
+
+        const minCol = Math.floor(left);
+        const maxCol = Math.floor(right - 0.001);
+        const minRow = Math.floor(top);
+        const maxRow = Math.floor(bottom - 0.001);
+
+        for (let r = minRow; r <= maxRow; r++) {
+          for (let c = minCol; c <= maxCol; c++) {
+            const sprId = runtime.levelGrid[r][c];
+            if (sprId) {
+              const spr = getSpriteById(sprId);
+              if (spr && spr.type === "wall") {
+                return true;
+              }
+            }
+          }
+        }
+        return false;
+      }
+
+      // Активація події об'єкта на клітинці (row, col)
+      function triggerTileInteraction(row, col, sprite) {
+        const logic = sprite.logic;
+        if (!logic) return;
+
+        const cellKey = `${row},${col}`;
+        if (runtime.triggeredCooldowns.has(cellKey)) return;
+
+        // Перевірка умови необхідної кількості очок
+        const reqScore = Number(logic.requiredScore) || 0;
+        if (runtime.score < reqScore) {
+          runtime.triggeredCooldowns.add(cellKey);
+          setTimeout(() => runtime.triggeredCooldowns.delete(cellKey), 1200);
+          SoundEngine.locked();
+          const lockedText = logic.lockedMsg && logic.lockedMsg.trim()
+            ? logic.lockedMsg
+            : `Потрібно набрати ${reqScore} очок!`;
+          showGameDialog(lockedText);
+          return;
+        }
+
+        // Тимчасовий кулдаун, щоб не спрацьовувало 60 разів на секунду
+        runtime.triggeredCooldowns.add(cellKey);
+        setTimeout(() => runtime.triggeredCooldowns.delete(cellKey), 600);
+
+        // Дія 1: Зміна очок
+        const delta = Number(logic.scoreDelta) || 0;
+        if (delta !== 0) {
+          runtime.score += delta;
+          updateHudScore();
+          if (delta > 0) SoundEngine.pickup();
+        }
+
+        // Дія 2: Діалог
+        const hasDialog = logic.dialog && logic.dialog.trim() !== "";
+
+        // Дія 3: Стан об'єкта
+        if (logic.afterState === "destroy") {
+          runtime.levelGrid[row][col] = null;
+          if (delta === 0) SoundEngine.pickup();
+        } else if (logic.afterState === "transform" && logic.transformTo) {
+          runtime.levelGrid[row][col] = logic.transformTo;
+          if (delta === 0) SoundEngine.pickup();
+        }
+
+        // Функція виконання переходу між рівнями або завершення гри
+        const executeStateTransition = () => {
+          if (logic.gameState === "win") {
+            finishGame(true);
+          } else if (logic.gameState === "lose") {
+            finishGame(false);
+          } else if (logic.gameState === "next_level") {
+            if (runtime.currentLevelIndex + 1 < project.levels.length) {
+              SoundEngine.pickup();
+              loadLevelIntoRuntime(runtime.currentLevelIndex + 1);
+            } else {
+              finishGame(true);
+            }
+          } else if (logic.gameState === "goto_level" && logic.targetLevelId) {
+            const targetIdx = project.levels.findIndex(l => l.id === logic.targetLevelId);
+            if (targetIdx !== -1) {
+              SoundEngine.pickup();
+              loadLevelIntoRuntime(targetIdx);
+            }
+          }
+        };
+
+        // Якщо є діалог і перехід рівня/перемога — спершу показуємо діалог, а після закриття робимо перехід
+        if (hasDialog) {
+          showGameDialog(logic.dialog, executeStateTransition);
+        } else {
+          executeStateTransition();
+        }
+      }
+
+      // Перевірка взаємодій (при дотику або по клавіші дії)
+      function checkInteractions(isActionKeyPressed) {
+        const pCenterX = runtime.player.px + 0.5;
+        const pCenterY = runtime.player.py + 0.5;
+        const pCol = Math.floor(pCenterX);
+        const pRow = Math.floor(pCenterY);
+
+        // 1. Перевірка дотику до клітинок, які перетинає гравець
+        const minC = Math.max(0, Math.floor(runtime.player.px + 0.2));
+        const maxC = Math.min(GRID_COLS - 1, Math.floor(runtime.player.px + 0.8));
+        const minR = Math.max(0, Math.floor(runtime.player.py + 0.2));
+        const maxR = Math.min(GRID_ROWS - 1, Math.floor(runtime.player.py + 0.8));
+
+        for (let r = minR; r <= maxR; r++) {
+          for (let c = minC; c <= maxC; c++) {
+            const sprId = runtime.levelGrid[r][c];
+            if (!sprId) continue;
+            const spr = getSpriteById(sprId);
+            if (!spr) continue;
+
+            if (spr.type === "trigger" && spr.logic.activation === "touch") {
+              triggerTileInteraction(r, c, spr);
+            }
+          }
+        }
+
+        // 2. Перевірка інтерактивних об'єктів поруч при натисканні Space / E
+        if (isActionKeyPressed) {
+          const checkCoords = [
+            [pRow, pCol],
+            [pRow + runtime.player.facingY, pCol + runtime.player.facingX],
+            [pRow - 1, pCol],
+            [pRow + 1, pCol],
+            [pRow, pCol - 1],
+            [pRow, pCol + 1]
+          ];
+
+          for (const [r, c] of checkCoords) {
+            if (r >= 0 && r < GRID_ROWS && c >= 0 && c < GRID_COLS) {
+              const sprId = runtime.levelGrid[r][c];
+              if (!sprId) continue;
+              const spr = getSpriteById(sprId);
+              if (spr && spr.logic && spr.logic.activation === "interact") {
+                triggerTileInteraction(r, c, spr);
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      function updateGame(dt) {
+        if (runtime.gameOver || runtime.activeDialog) return;
+
+        // Якщо активний бій QTE — оновлюємо таймер реакції
+        if (runtime.qte) {
+          runtime.qte.timeLeft -= dt;
+          const pct = Math.max(0, (runtime.qte.timeLeft / runtime.qte.totalTime) * 100);
+          dom.qteTimerFill.style.width = `${pct}%`;
+          if (runtime.qte.timeLeft <= 0) {
+            resolveEnemyQTE(false);
+          }
+          return;
+        }
+
+        let dx = 0;
+        let dy = 0;
+        if (runtime.keys["ArrowUp"] || runtime.keys["KeyW"]) dy -= 1;
+        if (runtime.keys["ArrowDown"] || runtime.keys["KeyS"]) dy += 1;
+        if (runtime.keys["ArrowLeft"] || runtime.keys["KeyA"]) dx -= 1;
+        if (runtime.keys["ArrowRight"] || runtime.keys["KeyD"]) dx += 1;
+
+        if (dx !== 0 || dy !== 0) {
+          // Нормалізація діагонального руху
+          const len = Math.hypot(dx, dy);
+          dx /= len;
+          dy /= len;
+
+          runtime.player.facingX = Math.round(dx);
+          runtime.player.facingY = Math.round(dy);
+
+          const speedTilesPerSec = 5.5;
+          const moveX = dx * speedTilesPerSec * dt;
+          const moveY = dy * speedTilesPerSec * dt;
+
+          // Роздільний рух по осях X та Y для плавного ковзання вздовж стін
+          if (!collidesWithWall(runtime.player.px + moveX, runtime.player.py)) {
+            runtime.player.px += moveX;
+          }
+          if (!collidesWithWall(runtime.player.px, runtime.player.py + moveY)) {
+            runtime.player.py += moveY;
+          }
+
+          runtime.player.stepTimer += dt;
+          if (runtime.player.stepTimer >= 0.24) {
+            runtime.player.stepTimer = 0;
+            SoundEngine.step();
+          }
+        }
+
+        updateEnemies(dt);
+        if (!runtime.qte) {
+          checkInteractions(false);
+        }
+      }
+
+      function renderGame() {
+        const w = dom.mainCanvas.width;
+        const h = dom.mainCanvas.height;
+        const tileSize = w / GRID_COLS;
+        const currentLvl = project.levels[runtime.currentLevelIndex];
+
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = (currentLvl && currentLvl.bgColor) || "#141824";
+        ctx.fillRect(0, 0, w, h);
+
+        // Рендер об'єктів карти
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            const sprId = runtime.levelGrid[r][c];
+            if (sprId) {
+              const spr = getSpriteById(sprId);
+              if (spr) {
+                drawSpriteAtTile(spr, c * tileSize, r * tileSize, tileSize);
+              }
+            }
+          }
+        }
+
+        // Рендер Ворогів
+        for (const enemy of runtime.enemies) {
+          const enemySpr = getSpriteById(enemy.spriteId);
+          if (enemySpr) {
+            drawSpriteAtTile(
+              enemySpr,
+              enemy.px * tileSize,
+              enemy.py * tileSize,
+              tileSize
+            );
+          }
+        }
+
+        // Рендер Гравця
+        const playerSpr = getSpriteById(runtime.player.spriteId);
+        if (playerSpr) {
+          drawSpriteAtTile(
+            playerSpr,
+            runtime.player.px * tileSize,
+            runtime.player.py * tileSize,
+            tileSize
+          );
+        }
+      }
+
+      function gameLoop(timestamp) {
+        if (!runtime.running) return;
+        const dt = Math.min(0.05, (timestamp - runtime.lastTime) / 1000);
+        runtime.lastTime = timestamp;
+
+        updateGame(dt);
+        renderGame();
+
+        runtime.rafId = requestAnimationFrame(gameLoop);
+      }
+
+      // Клавіатурне керування в режимі гри
+      window.addEventListener("keydown", e => {
+        if (editorState.mode !== "play") return;
+
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+          e.preventDefault();
+        }
+
+        // Перехоплення натискань під час QTE-бою з ворогом
+        if (runtime.qte && !e.repeat) {
+          const allMoveCodes = ["ArrowUp", "KeyW", "ArrowDown", "KeyS", "ArrowLeft", "KeyA", "ArrowRight", "KeyD"];
+          if (allMoveCodes.includes(e.code)) {
+            const isCorrect = runtime.qte.dir.codes.includes(e.code);
+            resolveEnemyQTE(isCorrect);
+          }
+          return;
+        }
+
+        runtime.keys[e.code] = true;
+
+        if (e.code === "Space" || e.code === "KeyE") {
+          if (runtime.activeDialog) {
+            closeGameDialog();
+          } else if (!runtime.gameOver) {
+            checkInteractions(true);
+          }
+        }
+      });
+
+      window.addEventListener("keyup", e => {
+        runtime.keys[e.code] = false;
+      });
+
+      // ========================================================================
+      // 10. ЕКСПОРТ ГРИ В АВТОНОМНИЙ HTML-ФАЙЛ (STANDALONE PLAYER)
+      // ========================================================================
+      function exportStandaloneHtml() {
+        const serializedProject = JSON.stringify(project);
+        const safeTitle = (project.title || "My PixelForge Game").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+        const standaloneHtml = `<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeTitle}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background: #0d0d11;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .game-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+      border: 3px solid #27272a;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+    }
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pill {
+      background: rgba(12, 12, 16, 0.85);
+      border: 2px solid #52525b;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .dialog {
+      background: rgba(12, 12, 16, 0.95);
+      border: 2px solid #f4f4f5;
+      border-radius: 6px;
+      padding: 14px 18px;
+      font-family: monospace;
+      font-size: 15px;
+      line-height: 1.5;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+    }
+    .dialog-hint {
+      font-size: 11px;
+      color: #a1a1aa;
+      margin-top: 6px;
+      text-align: right;
+    }
+    .end-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+      padding: 20px;
+    }
+    .end-title { font-size: 34px; font-weight: 800; }
+    .qte-box {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 10, 14, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      padding: 20px;
+      z-index: 9;
+    }
+    .qte-key {
+      background: #18181b;
+      border: 3px solid #f59e0b;
+      color: #fde047;
+      font-family: monospace;
+      font-size: 26px;
+      font-weight: 800;
+      padding: 12px 24px;
+      border-radius: 10px;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.45);
+    }
+    .qte-bar {
+      width: 220px;
+      height: 10px;
+      background: #27272a;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid #3f3f46;
+    }
+    .qte-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+    }
+    button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background: #2563eb; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <canvas id="gameCanvas"></canvas>
+    <div class="hud">
+      <div class="hud-top">
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <div class="pill" id="scoreEl">Очки: 0</div>
+          <div class="pill" id="levelNameEl" style="font-size: 13px; color: #93c5fd;">Рівень 1</div>
+        </div>
+        <div class="pill" style="font-size: 12px; color: #a1a1aa;">WASD / Стрілки • Space / E</div>
+      </div>
+      <div id="dialogBox" class="dialog hidden">
+        <div id="dialogText"></div>
+        <div class="dialog-hint">[Натисніть Space або E]</div>
+      </div>
+    </div>
+    <div id="qteBox" class="qte-box hidden">
+      <div id="qteTitle" style="color: #f87171; font-size: 18px; font-weight: 800;">⚔️ НАПАД ВОРОГА!</div>
+      <div style="color: #e4e4e7; font-size: 14px;">Швидко натисніть клавішу руху:</div>
+      <div id="qteKey" class="qte-key">⬆️ W / ↑</div>
+      <div class="qte-bar"><div id="qteFill" class="qte-bar-fill"></div></div>
+    </div>
+    <div id="endScreen" class="end-screen hidden">
+      <div id="endTitle" class="end-title">ПЕРЕМОГА!</div>
+      <div id="endScore" style="color: #a1a1aa; font-size: 16px;">Рахунок: 0</div>
+      <button id="restartBtn">🔄 Грати знову</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const GAME_DATA = ${serializedProject};
+      const SPRITE_SIZE = 16;
+      const COLS = GAME_DATA.cols || 20;
+      const ROWS = GAME_DATA.rows || 15;
+
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const scoreEl = document.getElementById("scoreEl");
+      const levelNameEl = document.getElementById("levelNameEl");
+      const dialogBox = document.getElementById("dialogBox");
+      const dialogText = document.getElementById("dialogText");
+      const qteBox = document.getElementById("qteBox");
+      const qteTitle = document.getElementById("qteTitle");
+      const qteKey = document.getElementById("qteKey");
+      const qteFill = document.getElementById("qteFill");
+      const endScreen = document.getElementById("endScreen");
+      const endTitle = document.getElementById("endTitle");
+      const endScore = document.getElementById("endScore");
+      const restartBtn = document.getElementById("restartBtn");
+
+      const AudioEngine = {
+        ctx: null,
+        tone(freq, type, dur, vol, slide) {
+          try {
+            if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            if (this.ctx.state === "suspended") this.ctx.resume();
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            if (slide) o.frequency.exponentialRampToValueAtTime(slide, this.ctx.currentTime + dur);
+            g.gain.setValueAtTime(vol, this.ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(); o.stop(this.ctx.currentTime + dur);
+          } catch(e) {}
+        },
+        step() { this.tone(140, "triangle", 0.045, 0.05, 90); },
+        pickup() { this.tone(587, "square", 0.08, 0.1); setTimeout(() => this.tone(880, "square", 0.14, 0.1), 65); },
+        dialog() { this.tone(440, "sine", 0.06, 0.08, 520); },
+        locked() { this.tone(160, "sawtooth", 0.15, 0.1, 110); },
+        qteAlert() { this.tone(300, "sawtooth", 0.08, 0.12, 620); setTimeout(() => this.tone(620, "square", 0.1, 0.12), 75); },
+        qteSlash() { this.tone(780, "square", 0.07, 0.12, 1180); setTimeout(() => this.tone(1046, "triangle", 0.14, 0.12), 65); },
+        win() { [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => this.tone(n, "square", 0.16, 0.11), i * 100)); },
+        lose() { [392, 349, 311, 261].forEach((n, i) => setTimeout(() => this.tone(n, "sawtooth", 0.18, 0.11), i * 120)); }
+      };
+
+      const spriteMap = {};
+      GAME_DATA.sprites.forEach(s => { spriteMap[s.id] = s; });
+
+      const QTE_DIRS = [
+        { label: "⬆️ ВГОРУ (W / ↑)", codes: ["ArrowUp", "KeyW"] },
+        { label: "⬇️ ВНИЗ (S / ↓)", codes: ["ArrowDown", "KeyS"] },
+        { label: "⬅️ ВЛІВО (A / ←)", codes: ["ArrowLeft", "KeyA"] },
+        { label: "➡️ ВПРАВО (D / →)", codes: ["ArrowRight", "KeyD"] }
+      ];
+
+      let state = {
+        score: 0,
+        levelIdx: 0,
+        grid: [],
+        enemies: [],
+        qte: null,
+        px: 1, py: 1,
+        playerId: null,
+        fx: 0, fy: 1,
+        stepT: 0,
+        keys: {},
+        dialog: null,
+        pendingAction: null,
+        over: false,
+        cooldowns: new Set(),
+        lastTime: 0
+      };
+
+      function resize() {
+        const maxW = window.innerWidth - 32;
+        const maxH = window.innerHeight - 32;
+        const ts = Math.max(16, Math.floor(Math.min(maxW / COLS, maxH / ROWS)));
+        canvas.width = COLS * ts;
+        canvas.height = ROWS * ts;
+        ctx.imageSmoothingEnabled = false;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function loadLevel(idx) {
+        const clamped = Math.max(0, Math.min(GAME_DATA.levels.length - 1, idx));
+        state.levelIdx = clamped;
+        state.dialog = null;
+        state.pendingAction = null;
+        state.qte = null;
+        state.enemies = [];
+        state.cooldowns.clear();
+        dialogBox.classList.add("hidden");
+        qteBox.classList.add("hidden");
+
+        const lvl = GAME_DATA.levels[clamped];
+        levelNameEl.textContent = lvl.name || ("Рівень " + (clamped + 1));
+        state.grid = lvl.grid.map(r => [...r]);
+
+        let found = false;
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const spr = spriteMap[state.grid[r][c]];
+            if (!spr) continue;
+            if (spr.type === "player" && !found) {
+              state.px = c; state.py = r;
+              state.playerId = spr.id;
+              state.grid[r][c] = null;
+              found = true;
+            } else if (spr.type === "enemy") {
+              state.enemies.push({
+                id: r + "_" + c + "_" + Math.random(),
+                spriteId: spr.id,
+                px: c,
+                py: r
+              });
+              state.grid[r][c] = null;
+            }
+          }
+        }
+        if (!found && GAME_DATA.sprites[0]) {
+          state.px = 1; state.py = 1;
+          state.playerId = GAME_DATA.sprites[0].id;
+        }
+      }
+
+      function initGame() {
+        state.score = 0;
+        state.over = false;
+        state.qte = null;
+        scoreEl.textContent = "Очки: 0";
+        qteBox.classList.add("hidden");
+        endScreen.classList.add("hidden");
+        loadLevel(0);
+        state.lastTime = performance.now();
+      }
+
+      function showDialog(txt, onDismiss) {
+        state.dialog = txt;
+        state.pendingAction = onDismiss || null;
+        dialogText.textContent = txt;
+        dialogBox.classList.remove("hidden");
+        AudioEngine.dialog();
+      }
+
+      function endGame(win) {
+        state.over = true;
+        state.qte = null;
+        qteBox.classList.add("hidden");
+        endTitle.textContent = win ? "🏆 ПЕРЕМОГА!" : "💀 ПОРАЗКА!";
+        endTitle.style.color = win ? "#34d399" : "#f87171";
+        endScore.textContent = "Ваш рахунок: " + state.score;
+        endScreen.classList.remove("hidden");
+        if (win) AudioEngine.win(); else AudioEngine.lose();
+      }
+
+      function startQTE(enemyObj, enemySpr) {
+        const cfg = enemySpr.enemyConfig || { qteDuration: 1.5, rewardScore: 20 };
+        const dur = Math.max(0.4, Number(cfg.qteDuration) || 1.5);
+        const dir = QTE_DIRS[Math.floor(Math.random() * QTE_DIRS.length)];
+        state.qte = { enemy: enemyObj, sprite: enemySpr, dir: dir, total: dur, left: dur };
+        state.keys = {};
+        qteTitle.textContent = "⚔️ НАПАД: " + (enemySpr.name || "ВОРОГ").toUpperCase() + "!";
+        qteKey.textContent = dir.label;
+        qteFill.style.width = "100%";
+        qteBox.classList.remove("hidden");
+        AudioEngine.qteAlert();
+      }
+
+      function resolveQTE(success) {
+        if (!state.qte) return;
+        const { enemy, sprite } = state.qte;
+        state.qte = null;
+        qteBox.classList.add("hidden");
+        if (success) {
+          state.enemies = state.enemies.filter(e => e.id !== enemy.id);
+          const reward = Number((sprite.enemyConfig || {}).rewardScore) || 0;
+          if (reward !== 0) {
+            state.score += reward;
+            scoreEl.textContent = "Очки: " + state.score;
+          }
+          AudioEngine.qteSlash();
+          showDialog("⚔️ Ви встигли зреагувати і перемогли ворога" + (reward ? " (+" + reward + " очок)" : "") + "!");
+        } else {
+          endGame(false);
+        }
+      }
+
+      function isBlocked(px, py) {
+        const m = 0.16;
+        const l = px + m, r = px + 1 - m, t = py + m, b = py + 1 - m;
+        if (l < 0 || r > COLS || t < 0 || b > ROWS) return true;
+        for (let row = Math.floor(t); row <= Math.floor(b - 0.001); row++) {
+          for (let col = Math.floor(l); col <= Math.floor(r - 0.001); col++) {
+            const spr = spriteMap[state.grid[row][col]];
+            if (spr && spr.type === "wall") return true;
+          }
+        }
+        return false;
+      }
+
+      function triggerCell(r, c, spr) {
+        const key = r + "," + c;
+        if (state.cooldowns.has(key)) return;
+        const logic = spr.logic || {};
+        const req = Number(logic.requiredScore) || 0;
+
+        if (state.score < req) {
+          state.cooldowns.add(key);
+          setTimeout(() => state.cooldowns.delete(key), 1200);
+          AudioEngine.locked();
+          showDialog(logic.lockedMsg && logic.lockedMsg.trim() ? logic.lockedMsg : "Потрібно очок: " + req);
+          return;
+        }
+
+        state.cooldowns.add(key);
+        setTimeout(() => state.cooldowns.delete(key), 600);
+
+        const delta = Number(logic.scoreDelta) || 0;
+        if (delta !== 0) {
+          state.score += delta;
+          scoreEl.textContent = "Очки: " + state.score;
+          if (delta > 0) AudioEngine.pickup();
+        }
+        if (logic.afterState === "destroy") {
+          state.grid[r][c] = null;
+          if (delta === 0) AudioEngine.pickup();
+        } else if (logic.afterState === "transform" && logic.transformTo) {
+          state.grid[r][c] = logic.transformTo;
+          if (delta === 0) AudioEngine.pickup();
+        }
+
+        const runTransition = () => {
+          if (logic.gameState === "win") endGame(true);
+          else if (logic.gameState === "lose") endGame(false);
+          else if (logic.gameState === "next_level") {
+            if (state.levelIdx + 1 < GAME_DATA.levels.length) {
+              AudioEngine.pickup();
+              loadLevel(state.levelIdx + 1);
+            } else {
+              endGame(true);
+            }
+          } else if (logic.gameState === "goto_level" && logic.targetLevelId) {
+            const tIdx = GAME_DATA.levels.findIndex(l => l.id === logic.targetLevelId);
+            if (tIdx !== -1) {
+              AudioEngine.pickup();
+              loadLevel(tIdx);
+            }
+          }
+        };
+
+        if (logic.dialog && logic.dialog.trim()) {
+          showDialog(logic.dialog, runTransition);
+        } else {
+          runTransition();
+        }
+      }
+
+      function drawSprite(spr, dx, dy, ts) {
+        if (!spr || !spr.pixels) return;
+        const ps = ts / SPRITE_SIZE;
+        for (let y = 0; y < SPRITE_SIZE; y++) {
+          for (let x = 0; x < SPRITE_SIZE; x++) {
+            const col = spr.pixels[y][x];
+            if (col) {
+              ctx.fillStyle = col;
+              ctx.fillRect(Math.floor(dx + x * ps), Math.floor(dy + y * ps), Math.ceil(ps), Math.ceil(ps));
+            }
+          }
+        }
+      }
+
+      function checkEvents(actionPressed) {
+        const pCol = Math.floor(state.px + 0.5);
+        const pRow = Math.floor(state.py + 0.5);
+        const minC = Math.max(0, Math.floor(state.px + 0.2));
+        const maxC = Math.min(COLS - 1, Math.floor(state.px + 0.8));
+        const minR = Math.max(0, Math.floor(state.py + 0.2));
+        const maxR = Math.min(ROWS - 1, Math.floor(state.py + 0.8));
+
+        for (let r = minR; r <= maxR; r++) {
+          for (let c = minC; c <= maxC; c++) {
+            const spr = spriteMap[state.grid[r][c]];
+            if (spr && spr.type === "trigger" && spr.logic && spr.logic.activation === "touch") {
+              triggerCell(r, c, spr);
+            }
+          }
+        }
+
+        if (actionPressed) {
+          const coords = [
+            [pRow, pCol],
+            [pRow + state.fy, pCol + state.fx],
+            [pRow - 1, pCol], [pRow + 1, pCol],
+            [pRow, pCol - 1], [pRow, pCol + 1]
+          ];
+          for (const [r, c] of coords) {
+            if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+              const spr = spriteMap[state.grid[r][c]];
+              if (spr && spr.logic && spr.logic.activation === "interact") {
+                triggerCell(r, c, spr);
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+        state.lastTime = now;
+
+        if (!state.over && !state.dialog) {
+          if (state.qte) {
+            state.qte.left -= dt;
+            qteFill.style.width = Math.max(0, (state.qte.left / state.qte.total) * 100) + "%";
+            if (state.qte.left <= 0) resolveQTE(false);
+          } else {
+            let dx = 0, dy = 0;
+            if (state.keys["ArrowUp"] || state.keys["KeyW"]) dy -= 1;
+            if (state.keys["ArrowDown"] || state.keys["KeyS"]) dy += 1;
+            if (state.keys["ArrowLeft"] || state.keys["KeyA"]) dx -= 1;
+            if (state.keys["ArrowRight"] || state.keys["KeyD"]) dx += 1;
+
+            if (dx !== 0 || dy !== 0) {
+              const len = Math.hypot(dx, dy);
+              dx /= len; dy /= len;
+              state.fx = Math.round(dx); state.fy = Math.round(dy);
+              const mx = dx * 5.5 * dt, my = dy * 5.5 * dt;
+              if (!isBlocked(state.px + mx, state.py)) state.px += mx;
+              if (!isBlocked(state.px, state.py + my)) state.py += my;
+              state.stepT += dt;
+              if (state.stepT >= 0.24) { state.stepT = 0; AudioEngine.step(); }
+            }
+
+            // Рух ворогів та переслідування гравця
+            for (let i = 0; i < state.enemies.length; i++) {
+              const en = state.enemies[i];
+              const eSpr = spriteMap[en.spriteId];
+              if (!eSpr) continue;
+              const cfg = eSpr.enemyConfig || { speed: 2.8, sightRadius: 8 };
+              const dist = Math.hypot(state.px - en.px, state.py - en.py);
+              if (dist < 0.72) {
+                startQTE(en, eSpr);
+                break;
+              }
+              if (dist <= (Number(cfg.sightRadius) || 8) && dist > 0.01) {
+                const spd = Number(cfg.speed) || 2.8;
+                const sx = ((state.px - en.px) / dist) * spd * dt;
+                const sy = ((state.py - en.py) / dist) * spd * dt;
+                if (!isBlocked(en.px + sx, en.py)) en.px += sx;
+                if (!isBlocked(en.px, en.py + sy)) en.py += sy;
+              }
+            }
+
+            if (!state.qte) checkEvents(false);
+          }
+        }
+
+        const ts = canvas.width / COLS;
+        const currentLvl = GAME_DATA.levels[state.levelIdx];
+        ctx.fillStyle = (currentLvl && currentLvl.bgColor) || "#141824";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const spr = spriteMap[state.grid[r][c]];
+            if (spr) drawSprite(spr, c * ts, r * ts, ts);
+          }
+        }
+        for (const en of state.enemies) {
+          drawSprite(spriteMap[en.spriteId], en.px * ts, en.py * ts, ts);
+        }
+        drawSprite(spriteMap[state.playerId], state.px * ts, state.py * ts, ts);
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener("keydown", e => {
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+        if (state.qte && !e.repeat) {
+          const moveCodes = ["ArrowUp", "KeyW", "ArrowDown", "KeyS", "ArrowLeft", "KeyA", "ArrowRight", "KeyD"];
+          if (moveCodes.includes(e.code)) {
+            resolveQTE(state.qte.dir.codes.includes(e.code));
+          }
+          return;
+        }
+        state.keys[e.code] = true;
+        if (e.code === "Space" || e.code === "KeyE") {
+          if (state.dialog) {
+            state.dialog = null;
+            dialogBox.classList.add("hidden");
+            if (typeof state.pendingAction === "function") {
+              const fn = state.pendingAction;
+              state.pendingAction = null;
+              fn();
+            }
+          } else if (!state.over) {
+            checkEvents(true);
+          }
+        }
+      });
+      window.addEventListener("keyup", e => { state.keys[e.code] = false; });
+      restartBtn.addEventListener("click", initGame);
+
+      initGame();
+      requestAnimationFrame(loop);
+    })();
+  <\/script>
+</body>
+</html>`;
+
+        const blob = new Blob([standaloneHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "my-game.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast("🚀 Гру експортовано у файл my-game.html!", "#10b981");
+      }
+
+      // ========================================================================
+      // 11. ПРИВ'ЯЗКА ПОДІЙ ІНТЕРФЕЙСУ (EVENT LISTENERS)
+      // ========================================================================
+      dom.btnModeSprite.addEventListener("click", () => setMode("sprite"));
+      dom.btnModeLevel.addEventListener("click", () => setMode("level"));
+      dom.btnModePlay.addEventListener("click", () => setMode("play"));
+
+      // Інструменти малювання спрайтів
+      document.querySelectorAll(".tool-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setActiveTool(btn.dataset.tool);
+        });
+      });
+
+      dom.customColorPicker.addEventListener("input", e => {
+        editorState.currentColor = e.target.value;
+        updatePaletteSelection();
+        if (editorState.tool === "eraser" || editorState.tool === "eyedropper") {
+          setActiveTool("pencil");
+        }
+      });
+
+      dom.btnClearSprite.addEventListener("click", () => {
+        const sprite = getSelectedSprite();
+        if (!sprite) return;
+        sprite.pixels = createEmptyPixels();
+        markDirty();
+        renderCanvas();
+        renderAssetList();
+        showToast("Полотно спрайта очищено");
+      });
+
+      // Налаштування та керування рівнями
+      dom.selCurrentLevel.addEventListener("change", e => {
+        editorState.selectedLevelId = e.target.value;
+        syncLevelToolbarUI();
+        renderCanvas();
+      });
+
+      dom.inpLevelName.addEventListener("input", e => {
+        const currentLvl = getCurrentLevel();
+        if (!currentLvl) return;
+        currentLvl.name = e.target.value;
+        markDirty();
+        syncLevelToolbarUI();
+        syncInspectorFromSprite();
+      });
+
+      dom.btnAddLevel.addEventListener("click", () => {
+        const newId = "lvl_" + Date.now();
+        const newIdx = project.levels.length + 1;
+        const newGrid = createEmptyLevelGrid();
+
+        const wallSpr = project.sprites.find(s => s.type === "wall");
+        if (wallSpr) {
+          for (let x = 0; x < GRID_COLS; x++) {
+            newGrid[0][x] = wallSpr.id;
+            newGrid[GRID_ROWS - 1][x] = wallSpr.id;
+          }
+          for (let y = 0; y < GRID_ROWS; y++) {
+            newGrid[y][0] = wallSpr.id;
+            newGrid[y][GRID_COLS - 1] = wallSpr.id;
+          }
+        }
+
+        project.levels.push({
+          id: newId,
+          name: `Рівень ${newIdx}`,
+          bgColor: "#141824",
+          grid: newGrid
+        });
+
+        editorState.selectedLevelId = newId;
+        markDirty();
+        syncLevelToolbarUI();
+        syncInspectorFromSprite();
+        renderCanvas();
+        showToast(`Створено новий рівень: Рівень ${newIdx}`, "#10b981");
+      });
+
+      dom.btnDeleteLevel.addEventListener("click", () => {
+        if (project.levels.length <= 1) {
+          showToast("Неможливо видалити єдиний рівень у грі!", "#ef4444");
+          return;
+        }
+        const targetId = editorState.selectedLevelId;
+        project.levels = project.levels.filter(l => l.id !== targetId);
+        editorState.selectedLevelId = project.levels[0].id;
+        markDirty();
+        syncLevelToolbarUI();
+        syncInspectorFromSprite();
+        renderCanvas();
+        showToast("Рівень видалено", "#ef4444");
+      });
+
+      dom.chkShowGrid.addEventListener("change", e => {
+        editorState.showGrid = e.target.checked;
+        renderCanvas();
+      });
+
+      dom.levelBgColorPicker.addEventListener("input", e => {
+        const currentLvl = getCurrentLevel();
+        if (!currentLvl) return;
+        currentLvl.bgColor = e.target.value;
+        markDirty();
+        renderCanvas();
+      });
+
+      dom.btnClearLevel.addEventListener("click", () => {
+        const currentLvl = getCurrentLevel();
+        if (!currentLvl) return;
+        currentLvl.grid = createEmptyLevelGrid();
+        markDirty();
+        renderCanvas();
+        showToast("Карту поточного рівня очищено");
+      });
+
+      // Керування грою в режимі тесту
+      dom.chkSoundEnabled.addEventListener("change", e => {
+        SoundEngine.enabled = e.target.checked;
+      });
+      dom.btnRestartGame.addEventListener("click", startGameRuntime);
+      dom.btnModalRestart.addEventListener("click", startGameRuntime);
+
+      // Додавання нового спрайта
+      dom.btnNewSprite.addEventListener("click", () => {
+        const newId = "spr_" + Date.now();
+        const newSprite = {
+          id: newId,
+          name: `Спрайт #${project.sprites.length + 1}`,
+          type: "decor",
+          pixels: createEmptyPixels(),
+          logic: {
+            activation: "touch",
+            scoreDelta: 0,
+            dialog: "",
+            afterState: "none",
+            transformTo: "",
+            gameState: "none",
+            targetLevelId: "",
+            requiredScore: 0,
+            lockedMsg: ""
+          }
+        };
+        project.sprites.push(newSprite);
+        editorState.selectedSpriteId = newId;
+        markDirty();
+        renderAssetList();
+        syncInspectorFromSprite();
+        if (editorState.mode === "sprite") renderCanvas();
+        showToast("Створено новий спрайт");
+      });
+
+      // Видалення спрайта
+      dom.btnDeleteSprite.addEventListener("click", () => {
+        if (project.sprites.length <= 1) {
+          showToast("Неможливо видалити єдиний спрайт у проєкті!", "#ef4444");
+          return;
+        }
+        const targetId = editorState.selectedSpriteId;
+        project.sprites = project.sprites.filter(s => s.id !== targetId);
+
+        // Очищаємо тайли з цим спрайтом на всіх рівнях
+        project.levels.forEach(lvl => {
+          for (let r = 0; r < GRID_ROWS; r++) {
+            for (let c = 0; c < GRID_COLS; c++) {
+              if (lvl.grid[r][c] === targetId) {
+                lvl.grid[r][c] = null;
+              }
+            }
+          }
+        });
+
+        editorState.selectedSpriteId = project.sprites[0].id;
+        markDirty();
+        renderAssetList();
+        syncInspectorFromSprite();
+        renderCanvas();
+        showToast("Спрайт видалено", "#ef4444");
+      });
+
+      // Події інспектора властивостей
+      dom.inpSpriteName.addEventListener("input", e => {
+        const sprite = getSelectedSprite();
+        if (!sprite) return;
+        sprite.name = e.target.value;
+        markDirty();
+        renderAssetList();
+      });
+
+      dom.selSpriteType.addEventListener("change", e => {
+        const sprite = getSelectedSprite();
+        if (!sprite) return;
+        const newType = e.target.value;
+        if (newType === "player") {
+          setMainPlayerSprite(sprite.id);
+        } else {
+          sprite.type = newType;
+          if (newType === "enemy" && !sprite.enemyConfig) {
+            sprite.enemyConfig = { speed: 2.8, sightRadius: 8, qteDuration: 1.5, rewardScore: 20 };
+          }
+        }
+        markDirty();
+        renderAssetList();
+        syncInspectorFromSprite();
+      });
+
+      dom.inpEnemySpeed.addEventListener("input", e => {
+        const sprite = getSelectedSprite();
+        if (sprite && sprite.enemyConfig) {
+          sprite.enemyConfig.speed = parseFloat(e.target.value) || 2.8;
+          markDirty();
+        }
+      });
+
+      dom.inpEnemySight.addEventListener("input", e => {
+        const sprite = getSelectedSprite();
+        if (sprite && sprite.enemyConfig) {
+          sprite.enemyConfig.sightRadius = parseFloat(e.target.value) || 8;
+          markDirty();
+        }
+      });
+
+      dom.inpEnemyQteTime.addEventListener("input", e => {
+        const sprite = getSelectedSprite();
+        if (sprite && sprite.enemyConfig) {
+          sprite.enemyConfig.qteDuration = parseFloat(e.target.value) || 1.5;
+          markDirty();
+        }
+      });
+
+      dom.inpEnemyReward.addEventListener("input", e => {
+        const sprite = getSelectedSprite();
+        if (sprite && sprite.enemyConfig) {
+          sprite.enemyConfig.rewardScore = parseInt(e.target.value, 10) || 0;
+          markDirty();
+        }
+      });
+
+      dom.chkIsPlayer.addEventListener("change", e => {
+        const sprite = getSelectedSprite();
+        if (!sprite) return;
+        if (e.target.checked) {
+          setMainPlayerSprite(sprite.id);
+        } else {
+          sprite.type = "decor";
+        }
+        markDirty();
+        renderAssetList();
+        syncInspectorFromSprite();
+      });
+
+      dom.selTriggerActivation.addEventListener("change", e => {
+        const sprite = getSelectedSprite();
+        if (sprite) { sprite.logic.activation = e.target.value; markDirty(); }
+      });
+
+      dom.inpScoreDelta.addEventListener("input", e => {
+        const sprite = getSelectedSprite();
+        if (sprite) { sprite.logic.scoreDelta = parseInt(e.target.value, 10) || 0; markDirty(); }
+      });
+
+      dom.txtDialogMsg.addEventListener("input", e => {
+        const sprite = getSelectedSprite();
+        if (sprite) { sprite.logic.dialog = e.target.value; markDirty(); }
+      });
+
+      dom.selAfterState.addEventListener("change", e => {
+        const sprite = getSelectedSprite();
+        if (sprite) {
+          sprite.logic.afterState = e.target.value;
+          dom.transformTargetGroup.classList.toggle("hidden", e.target.value !== "transform");
+          if (e.target.value === "transform" && !sprite.logic.transformTo && dom.selTransformTarget.options.length > 0) {
+            sprite.logic.transformTo = dom.selTransformTarget.options[0].value;
+          }
+          markDirty();
+        }
+      });
+
+      dom.selTransformTarget.addEventListener("change", e => {
+        const sprite = getSelectedSprite();
+        if (sprite) { sprite.logic.transformTo = e.target.value; markDirty(); }
+      });
+
+      dom.selGameState.addEventListener("change", e => {
+        const sprite = getSelectedSprite();
+        if (sprite) {
+          sprite.logic.gameState = e.target.value;
+          dom.targetLevelGroup.classList.toggle("hidden", e.target.value !== "goto_level");
+          if (e.target.value === "goto_level" && !sprite.logic.targetLevelId && dom.selTargetLevel.options.length > 0) {
+            sprite.logic.targetLevelId = dom.selTargetLevel.options[0].value;
+          }
+          markDirty();
+        }
+      });
+
+      dom.selTargetLevel.addEventListener("change", e => {
+        const sprite = getSelectedSprite();
+        if (sprite) { sprite.logic.targetLevelId = e.target.value; markDirty(); }
+      });
+
+      dom.inpRequiredScore.addEventListener("input", e => {
+        const sprite = getSelectedSprite();
+        if (sprite) { sprite.logic.requiredScore = parseInt(e.target.value, 10) || 0; markDirty(); }
+      });
+
+      dom.txtLockedMsg.addEventListener("input", e => {
+        const sprite = getSelectedSprite();
+        if (sprite) { sprite.logic.lockedMsg = e.target.value; markDirty(); }
+      });
+
+      // Збереження проєкту (JSON)
+      dom.btnSaveJson.addEventListener("click", () => {
+        const jsonStr = JSON.stringify(project, null, 2);
+        const blob = new Blob([jsonStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "pixelforge-project.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        isDirty = false;
+        showToast("💾 Проєкт збережено у pixelforge-project.json", "#10b981");
+      });
+
+      // Завантаження проєкту (JSON)
+      dom.btnLoadJson.addEventListener("click", () => {
+        dom.fileInputJson.click();
+      });
+
+      dom.fileInputJson.addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const loaded = JSON.parse(ev.target.result);
+            if (!loaded.sprites || !Array.isArray(loaded.sprites)) {
+              throw new Error("Невірний формат файлу проєкту");
+            }
+            // Зворотна сумісність зі старими проєктами (один рівень)
+            if (!loaded.levels && loaded.level) {
+              loaded.levels = [{
+                id: "lvl_1",
+                name: "Рівень 1",
+                bgColor: loaded.bgColor || "#141824",
+                grid: loaded.level
+              }];
+            }
+            if (!loaded.levels || loaded.levels.length === 0) {
+              throw new Error("У проєкті відсутні рівні");
+            }
+
+            project = loaded;
+            editorState.selectedSpriteId = project.sprites[0] ? project.sprites[0].id : null;
+            editorState.selectedLevelId = project.levels[0].id;
+            isDirty = false;
+
+            renderAssetList();
+            syncLevelToolbarUI();
+            syncInspectorFromSprite();
+            setMode("level");
+            showToast("📂 Проєкт успішно завантажено!", "#10b981");
+          } catch (err) {
+            showToast("Помилка завантаження JSON: " + err.message, "#ef4444");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      // Експорт в HTML
+      dom.btnExportHtml.addEventListener("click", exportStandaloneHtml);
+
+      // Захист від випадкового закриття вкладки при наявності незбережених змін
+      window.addEventListener("beforeunload", e => {
+        if (isDirty) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+
+      // Адаптивне масштабування при зміні розміру вікна
+      window.addEventListener("resize", () => {
+        resizeCanvasForMode();
+        if (editorState.mode !== "play") {
+          renderCanvas();
+        }
+      });
+
+      // ========================================================================
+      // 12. ІНІЦІАЛІЗАЦІЯ ЗАСТОСУНКУ ПРИ ЗАВАНТАЖЕННІ
+      // ========================================================================
+      function initApp() {
+        initPaletteUI();
+        renderAssetList();
+        syncLevelToolbarUI();
+        syncInspectorFromSprite();
+        setMode("sprite");
+      }
+
+      window.addEventListener("DOMContentLoaded", initApp);
+    })();
+  </script>
+</body>
+</html>
