@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Код-Конструктор для Дітей</title>
+    <!-- Підключення Tailwind CSS для сучасного та адаптивного інтерфейсу -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення Google Fonts (Nunito для дружнього вигляду та Fira Code для коду) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Підключення Lucide Icons для яскравих іконок -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Підключення Canvas Confetti для святкування виконаних завдань -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Підключення JSZip для збереження готового сайту в ZIP-архів -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            user-select: none;
+        }
+        .font-code {
+            font-family: 'Fira Code', monospace;
+        }
+        /* Анімація для перетягування та підсвітки зон скидання */
+        .drop-zone-active {
+            background-color: rgba(56, 189, 248, 0.2) !important;
+            border-color: #0284c7 !important;
+            transform: scale(1.01);
+        }
+        /* Стилізація скролбару */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        /* Плавна поява елементів */
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden text-slate-800">
+
+    <!-- Верхня панель навігації та квестів -->
+    <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white p-2.5 sm:p-3 shadow-lg flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 z-20 shrink-0">
+        <!-- Верхній рядок на мобільних/планшетах: Логотип + Кнопки дій -->
+        <div class="flex items-center justify-between gap-2 w-full xl:w-auto">
+            <!-- Логотип -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                <div class="bg-white text-indigo-600 p-1.5 sm:p-2 rounded-2xl shadow-md">
+                    <i data-lucide="blocks" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-black tracking-wide flex items-center gap-1.5 leading-tight">
+                        <span>HTML Майстерня</span>
+                        <span class="hidden sm:inline-block text-[10px] bg-yellow-400 text-indigo-950 px-2 py-0.5 rounded-full font-extrabold uppercase">Для дітей</span>
+                    </h1>
+                    <p class="text-[11px] text-indigo-100 hidden md:block">Будуй сайти, вкладаючи теги один в одного!</p>
+                </div>
+            </div>
+
+            <!-- Кнопки дій (на екранах < xl відображаються праворуч у верхньому рядку, на xl+ переносяться в кінець) -->
+            <div class="flex xl:hidden items-center gap-1.5 overflow-x-auto py-0.5 no-scrollbar">
+                <button onclick="openPreviewModal()" class="bg-sky-400 hover:bg-sky-300 text-sky-950 font-extrabold text-xs px-2.5 py-2 rounded-xl shadow transition flex items-center gap-1 shrink-0" title="Перегляд створеної сторінки">
+                    <i data-lucide="play" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Перегляд</span>
+                </button>
+                <button onclick="saveProjectFile()" class="bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold text-xs px-2.5 py-2 rounded-xl shadow transition flex items-center gap-1 shrink-0" title="Зберегти проєкт (.json)">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Зберегти</span>
+                </button>
+                <label class="bg-white/20 hover:bg-white/30 text-white font-extrabold text-xs px-2.5 py-2 rounded-xl shadow transition flex items-center gap-1 cursor-pointer shrink-0" title="Відкрити проєкт (.json)">
+                    <i data-lucide="folder-open" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Відкрити</span>
+                    <input type="file" accept=".json" class="hidden" onchange="loadProjectFile(event)">
+                </label>
+                <button onclick="downloadSiteZip()" class="bg-violet-300 hover:bg-violet-200 text-violet-950 font-extrabold text-xs px-2.5 py-2 rounded-xl shadow transition flex items-center gap-1 shrink-0" title="Завантажити сайт у ZIP-архіві">
+                    <i data-lucide="archive" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Архів</span>
+                </button>
+                <button onclick="toggleXrayMode()" id="btn-xray-mobile" class="bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-extrabold text-xs px-2.5 py-2 rounded-xl shadow transition flex items-center gap-1 shrink-0" title="Показати/сховати рамки тегів">
+                    <i data-lucide="scan" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Рентген</span>
+                </button>
+                <button onclick="clearCanvas()" class="bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs p-2 rounded-xl shadow transition flex items-center shrink-0" title="Очистити все">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Панель квесту (Навчальне завдання) -->
+        <div class="w-full xl:flex-1 xl:max-w-xl bg-white/15 backdrop-blur-md rounded-2xl py-1.5 px-3 sm:px-4 border border-white/25 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="quest-badge" class="bg-amber-400 text-amber-950 font-black text-[11px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl shrink-0">Рівень 1</span>
+                <p id="quest-text" class="text-xs sm:text-sm font-bold leading-snug line-clamp-2">Перетягни коробку &lt;div&gt; на полотно, а всередину неї поклади заголовок &lt;h1&gt;!</p>
+            </div>
+            <button onclick="nextQuest()" title="Наступне завдання" class="bg-white/20 hover:bg-white/30 p-1.5 rounded-xl transition shrink-0">
+                <i data-lucide="skip-forward" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Кнопки дій для великих екранів (xl+) -->
+        <div class="hidden xl:flex items-center gap-2 shrink-0">
+            <button onclick="openPreviewModal()" class="bg-sky-400 hover:bg-sky-300 text-sky-950 font-extrabold text-xs px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5" title="Відкрити повноцінний перегляд створеної сторінки">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>Перегляд</span>
+            </button>
+            <button onclick="saveProjectFile()" class="bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold text-xs px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5" title="Зберегти файл проєкту (.json)">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Зберегти</span>
+            </button>
+            <label class="bg-white/20 hover:bg-white/30 text-white font-extrabold text-xs px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5 cursor-pointer" title="Завантажити раніше збережений проєкт (.json)">
+                <i data-lucide="folder-open" class="w-4 h-4"></i>
+                <span>Відкрити</span>
+                <input type="file" accept=".json" class="hidden" onchange="loadProjectFile(event)">
+            </label>
+            <button onclick="downloadSiteZip()" class="bg-violet-300 hover:bg-violet-200 text-violet-950 font-extrabold text-xs px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5" title="Завантажити готовий сайт у ZIP-архіві">
+                <i data-lucide="archive" class="w-4 h-4"></i>
+                <span>Архів</span>
+            </button>
+            <button onclick="toggleXrayMode()" id="btn-xray" class="bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-extrabold text-xs px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5" title="Показати/сховати рамки тегів">
+                <i data-lucide="scan" class="w-4 h-4"></i>
+                <span>Рентген: УВІМК</span>
+            </button>
+            <button onclick="clearCanvas()" class="bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs p-2 rounded-xl shadow transition flex items-center" title="Очистити все">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Головна робоча область (3 колонки на десктопі, таби/адаптив на мобільних) -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        
+        <!-- 1. ЛІВА ПАНЕЛЬ: Палітра HTML-блоків -->
+        <aside class="w-full lg:w-72 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 p-3 flex flex-col gap-3 overflow-y-auto shrink-0 max-h-48 lg:max-h-full">
+            <div class="flex items-center justify-between">
+                <h2 class="font-extrabold text-slate-700 text-sm uppercase tracking-wider flex items-center gap-1.5">
+                    <i data-lucide="component" class="w-4 h-4 text-indigo-500"></i>
+                    HTML Блоки (Теги)
+                </h2>
+                <span class="text-xs text-slate-400 font-semibold">Перетягни або натисни +</span>
+            </div>
+
+            <!-- Контейнери (Компоненти, в які можна вкладати інші) -->
+            <div>
+                <p class="text-xs font-bold text-purple-600 mb-1.5 flex items-center gap-1">
+                    <i data-lucide="box" class="w-3.5 h-3.5"></i> Коробки (можна вкладати всередину!)
+                </p>
+                <div class="grid grid-cols-2 lg:grid-cols-1 gap-2">
+                    <!-- DIV -->
+                    <div draggable="true" ondragstart="handleDragStart(event, 'div')" onclick="quickAdd('div')" class="cursor-grab active:cursor-grabbing bg-purple-50 hover:bg-purple-100 border-2 border-purple-300 rounded-2xl p-2.5 transition flex items-center justify-between group">
+                        <div>
+                            <div class="font-code font-bold text-purple-700 text-sm">&lt;div&gt; Коробка</div>
+                            <div class="text-xs text-slate-500">Об'єднує елементи разом</div>
+                        </div>
+                        <span class="bg-purple-200 text-purple-800 p-1 rounded-lg opacity-70 group-hover:opacity-100"><i data-lucide="plus" class="w-4 h-4"></i></span>
+                    </div>
+
+                    <!-- HEADER -->
+                    <div draggable="true" ondragstart="handleDragStart(event, 'header')" onclick="quickAdd('header')" class="cursor-grab active:cursor-grabbing bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 rounded-2xl p-2.5 transition flex items-center justify-between group">
+                        <div>
+                            <div class="font-code font-bold text-indigo-700 text-sm">&lt;header&gt; Шапка</div>
+                            <div class="text-xs text-slate-500">Верхня частина сайту</div>
+                        </div>
+                        <span class="bg-indigo-200 text-indigo-800 p-1 rounded-lg opacity-70 group-hover:opacity-100"><i data-lucide="plus" class="w-4 h-4"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вміст (Контентні теги) -->
+            <div>
+                <p class="text-xs font-bold text-sky-600 mb-1.5 flex items-center gap-1">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Елементи наповнення
+                </p>
+                <div class="grid grid-cols-2 lg:grid-cols-1 gap-2">
+                    <!-- H1 -->
+                    <div draggable="true" ondragstart="handleDragStart(event, 'h1')" onclick="quickAdd('h1')" class="cursor-grab active:cursor-grabbing bg-sky-50 hover:bg-sky-100 border-2 border-sky-300 rounded-2xl p-2.5 transition flex items-center justify-between group">
+                        <div>
+                            <div class="font-code font-bold text-sky-700 text-sm">&lt;h1&gt; Заголовок</div>
+                            <div class="text-xs text-slate-500">Найголовніший великий текст</div>
+                        </div>
+                        <span class="bg-sky-200 text-sky-800 p-1 rounded-lg opacity-70 group-hover:opacity-100"><i data-lucide="plus" class="w-4 h-4"></i></span>
+                    </div>
+
+                    <!-- P -->
+                    <div draggable="true" ondragstart="handleDragStart(event, 'p')" onclick="quickAdd('p')" class="cursor-grab active:cursor-grabbing bg-teal-50 hover:bg-teal-100 border-2 border-teal-300 rounded-2xl p-2.5 transition flex items-center justify-between group">
+                        <div>
+                            <div class="font-code font-bold text-teal-700 text-sm">&lt;p&gt; Абзац</div>
+                            <div class="text-xs text-slate-500">Звичайний текст розповіді</div>
+                        </div>
+                        <span class="bg-teal-200 text-teal-800 p-1 rounded-lg opacity-70 group-hover:opacity-100"><i data-lucide="plus" class="w-4 h-4"></i></span>
+                    </div>
+
+                    <!-- IMG -->
+                    <div draggable="true" ondragstart="handleDragStart(event, 'img')" onclick="quickAdd('img')" class="cursor-grab active:cursor-grabbing bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 rounded-2xl p-2.5 transition flex items-center justify-between group">
+                        <div>
+                            <div class="font-code font-bold text-amber-700 text-sm">&lt;img&gt; Картинка</div>
+                            <div class="text-xs text-slate-500">Веселе зображення</div>
+                        </div>
+                        <span class="bg-amber-200 text-amber-800 p-1 rounded-lg opacity-70 group-hover:opacity-100"><i data-lucide="plus" class="w-4 h-4"></i></span>
+                    </div>
+
+                    <!-- BUTTON -->
+                    <div draggable="true" ondragstart="handleDragStart(event, 'button')" onclick="quickAdd('button')" class="cursor-grab active:cursor-grabbing bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 rounded-2xl p-2.5 transition flex items-center justify-between group">
+                        <div>
+                            <div class="font-code font-bold text-rose-700 text-sm">&lt;button&gt; Кнопка</div>
+                            <div class="text-xs text-slate-500">Натисни на мене!</div>
+                        </div>
+                        <span class="bg-rose-200 text-rose-800 p-1 rounded-lg opacity-70 group-hover:opacity-100"><i data-lucide="plus" class="w-4 h-4"></i></span>
+                    </div>
+
+                    <!-- UL (Ненумерований список) -->
+                    <div draggable="true" ondragstart="handleDragStart(event, 'ul')" onclick="quickAdd('ul')" class="cursor-grab active:cursor-grabbing bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 rounded-2xl p-2.5 transition flex items-center justify-between group">
+                        <div>
+                            <div class="font-code font-bold text-emerald-700 text-sm">&lt;ul&gt; Список з крапками</div>
+                            <div class="text-xs text-slate-500">Маркований перелік</div>
+                        </div>
+                        <span class="bg-emerald-200 text-emerald-800 p-1 rounded-lg opacity-70 group-hover:opacity-100"><i data-lucide="plus" class="w-4 h-4"></i></span>
+                    </div>
+
+                    <!-- OL (Нумерований список) -->
+                    <div draggable="true" ondragstart="handleDragStart(event, 'ol')" onclick="quickAdd('ol')" class="cursor-grab active:cursor-grabbing bg-orange-50 hover:bg-orange-100 border-2 border-orange-300 rounded-2xl p-2.5 transition flex items-center justify-between group">
+                        <div>
+                            <div class="font-code font-bold text-orange-700 text-sm">&lt;ol&gt; Список 1, 2, 3</div>
+                            <div class="text-xs text-slate-500">Нумерований перелік</div>
+                        </div>
+                        <span class="bg-orange-200 text-orange-800 p-1 rounded-lg opacity-70 group-hover:opacity-100"><i data-lucide="plus" class="w-4 h-4"></i></span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 2. ЦЕНТРАЛЬНА ПАНЕЛЬ: Інтерактивне полотно (Вигляд сайту + Вкладеність) -->
+        <section class="flex-1 flex flex-col bg-slate-100 overflow-hidden relative">
+            <!-- Імітація вікна браузера -->
+            <div class="bg-slate-200 px-4 py-2 border-b border-slate-300 flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                    <span class="ml-2 bg-white text-slate-500 text-xs font-code px-3 py-1 rounded-lg border border-slate-300 flex items-center gap-1.5">
+                        <i data-lucide="globe" class="w-3.5 h-3.5 text-sky-500"></i>
+                        https://miy-pershyi-sait.ua
+                    </span>
+                </div>
+                <span class="text-xs font-bold text-slate-500 hidden sm:inline">Перетягуй блоки один в одного!</span>
+            </div>
+
+            <!-- Саме полотно <body> -->
+            <div class="flex-1 p-4 md:p-6 overflow-y-auto">
+                <div id="canvas-root" 
+                     ondragover="handleDragOver(event)" 
+                     ondragleave="handleDragLeave(event)"
+                     ondrop="handleDrop(event, 'root')"
+                     class="min-h-full bg-white rounded-3xl shadow-inner border-4 border-dashed border-sky-300 p-4 md:p-6 transition-all relative">
+                    
+                    <!-- Мітка тегу body -->
+                    <div class="xray-badge inline-flex items-center gap-1 bg-sky-100 text-sky-800 font-code text-xs font-bold px-2.5 py-1 rounded-lg mb-3">
+                        &lt;body&gt; Головна сторінка сайту
+                    </div>
+
+                    <!-- Контейнер для дочірніх елементів -->
+                    <div id="root-children" class="space-y-4 min-h-[250px]">
+                        <!-- Сюди рендеряться блоки -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Спливаюча підказка при кліку на тег (Пояснення для дитини) -->
+            <div id="teacher-bar" class="bg-amber-50 border-t-2 border-amber-200 p-3 px-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-400 text-amber-950 p-2 rounded-2xl shrink-0">
+                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div id="teacher-title" class="font-extrabold text-sm text-amber-950">Підказка Вчителя HTML</div>
+                        <div id="teacher-desc" class="text-xs sm:text-sm text-amber-800">Натисни на будь-який блок або перетягни коробку &lt;div&gt; на сторінку, щоб побачити, як працює вкладеність!</div>
+                    </div>
+                </div>
+                <!-- Панель швидкого редагування вибраного елемента -->
+                <div id="inspector-controls" class="hidden flex items-center gap-2 shrink-0">
+                    <button onclick="openEditModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow flex items-center gap-1">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Змінити
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ПРАВА ПАНЕЛЬ: Живий HTML Код та Візуалізація перетину (Матрьошка) -->
+        <aside class="w-full lg:w-96 bg-slate-900 text-slate-100 flex flex-col border-t lg:border-t-0 lg:border-l border-slate-700 max-h-64 lg:max-h-full shrink-0">
+            <div class="p-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="code-2" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="font-bold text-sm tracking-wide">Живий HTML Код</span>
+                </div>
+                <button onclick="copyHtmlCode()" class="bg-slate-700 hover:bg-slate-600 text-xs font-bold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 text-emerald-300">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Копіювати
+                </button>
+            </div>
+
+            <!-- Пояснення перетину/вкладеності -->
+            <div class="bg-slate-800/60 px-3 py-2 text-xs text-slate-300 border-b border-slate-700/80 flex items-center gap-2">
+                <i data-lucide="indent" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                <span>Зверни увагу на <b>відступи</b>: якщо один блок всередині іншого, його тег зсувається праворуч!</span>
+            </div>
+
+            <!-- Вікно з кодом -->
+            <div id="code-output" class="flex-1 p-4 font-code text-xs sm:text-sm overflow-auto leading-relaxed select-text">
+                <!-- Код генерується автоматично -->
+            </div>
+        </aside>
+    </main>
+
+    <!-- Модальне вікно для редагування тексту/кольору елемента -->
+    <div id="edit-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+                    <span id="modal-tag-badge" class="font-code bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-lg text-sm">&lt;h1&gt;</span>
+                    Налаштування блоку
+                </h3>
+                <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Поле для тексту -->
+                <div id="modal-text-group">
+                    <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">Текст всередині тегу:</label>
+                    <input type="text" id="modal-text-input" class="w-full border-2 border-slate-200 focus:border-indigo-500 rounded-xl p-2.5 text-sm font-bold outline-none" placeholder="Введи текст...">
+                </div>
+
+                <!-- Поле для посилання (тільки для button) -->
+                <div id="modal-link-group" class="hidden">
+                    <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">Посилання на сайт (тег &lt;a href="..."&gt;):</label>
+                    <input type="url" id="modal-link-input" class="w-full border-2 border-slate-200 focus:border-rose-500 rounded-xl p-2.5 text-sm font-code outline-none" placeholder="https://uk.wikipedia.org">
+                    <p class="text-[11px] text-slate-500 mt-1">Якщо вказати адресу, кнопка відкриє цей сайт у новій вкладці!</p>
+                </div>
+
+                <!-- Вибір картинки (для img) -->
+                <div id="modal-img-group" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">1. Завантажити з комп'ютера:</label>
+                        <label class="flex items-center justify-center gap-2 w-full border-2 border-dashed border-sky-400 bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs py-3 px-4 rounded-xl cursor-pointer transition">
+                            <i data-lucide="upload-cloud" class="w-5 h-5 text-sky-600"></i>
+                            <span id="file-upload-label">Обрати файл картинки...</span>
+                            <input type="file" id="modal-file-input" accept="image/*" class="hidden" onchange="handleLocalImageUpload(event)">
+                        </label>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">2. Або обери готову картинку:</label>
+                        <div class="grid grid-cols-3 gap-2" id="img-presets">
+                            <!-- Заповнюється JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Редагування пунктів списку (для ul / ol) -->
+                <div id="modal-list-group" class="hidden space-y-2">
+                    <label class="block text-xs font-extrabold text-slate-600 uppercase">Пункти списку (&lt;li&gt;):</label>
+                    <div id="modal-list-items" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                        <!-- Заповнюється JS -->
+                    </div>
+                    <button type="button" onclick="addTempListItem()" class="w-full py-1.5 border-2 border-dashed border-emerald-400 text-emerald-700 hover:bg-emerald-50 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Додати ще один пункт &lt;li&gt;
+                    </button>
+                </div>
+
+                <!-- Вибір кольору фону (для контейнерів) -->
+                <div id="modal-color-group">
+                    <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">Колір фону коробки:</label>
+                    <div class="flex gap-2 flex-wrap" id="color-presets">
+                        <!-- Заповнюється JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-2">
+                <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl font-bold text-slate-500 hover:bg-slate-100 text-sm">Скасувати</button>
+                <button onclick="saveElementEdit()" class="px-5 py-2 rounded-xl font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white text-sm shadow-md">Зберегти!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальне вікно повного перегляду створеної сторінки (Live Preview) -->
+    <div id="preview-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md hidden items-center justify-center z-50 p-3 md:p-6">
+        <div class="bg-white rounded-3xl w-full max-w-4xl h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-pop">
+            <!-- Шапка вікна браузера -->
+            <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                    <span class="ml-2 bg-slate-700 text-sky-300 text-xs font-code px-3 py-1 rounded-lg flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Попередній перегляд твого сайту
+                    </span>
+                </div>
+                <button onclick="closePreviewModal()" class="bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                    <i data-lucide="x" class="w-4 h-4"></i> Закрити перегляд
+                </button>
+            </div>
+            <!-- Iframe з чистим рендером створеного HTML -->
+            <iframe id="preview-iframe" class="w-full flex-1 bg-white border-0"></iframe>
+        </div>
+    </div>
+
+    <!-- Кастомне повідомлення (замість alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+        <span id="toast-msg">Повідомлення</span>
+    </div>
+
+    <script>
+        // --- 1. СЛОВНИК ТЕГІВ ТА НАВЧАЛЬНІ ПОЯСНЕННЯ ДЛЯ ДІТЕЙ ---
+        const TAG_INFO = {
+            div: {
+                name: '<div> (Коробка-контейнер)',
+                isContainer: true,
+                desc: 'Це невидима коробка! Вона потрібна, щоб складати всередину інші елементи (заголовки, картинки, кнопки) та групувати їх разом.',
+                defaultColor: 'bg-purple-50',
+                borderColor: 'border-purple-400',
+                badgeColor: 'bg-purple-200 text-purple-900'
+            },
+            header: {
+                name: '<header> (Шапка сайту)',
+                isContainer: true,
+                desc: 'Спеціальна коробка для верхньої частини сайту. Зазвичай всередину кладуть назву сайту <h1 > та меню.',
+                defaultColor: 'bg-indigo-50',
+                borderColor: 'border-indigo-400',
+                badgeColor: 'bg-indigo-200 text-indigo-900'
+            },
+            h1: {
+                name: '<h1> (Головний заголовок)',
+                isContainer: false,
+                defaultText: 'Привіт, це мій супер-сайт!',
+                desc: 'Найважливіший і найбільший заголовок на сторінці. Браузер одразу бачить, про що цей сайт!'
+            },
+            p: {
+                name: '<p> (Абзац тексту)',
+                isContainer: false,
+                defaultText: 'Я вчуся створювати вебсторінки, вкладаючи HTML-теги один в одного.',
+                desc: 'Тег <p> (від слова Paragraph) використовується для звичайних речень та історій.'
+            },
+            img: {
+                name: '<img> (Зображення)',
+                isContainer: false,
+                defaultSrc: 'https://placehold.co/400x200/38bdf8/ffffff?text=Космічний+Кіт+🚀',
+                defaultAlt: 'Космічний Кіт',
+                desc: 'Одинарний тег! Він не має закриваючої пари, бо всередину картинки не можна покласти текст — вона сама показує малюнок.'
+            },
+            button: {
+                name: '<button> (Кнопка-посилання)',
+                isContainer: false,
+                defaultText: 'Натисни мене! ✨',
+                defaultHref: '',
+                desc: 'Інтерактивна кнопка! Якщо додати до неї посилання (обгорнути в тег <a href="...">), вона перенесе користувача на інший сайт.'
+            },
+            ul: {
+                name: '<ul> (Ненумерований список)',
+                isContainer: false,
+                defaultItems: ['Перший пункт списку', 'Другий пункт списку', 'Третій пункт списку'],
+                desc: 'Тег <ul> (Unordered List) створює список із крапочками. Всередині нього кожен рядок огортається в тег <li>!'
+            },
+            ol: {
+                name: '<ol> (Нумерований список)',
+                isContainer: false,
+                defaultItems: ['Крок перший: відкрити конструктор', 'Крок другий: додати теги', 'Крок третій: подивитись результат'],
+                desc: 'Тег <ol> (Ordered List) автоматично нумерує пункти <li> цифрами 1, 2, 3...'
+            }
+        };
+
+        // Пресети картинок та кольорів
+        const IMG_PRESETS = [
+            { label: 'Котик 🚀', url: 'https://placehold.co/400x200/38bdf8/ffffff?text=Космічний+Кіт+🚀' },
+            { label: 'Робот 🤖', url: 'https://placehold.co/400x200/a855f7/ffffff?text=Робот+Помічник+🤖' },
+            { label: 'Динозавр 🦖', url: 'https://placehold.co/400x200/10b981/ffffff?text=Веселий+Динозавр+🦖' }
+        ];
+
+        const COLOR_PRESETS = [
+            { name: 'Фіолетовий', class: 'bg-purple-50' },
+            { name: 'Блакитний', class: 'bg-sky-50' },
+            { name: 'Жовтий', class: 'bg-amber-50' },
+            { name: 'Зелений', class: 'bg-emerald-50' },
+            { name: 'Рожевий', class: 'bg-rose-50' },
+            { name: 'Білий', class: 'bg-white' }
+        ];
+
+        // --- 2. НАВЧАЛЬНІ КВЕСТИ (ПЕРЕВІРКА ВКЛАДЕНОСТІ / ПЕРЕТИНУ) ---
+        const QUESTS = [
+            {
+                level: 1,
+                text: 'Перетягни коробку <div> на сторінку, а потім перетягни заголовок <h1> ПРЯМО ВСЕРЕДИНУ цієї коробки!',
+                check: (tree) => tree.some(node => node.tag === 'div' && node.children.some(c => c.tag === 'h1'))
+            },
+            {
+                level: 2,
+                text: 'Створи шапку <header>, а всередину неї поклади заголовок <h1> та кнопку <button>!',
+                check: (tree) => tree.some(node => node.tag === 'header' && node.children.some(c => c.tag === 'h1') && node.children.some(c => c.tag === 'button'))
+            },
+            {
+                level: 3,
+                text: 'Подвійне вкладення! Поклади коробку <div> всередину іншої коробки <div>, а в неї — картинку <img>!',
+                check: (tree) => tree.some(outer => outer.tag === 'div' && outer.children.some(inner => inner.tag === 'div' && inner.children.some(img => img.tag === 'img')))
+            },
+            {
+                level: 4,
+                text: 'Вільна творчість! Створи свій власний сайт-візитку з картинкою <img>, заголовком <h1> та абзацом <p>.',
+                check: (tree) => {
+                    const flat = flattenTree(tree);
+                    return flat.some(n => n.tag === 'img') && flat.some(n => n.tag === 'h1') && flat.some(n => n.tag === 'p');
+                }
+            }
+        ];
+
+        // --- 3. СТАН ЗАСТОСУНКУ ---
+        let domTree = [
+            // Стартовий приклад для наочності вкладеності
+            {
+                id: 'node-1',
+                tag: 'div',
+                bgColor: 'bg-purple-50',
+                children: [
+                    {
+                        id: 'node-2',
+                        tag: 'h1',
+                        text: 'Привіт! Я всередині <div>!'
+                    }
+                ]
+            }
+        ];
+
+        let currentQuestIndex = 0;
+        let questCompletedCurrent = false;
+        let xrayMode = true;
+        let selectedNodeId = null;
+        let draggedType = null;      // Якщо тягнемо новий тег з палітри
+        let draggedNodeId = null;    // Якщо переміщуємо існуючий вузол
+
+        // --- 4. ДОПОМІЖНІ ФУНКЦІЇ РОБОТИ З ДЕРЕВОМ ---
+        function generateId() {
+            return 'node-' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function flattenTree(nodes) {
+            let result = [];
+            for (const node of nodes) {
+                result.push(node);
+                if (node.children) {
+                    result = result.concat(flattenTree(node.children));
+                }
+            }
+            return result;
+        }
+
+        function findNodeById(nodes, id) {
+            for (const node of nodes) {
+                if (node.id === id) return node;
+                if (node.children) {
+                    const found = findNodeById(node.children, id);
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
+        function removeNodeById(nodes, id) {
+            for (let i = 0; i < nodes.length; i++) {
+                if (nodes[i].id === id) {
+                    return nodes.splice(i, 1)[0];
+                }
+                if (nodes[i].children) {
+                    const removed = removeNodeById(nodes[i].children, id);
+                    if (removed) return removed;
+                }
+            }
+            return null;
+        }
+
+        // Перевірка, чи не намагаємось ми вкласти батьківський елемент у його ж дитину
+        function isDescendant(parentNode, targetId) {
+            if (!parentNode.children) return false;
+            for (const child of parentNode.children) {
+                if (child.id === targetId || isDescendant(child, targetId)) return true;
+            }
+            return false;
+        }
+
+        function createNodeObject(tag) {
+            const info = TAG_INFO[tag];
+            const node = {
+                id: generateId(),
+                tag: tag
+            };
+            if (info.isContainer) {
+                node.children = [];
+                node.bgColor = info.defaultColor;
+            } else if (tag === 'img') {
+                node.src = info.defaultSrc;
+                node.alt = info.defaultAlt;
+            } else if (tag === 'ul' || tag === 'ol') {
+                node.items = [...info.defaultItems];
+            } else if (tag === 'button') {
+                node.text = info.defaultText;
+                node.href = info.defaultHref || '';
+            } else {
+                node.text = info.defaultText;
+            }
+            return node;
+        }
+
+        // --- 5. DRAG AND DROP (ПЕРЕТЯГУВАННЯ ТА ВКЛАДЕННЯ) ---
+        function handleDragStart(event, tag) {
+            event.stopPropagation();
+            draggedType = tag;
+            draggedNodeId = null;
+            event.dataTransfer.effectAllowed = 'copy';
+        }
+
+        function handleNodeDragStart(event, nodeId) {
+            event.stopPropagation();
+            draggedNodeId = nodeId;
+            draggedType = null;
+            event.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.classList.add('drop-zone-active');
+        }
+
+        function handleDragLeave(event) {
+            event.stopPropagation();
+            event.currentTarget.classList.remove('drop-zone-active');
+        }
+
+        function handleDrop(event, targetId) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.classList.remove('drop-zone-active');
+
+            // Варіант А: Перетягнули новий блок з палітри
+            if (draggedType) {
+                const newNode = createNodeObject(draggedType);
+                if (targetId === 'root') {
+                    domTree.push(newNode);
+                } else {
+                    const targetNode = findNodeById(domTree, targetId);
+                    if (targetNode && TAG_INFO[targetNode.tag].isContainer) {
+                        targetNode.children.push(newNode);
+                        showToast(`Чудово! <${draggedType}> тепер всередині <${targetNode.tag}>!`);
+                    }
+                }
+                selectNode(newNode.id);
+                draggedType = null;
+                renderAll();
+                return;
+            }
+
+            // Варіант Б: Переміщуємо існуючий блок у іншу коробку або на головне полотно
+            if (draggedNodeId && draggedNodeId !== targetId) {
+                const movingNode = findNodeById(domTree, draggedNodeId);
+                if (!movingNode) return;
+
+                // Захист від вкладання коробки саму в себе
+                if (targetId !== 'root' && isDescendant(movingNode, targetId)) {
+                    showToast('Ой! Не можна покласти коробку всередину самої себе 😅');
+                    return;
+                }
+
+                const extracted = removeNodeById(domTree, draggedNodeId);
+                if (targetId === 'root') {
+                    domTree.push(extracted);
+                } else {
+                    const targetNode = findNodeById(domTree, targetId);
+                    if (targetNode && TAG_INFO[targetNode.tag].isContainer) {
+                        targetNode.children.push(extracted);
+                        showToast(`Переміщено <${extracted.tag}> всередину <${targetNode.tag}>!`);
+                    } else {
+                        // Якщо ціль не контейнер, повертаємо в корінь
+                        domTree.push(extracted);
+                    }
+                }
+                draggedNodeId = null;
+                renderAll();
+            }
+        }
+
+        // Швидке додавання кліком (для зручності на мобільних/планшетах)
+        function quickAdd(tag) {
+            const newNode = createNodeObject(tag);
+            // Якщо зараз вибрана коробка-контейнер, додаємо прямо в неї!
+            if (selectedNodeId) {
+                const selected = findNodeById(domTree, selectedNodeId);
+                if (selected && TAG_INFO[selected.tag].isContainer) {
+                    selected.children.push(newNode);
+                    showToast(`Додано <${tag}> всередину вибраного <${selected.tag}>!`);
+                    renderAll();
+                    return;
+                }
+            }
+            domTree.push(newNode);
+            selectNode(newNode.id);
+            renderAll();
+        }
+
+        // --- 6. РЕНДЕРИНГ ПОЛОТНА ТА ЖИВОГО КОДУ ---
+        function renderAll() {
+            renderCanvas();
+            renderCode();
+            checkQuestProgress();
+            lucide.createIcons();
+        }
+
+        function renderCanvas() {
+            const container = document.getElementById('root-children');
+            if (domTree.length === 0) {
+                container.innerHTML = `
+                    <div class="h-56 flex flex-col items-center justify-center text-slate-400 border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center">
+                        <i data-lucide="mouse-pointer-click" class="w-10 h-10 mb-2 text-sky-400"></i>
+                        <p class="font-bold text-slate-500">Полотно порожнє!</p>
+                        <p class="text-xs mt-1">Перетягни сюди коробку <b>&lt;div&gt;</b> або будь-який інший тег зліва.</p>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = domTree.map(node => renderNodeHTML(node, 1)).join('');
+        }
+
+        function renderNodeHTML(node, depth) {
+            const info = TAG_INFO[node.tag];
+            const isSelected = node.id === selectedNodeId;
+            const ringClass = isSelected ? 'ring-4 ring-amber-400' : '';
+
+            // Кнопки керування вузлом (Редагувати, Видалити)
+            const controls = `
+                <div class="flex items-center gap-1 opacity-90 hover:opacity-100">
+                    ${node.tag !== 'div' && node.tag !== 'header' ? `
+                        <button onclick="event.stopPropagation(); selectNode('${node.id}'); openEditModal();" class="bg-white/90 hover:bg-indigo-100 text-indigo-700 p-1 rounded-lg shadow-sm border border-slate-200" title="Змінити текст/картинку">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                    ` : `
+                        <button onclick="event.stopPropagation(); selectNode('${node.id}'); openEditModal();" class="bg-white/90 hover:bg-indigo-100 text-indigo-700 p-1 rounded-lg shadow-sm border border-slate-200" title="Змінити колір коробки">
+                            <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+                        </button>
+                    `}
+                    <button onclick="event.stopPropagation(); deleteNode('${node.id}');" class="bg-white/90 hover:bg-rose-100 text-rose-600 p-1 rounded-lg shadow-sm border border-slate-200" title="Видалити блок">
+                        <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `;
+
+            // Якщо це контейнер (div, header) — створюємо зону для перетину/вкладення!
+            if (info.isContainer) {
+                const borderStyle = xrayMode ? `border-2 border-dashed ${info.borderColor}` : 'border border-transparent';
+                const childrenHTML = node.children.length > 0
+                    ? node.children.map(child => renderNodeHTML(child, depth + 1)).join('')
+                    : `<div class="text-xs text-slate-400 italic py-4 text-center border border-dashed border-slate-300/80 rounded-xl bg-white/40">
+                         Перетягни сюди теги, щоб вкласти їх у &lt;${node.tag}&gt;
+                       </div>`;
+
+                return `
+                    <div id="${node.id}"
+                         draggable="true"
+                         ondragstart="handleNodeDragStart(event, '${node.id}')"
+                         ondragover="handleDragOver(event)"
+                         ondragleave="handleDragLeave(event)"
+                         ondrop="handleDrop(event, '${node.id}')"
+                         onclick="event.stopPropagation(); selectNode('${node.id}')"
+                         class="${node.bgColor} ${borderStyle} ${ringClass} rounded-2xl p-3 md:p-4 transition-all cursor-pointer animate-pop shadow-sm">
+                        
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="xray-badge ${xrayMode ? 'inline-flex' : 'hidden'} items-center gap-1.5 ${info.badgeColor} font-code text-xs font-bold px-2.5 py-0.5 rounded-lg">
+                                &lt;${node.tag}&gt; <span class="font-sans font-normal opacity-80">Рівень вкладеності: ${depth}</span>
+                            </span>
+                            ${!xrayMode ? '<span></span>' : ''}
+                            ${controls}
+                        </div>
+
+                        <div class="space-y-3 pl-2 md:pl-3 border-l-2 ${xrayMode ? info.borderColor : 'border-transparent'}">
+                            ${childrenHTML}
+                        </div>
+
+                        <div class="xray-badge ${xrayMode ? 'block' : 'hidden'} mt-2 font-code text-xs font-bold opacity-60">
+                            &lt;/${node.tag}&gt;
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Якщо це звичайний елемент (h1, p, img, button)
+            let innerContent = '';
+            if (node.tag === 'h1') {
+                innerContent = `<h1 class="text-xl md:text-2xl font-black text-slate-900 break-words">${escapeHTML(node.text)}</h1>`;
+            } else if (node.tag === 'p') {
+                innerContent = `<p class="text-sm md:text-base text-slate-700 leading-relaxed break-words">${escapeHTML(node.text)}</p>`;
+            } else if (node.tag === 'img') {
+                innerContent = `<img src="${node.src}" alt="${escapeHTML(node.alt)}" onerror="this.src='https://placehold.co/400x200/cbd5e1/334155?text=Картинка'" class="rounded-xl max-h-44 object-cover shadow-sm border border-slate-200">`;
+            } else if (node.tag === 'button') {
+                const linkBadge = node.href ? `<span class="ml-2 text-xs bg-white/25 px-2 py-0.5 rounded-lg font-code inline-flex items-center gap-1"><i data-lucide="external-link" class="w-3 h-3"></i> ${escapeHTML(node.href)}</span>` : '';
+                innerContent = `<button onclick="event.stopPropagation(); handleCanvasButtonClick('${node.id}')" class="bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-extrabold px-5 py-2.5 rounded-xl shadow-md active:scale-95 transition inline-flex items-center flex-wrap gap-1">${escapeHTML(node.text)}${linkBadge}</button>`;
+            } else if (node.tag === 'ul') {
+                const lis = node.items.map(item => `<li>${escapeHTML(item)}</li>`).join('');
+                innerContent = `<ul class="list-disc pl-6 space-y-1 text-sm md:text-base text-slate-700 font-semibold">${lis}</ul>`;
+            } else if (node.tag === 'ol') {
+                const lis = node.items.map(item => `<li>${escapeHTML(item)}</li>`).join('');
+                innerContent = `<ol class="list-decimal pl-6 space-y-1 text-sm md:text-base text-slate-700 font-semibold">${lis}</ol>`;
+            }
+
+            const leafBorder = xrayMode ? 'border border-slate-200 bg-white/90' : 'bg-transparent';
+
+            return `
+                <div id="${node.id}"
+                     draggable="true"
+                     ondragstart="handleNodeDragStart(event, '${node.id}')"
+                     onclick="event.stopPropagation(); selectNode('${node.id}')"
+                     class="${leafBorder} ${ringClass} rounded-xl p-2.5 transition-all cursor-pointer animate-pop group relative">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="xray-badge ${xrayMode ? 'inline-block' : 'hidden'} font-code text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                            &lt;${node.tag}&gt;
+                        </span>
+                        <div class="ml-auto">${controls}</div>
+                    </div>
+                    <div>${innerContent}</div>
+                </div>
+            `;
+        }
+
+        // Генерація підсвіченого HTML коду з правильними відступами (візуалізація вкладеності)
+        function renderCode() {
+            const codeContainer = document.getElementById('code-output');
+            let lines = [];
+            lines.push(`<span class="text-slate-500">&lt;!DOCTYPE html&gt;</span>`);
+            lines.push(`<span class="text-sky-400">&lt;html&gt;</span>`);
+            lines.push(`  <span class="text-sky-400">&lt;body&gt;</span>`);
+
+            function buildLines(nodes, indentLevel) {
+                const pad = '  '.repeat(indentLevel);
+                for (const node of nodes) {
+                    const isSelected = node.id === selectedNodeId;
+                    const highlight = isSelected ? 'bg-amber-500/20 border-l-2 border-amber-400 -mx-2 px-2 rounded' : '';
+
+                    if (TAG_INFO[node.tag].isContainer) {
+                        const colorClass = node.tag === 'header' ? 'text-indigo-400' : 'text-purple-400';
+                        lines.push(`<div class="${highlight}">${pad}<span class="${colorClass} font-bold">&lt;${node.tag}&gt;</span></div>`);
+                        buildLines(node.children, indentLevel + 1);
+                        lines.push(`<div class="${highlight}">${pad}<span class="${colorClass} font-bold">&lt;/${node.tag}&gt;</span></div>`);
+                    } else if (node.tag === 'img') {
+                        const displaySrc = node.src.startsWith('data:') ? 'моя_картинка.png' : node.alt;
+                        lines.push(`<div class="${highlight}">${pad}<span class="text-amber-400">&lt;img</span> <span class="text-emerald-300">alt</span>=<span class="text-rose-300">"${escapeHTML(displaySrc)}"</span><span class="text-amber-400">&gt;</span></div>`);
+                    } else if (node.tag === 'ul' || node.tag === 'ol') {
+                        const listColor = node.tag === 'ul' ? 'text-emerald-400' : 'text-orange-400';
+                        lines.push(`<div class="${highlight}">${pad}<span class="${listColor} font-bold">&lt;${node.tag}&gt;</span></div>`);
+                        node.items.forEach(item => {
+                            lines.push(`<div class="${highlight}">${pad}  <span class="text-slate-400">&lt;li&gt;</span><span class="text-white">${escapeHTML(item)}</span><span class="text-slate-400">&lt;/li&gt;</span></div>`);
+                        });
+                        lines.push(`<div class="${highlight}">${pad}<span class="${listColor} font-bold">&lt;/${node.tag}&gt;</span></div>`);
+                    } else if (node.tag === 'button' && node.href) {
+                        lines.push(`<div class="${highlight}">${pad}<span class="text-amber-300">&lt;a</span> <span class="text-emerald-300">href</span>=<span class="text-rose-300">"${escapeHTML(node.href)}"</span> <span class="text-emerald-300">target</span>=<span class="text-rose-300">"_blank"</span><span class="text-amber-300">&gt;</span></div>`);
+                        lines.push(`<div class="${highlight}">${pad}  <span class="text-rose-400">&lt;button&gt;</span><span class="text-white">${escapeHTML(node.text)}</span><span class="text-rose-400">&lt;/button&gt;</span></div>`);
+                        lines.push(`<div class="${highlight}">${pad}<span class="text-amber-300">&lt;/a&gt;</span></div>`);
+                    } else {
+                        const tagColor = node.tag === 'h1' ? 'text-sky-300' : (node.tag === 'button' ? 'text-rose-400' : 'text-teal-300');
+                        lines.push(`<div class="${highlight}">${pad}<span class="${tagColor}">&lt;${node.tag}&gt;</span><span class="text-white">${escapeHTML(node.text)}</span><span class="${tagColor}">&lt;/${node.tag}&gt;</span></div>`);
+                    }
+                }
+            }
+
+            buildLines(domTree, 2);
+            lines.push(`  <span class="text-sky-400">&lt;/body&gt;</span>`);
+            lines.push(`<span class="text-sky-400">&lt;/html&gt;</span>`);
+
+            codeContainer.innerHTML = lines.join('');
+        }
+
+        // --- 7. ВЗАЄМОДІЯ ТА РЕДАГУВАННЯ ---
+        function selectNode(id) {
+            selectedNodeId = id;
+            const node = findNodeById(domTree, id);
+            const inspector = document.getElementById('inspector-controls');
+
+            if (node) {
+                const info = TAG_INFO[node.tag];
+                document.getElementById('teacher-title').textContent = info.name;
+                document.getElementById('teacher-desc').textContent = info.desc;
+                inspector.classList.remove('hidden');
+            } else {
+                inspector.classList.add('hidden');
+            }
+            renderAll();
+        }
+
+        function deleteNode(id) {
+            removeNodeById(domTree, id);
+            if (selectedNodeId === id) {
+                selectedNodeId = null;
+                document.getElementById('inspector-controls').classList.add('hidden');
+            }
+            renderAll();
+        }
+
+        function clearCanvas() {
+            domTree = [];
+            selectedNodeId = null;
+            document.getElementById('inspector-controls').classList.add('hidden');
+            renderAll();
+            showToast('Полотно очищено! Почнемо з чистого аркуша.');
+        }
+
+        function toggleXrayMode() {
+            xrayMode = !xrayMode;
+            const btnDesktop = document.getElementById('btn-xray');
+            const btnMobile = document.getElementById('btn-xray-mobile');
+            if (xrayMode) {
+                if (btnDesktop) {
+                    btnDesktop.className = 'bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-extrabold text-xs px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5';
+                    btnDesktop.innerHTML = `<i data-lucide="scan" class="w-4 h-4"></i><span>Рентген: УВІМК</span>`;
+                }
+                if (btnMobile) {
+                    btnMobile.className = 'bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-extrabold text-xs px-2.5 py-2 rounded-xl shadow transition flex items-center gap-1 shrink-0';
+                    btnMobile.innerHTML = `<i data-lucide="scan" class="w-4 h-4"></i><span class="hidden sm:inline">Рентген</span>`;
+                }
+            } else {
+                if (btnDesktop) {
+                    btnDesktop.className = 'bg-slate-700 hover:bg-slate-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5';
+                    btnDesktop.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i><span>Реальний вигляд</span>`;
+                }
+                if (btnMobile) {
+                    btnMobile.className = 'bg-slate-700 hover:bg-slate-600 text-white font-extrabold text-xs px-2.5 py-2 rounded-xl shadow transition flex items-center gap-1 shrink-0';
+                    btnMobile.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i><span class="hidden sm:inline">Вигляд</span>`;
+                }
+            }
+            renderAll();
+        }
+
+        function handleCanvasButtonClick(id) {
+            const node = findNodeById(domTree, id);
+            if (node && node.href) {
+                showToast(`Кнопка веде на: ${node.href} (спробуй у "Перегляді"!)`);
+            } else {
+                showToast('Клік по кнопці! 🎉 Можеш додати їй посилання через кнопку "Змінити".');
+            }
+        }
+
+        // --- 8. МОДАЛЬНЕ ВІКНО РЕДАГУВАННЯ ---
+        let tempSelectedImg = '';
+        let tempSelectedImgAlt = '';
+        let tempSelectedColor = '';
+        let tempListItems = [];
+
+        function openEditModal() {
+            if (!selectedNodeId) return;
+            const node = findNodeById(domTree, selectedNodeId);
+            if (!node) return;
+
+            const modal = document.getElementById('edit-modal');
+            document.getElementById('modal-tag-badge').textContent = `<${node.tag}>`;
+
+            const textGroup = document.getElementById('modal-text-group');
+            const linkGroup = document.getElementById('modal-link-group');
+            const imgGroup = document.getElementById('modal-img-group');
+            const colorGroup = document.getElementById('modal-color-group');
+            const listGroup = document.getElementById('modal-list-group');
+
+            textGroup.classList.add('hidden');
+            linkGroup.classList.add('hidden');
+            imgGroup.classList.add('hidden');
+            colorGroup.classList.add('hidden');
+            listGroup.classList.add('hidden');
+
+            if (TAG_INFO[node.tag].isContainer) {
+                colorGroup.classList.remove('hidden');
+                tempSelectedColor = node.bgColor;
+                renderColorPresets();
+            } else if (node.tag === 'img') {
+                imgGroup.classList.remove('hidden');
+                tempSelectedImg = node.src;
+                tempSelectedImgAlt = node.alt;
+                document.getElementById('file-upload-label').textContent = 'Обрати файл картинки...';
+                document.getElementById('modal-file-input').value = '';
+                renderImgPresets();
+            } else if (node.tag === 'ul' || node.tag === 'ol') {
+                listGroup.classList.remove('hidden');
+                tempListItems = [...node.items];
+                renderListItemsEditor();
+            } else if (node.tag === 'button') {
+                textGroup.classList.remove('hidden');
+                linkGroup.classList.remove('hidden');
+                document.getElementById('modal-text-input').value = node.text;
+                document.getElementById('modal-link-input').value = node.href || '';
+            } else {
+                textGroup.classList.remove('hidden');
+                document.getElementById('modal-text-input').value = node.text;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderColorPresets() {
+            const container = document.getElementById('color-presets');
+            container.innerHTML = COLOR_PRESETS.map(c => `
+                <button onclick="tempSelectedColor='${c.class}'; renderColorPresets();" 
+                        class="${c.class} border-2 ${tempSelectedColor === c.class ? 'border-indigo-600 scale-105' : 'border-slate-300'} px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 transition">
+                    ${c.name}
+                </button>
+            `).join('');
+        }
+
+        function renderImgPresets() {
+            const container = document.getElementById('img-presets');
+            container.innerHTML = IMG_PRESETS.map(img => `
+                <button type="button" onclick="tempSelectedImg='${img.url}'; tempSelectedImgAlt='${img.label}'; renderImgPresets();" 
+                        class="border-2 ${tempSelectedImg === img.url ? 'border-indigo-600 bg-indigo-50' : 'border-slate-200'} p-2 rounded-xl text-xs font-bold text-center transition">
+                    ${img.label}
+                </button>
+            `).join('');
+        }
+
+        function handleLocalImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                tempSelectedImg = e.target.result;
+                tempSelectedImgAlt = file.name;
+                document.getElementById('file-upload-label').textContent = `Обрано: ${file.name}`;
+                renderImgPresets();
+                showToast('Картинку завантажено! Натисни "Зберегти!"');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderListItemsEditor() {
+            const container = document.getElementById('modal-list-items');
+            container.innerHTML = tempListItems.map((item, idx) => `
+                <div class="flex items-center gap-2">
+                    <span class="font-code text-xs text-slate-400 font-bold">&lt;li&gt;</span>
+                    <input type="text" value="${escapeHTML(item)}" onchange="tempListItems[${idx}] = this.value" 
+                           class="flex-1 border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none">
+                    ${tempListItems.length > 1 ? `
+                        <button type="button" onclick="tempListItems.splice(${idx}, 1); renderListItemsEditor();" class="text-rose-500 hover:bg-rose-50 p-1.5 rounded-lg">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addTempListItem() {
+            tempListItems.push(`Новий пункт ${tempListItems.length + 1}`);
+            renderListItemsEditor();
+        }
+
+        function saveElementEdit() {
+            const node = findNodeById(domTree, selectedNodeId);
+            if (!node) return;
+
+            if (TAG_INFO[node.tag].isContainer) {
+                node.bgColor = tempSelectedColor;
+            } else if (node.tag === 'img') {
+                node.src = tempSelectedImg;
+                node.alt = tempSelectedImgAlt || 'Зображення';
+            } else if (node.tag === 'ul' || node.tag === 'ol') {
+                const cleaned = tempListItems.map(s => s.trim()).filter(Boolean);
+                if (cleaned.length > 0) node.items = cleaned;
+            } else if (node.tag === 'button') {
+                const val = document.getElementById('modal-text-input').value.trim();
+                let linkVal = document.getElementById('modal-link-input').value.trim();
+                if (linkVal && !/^https?:\/\//i.test(linkVal)) {
+                    linkVal = 'https://' + linkVal;
+                }
+                if (val) node.text = val;
+                node.href = linkVal;
+            } else {
+                const val = document.getElementById('modal-text-input').value.trim();
+                if (val) node.text = val;
+            }
+
+            closeEditModal();
+            renderAll();
+            showToast('Зміни збережено!');
+        }
+
+        // --- 9. ПЕРЕВІРКА КВЕСТІВ ---
+        function checkQuestProgress() {
+            const quest = QUESTS[currentQuestIndex];
+            if (!quest) return;
+
+            document.getElementById('quest-badge').textContent = `Рівень ${quest.level}`;
+            document.getElementById('quest-text').textContent = quest.text;
+
+            if (!questCompletedCurrent && quest.check(domTree)) {
+                questCompletedCurrent = true;
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+                showToast(`🎉 Ура! Завдання рівня ${quest.level} виконано!`);
+            }
+        }
+
+        function nextQuest() {
+            currentQuestIndex = (currentQuestIndex + 1) % QUESTS.length;
+            questCompletedCurrent = false;
+            checkQuestProgress();
+        }
+
+        // --- 10. УТИЛІТИ ---
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function copyHtmlCode() {
+            const rawLines = ['<!DOCTYPE html>', '<html>', '  <body>'];
+            function buildRaw(nodes, indent) {
+                const pad = '  '.repeat(indent);
+                for (const n of nodes) {
+                    if (TAG_INFO[n.tag].isContainer) {
+                        rawLines.push(`${pad}<${n.tag}>`);
+                        buildRaw(n.children, indent + 1);
+                        rawLines.push(`${pad}</${n.tag}>`);
+                    } else if (n.tag === 'img') {
+                        rawLines.push(`${pad}<img src="${n.src}" alt="${n.alt}">`);
+                    } else if (n.tag === 'ul' || n.tag === 'ol') {
+                        rawLines.push(`${pad}<${n.tag}>`);
+                        n.items.forEach(item => rawLines.push(`${pad}  <li>${item}</li>`));
+                        rawLines.push(`${pad}</${n.tag}>`);
+                    } else if (n.tag === 'button' && n.href) {
+                        rawLines.push(`${pad}<a href="${n.href}" target="_blank">`);
+                        rawLines.push(`${pad}  <button>${n.text}</button>`);
+                        rawLines.push(`${pad}</a>`);
+                    } else {
+                        rawLines.push(`${pad}<${n.tag}>${n.text}</${n.tag}>`);
+                    }
+                }
+            }
+            buildRaw(domTree, 2);
+            rawLines.push('  </body>', '</html>');
+
+            const textArea = document.createElement('textarea');
+            textArea.value = rawLines.join('\n');
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            showToast('HTML-код скопійовано в буфер обміну! 📋');
+        }
+
+        // --- 11. ПОВНОЕКРАННИЙ ПЕРЕГЛЯД СТОРІНКИ ТА ЕКСПОРТ ---
+        function generateStandaloneHTML() {
+            const bgMap = {
+                'bg-purple-50': '#faf5ff',
+                'bg-sky-50': '#f0f9ff',
+                'bg-amber-50': '#fffbeb',
+                'bg-emerald-50': '#ecfdf5',
+                'bg-rose-50': '#fff1f2',
+                'bg-white': '#ffffff'
+            };
+
+            function buildPreviewHTML(nodes) {
+                return nodes.map(n => {
+                    if (TAG_INFO[n.tag].isContainer) {
+                        const bg = bgMap[n.bgColor] || '#ffffff';
+                        return `<${n.tag} style="background-color: ${bg}; padding: 16px; border-radius: 16px; margin-bottom: 16px;">${buildPreviewHTML(n.children)}</${n.tag}>`;
+                    } else if (n.tag === 'img') {
+                        return `<img src="${n.src}" alt="${escapeHTML(n.alt)}" style="max-width: 100%; max-height: 240px; border-radius: 12px; display: block; margin: 10px 0;">`;
+                    } else if (n.tag === 'ul' || n.tag === 'ol') {
+                        const items = n.items.map(i => `<li style="margin-bottom: 4px;">${escapeHTML(i)}</li>`).join('');
+                        return `<${n.tag} style="padding-left: 24px; margin: 10px 0;">${items}</${n.tag}>`;
+                    } else if (n.tag === 'button') {
+                        const btnStyle = 'background: linear-gradient(to right, #f43f5e, #f97316); color: white; border: none; padding: 10px 20px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 16px; margin: 8px 0; text-decoration: none; display: inline-block;';
+                        if (n.href) {
+                            return `<a href="${escapeHTML(n.href)}" target="_blank" rel="noopener noreferrer" style="text-decoration: none;"><button style="${btnStyle}">${escapeHTML(n.text)}</button></a>`;
+                        }
+                        return `<button style="${btnStyle}">${escapeHTML(n.text)}</button>`;
+                    } else if (n.tag === 'h1') {
+                        return `<h1 style="font-size: 28px; font-weight: 800; margin: 8px 0; color: #0f172a;">${escapeHTML(n.text)}</h1>`;
+                    } else {
+                        return `<p style="font-size: 16px; line-height: 1.5; margin: 8px 0; color: #334155;">${escapeHTML(n.text)}</p>`;
+                    }
+                }).join('\n    ');
+            }
+
+            return `<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мій перший сайт — HTML Майстерня</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', sans-serif; padding: 24px; color: #1e293b; margin: 0 auto; max-width: 900px; }
+    </style>
+</head>
+<body>
+    ${domTree.length > 0 ? buildPreviewHTML(domTree) : '<p style="color:#94a3b8; text-align:center; margin-top:60px;">Сторінка поки порожня. Додай блоки в конструкторі!</p>'}
+</body>
+</html>`;
+        }
+
+        function openPreviewModal() {
+            const modal = document.getElementById('preview-modal');
+            const iframe = document.getElementById('preview-iframe');
+
+            iframe.srcdoc = generateStandaloneHTML();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function saveProjectFile() {
+            const projectData = {
+                version: 1,
+                savedAt: new Date().toISOString(),
+                questIndex: currentQuestIndex,
+                domTree: domTree
+            };
+            const blob = new Blob([JSON.stringify(projectData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'miy-html-proekt.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Проєкт збережено у файл miy-html-proekt.json! 💾');
+        }
+
+        function loadProjectFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.domTree)) {
+                        domTree = data.domTree;
+                        if (typeof data.questIndex === 'number') {
+                            currentQuestIndex = data.questIndex % QUESTS.length;
+                            questCompletedCurrent = false;
+                        }
+                        selectedNodeId = null;
+                        document.getElementById('inspector-controls').classList.add('hidden');
+                        renderAll();
+                        showToast('Проєкт успішно завантажено! 📂');
+                    } else {
+                        showToast('Помилка: неправильний формат файлу проєкту.');
+                    }
+                } catch (err) {
+                    showToast('Не вдалося прочитати файл проєкту.');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        async function downloadSiteZip() {
+            try {
+                if (typeof JSZip === 'undefined') {
+                    showToast('Бібліотека архівації ще завантажується, спробуй за мить.');
+                    return;
+                }
+                const zip = new JSZip();
+                const htmlContent = generateStandaloneHTML();
+                zip.file('index.html', htmlContent);
+                zip.file('README.txt', 'Привіт! Це твій власний вебсайт, створений у HTML Майстерні.\nЩоб відкрити його, просто двічі натисни на файл index.html!');
+
+                const blob = await zip.generateAsync({ type: 'blob' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'miy-sait.zip';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Готовий сайт завантажено в архіві miy-sait.zip! 📦');
+            } catch (err) {
+                showToast('Помилка при створенні ZIP-архіву.');
+            }
+        }
+
+        function closePreviewModal() {
+            const modal = document.getElementById('preview-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // Ініціалізація при завантаженні сторінки
+        window.onload = () => {
+            renderAll();
+        };
+    </script>
+</body>
+</html>
