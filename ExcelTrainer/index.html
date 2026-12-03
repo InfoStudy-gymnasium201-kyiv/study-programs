@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#14532d">
+  <title>Excel тренажер | InfoStudy</title>
+  <link rel="icon" href="https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/InfoStudy-gymnasium201-kyiv.github.io/refs/heads/main/Extra/it405_logo.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac',
+              400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d',
+              800: '#166534', 900: '#14532d', 950: '#052e16'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f8faf9;
+      --s1: #ffffff;
+      --s2: #f1f5f9;
+      --bd: #e2e8f0;
+      --tx: #1e293b;
+      --mt: #64748b;
+      --ac: #16a34a;
+      --ac-tx: #15803d;
+      --ok: #22c55e;
+      --ok-tx: #15803d;
+      --er: #ef4444;
+      --er-tx: #b91c1c;
+      --pc0: #ffffff;
+      --pc1: #64748b;
+      --pc2: #1e293b;
+      --pc3: #bbf7d0;
+      --pc4: #16a34a;
+      --r: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--tx);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    h1, h2, h3, h4 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.01em;
+    }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+
+    svg.i {
+      width: 20px; height: 20px;
+      fill: none; stroke: currentColor; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round; flex: none;
+    }
+
+    .mt { color: var(--mt); }
+    .g { color: var(--ok-tx); }
+    .r { color: var(--er-tx); }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+
+    /* Кнопки у стилі InfoStudy */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: #86efac;
+      background: #f0fdf4;
+      color: #166534;
+    }
+    .btn.pri {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+    }
+    .btn.pri:hover:not(:disabled) {
+      background: #15803d;
+      border-color: #15803d;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .btn.dng {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    .btn.dng:hover:not(:disabled) {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .btn.sm { padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+    .btn.dn {
+      border-color: #86efac;
+      color: #15803d;
+      background: #dcfce7;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* Картки у стилі InfoStudy */
+    .stats, .cards {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      margin: 18px 0;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card .tag {
+      display: inline-flex; gap: 8px; align-items: center;
+      color: #15803d;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .card .tag h3 { margin: 0; font-size: 15px; color: #166534; }
+    .card p { margin: 6px 0; font-size: 14px; line-height: 1.55; }
+    .cards .card { display: flex; flex-direction: column; transition: border-color 0.2s, box-shadow 0.2s; }
+    .cards .card:hover { border-color: #86efac; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.08); }
+    .cards .card > .btn { margin-top: auto; align-self: flex-start; }
+    .cards .card > p:nth-last-of-type(1) { margin-bottom: 16px; }
+
+    /* Досягнення */
+    .ach { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .ach span {
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748b;
+    }
+    .ach span.on {
+      color: #166534;
+      background: #dcfce7;
+      border-color: #86efac;
+      font-weight: 600;
+    }
+
+    /* Прогрес і таймер у тестах */
+    .qh {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .tm {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 18px;
+      color: #166534;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+    .bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .bar i {
+      display: block; height: 100%;
+      background: linear-gradient(90deg, #22c55e, #15803d);
+      transition: width 0.25s ease;
+    }
+
+    /* Питання та прев'ю таблиці */
+    .q h2 { font-size: 20px; color: #0f172a; margin-bottom: 10px; }
+    .qt { overflow: auto; max-width: 100%; margin: 14px 0 6px; }
+    .qt table {
+      border-collapse: collapse;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .qt th {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 5px 12px;
+      border: 1px solid #cbd5e1;
+      min-width: 36px;
+    }
+    .qt td {
+      border: 1px solid #cbd5e1;
+      min-width: 112px; height: 36px;
+      padding: 4px 12px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+    }
+    .qt td.n { text-align: right; }
+    .qt td.f { font: 13px ui-monospace, Consolas, monospace; color: #15803d; font-weight: 600; }
+    .qt td.as { background: #f0fdf4; box-shadow: inset 0 0 0 2px #22c55e; }
+    .qt td.as code { font: 13px ui-monospace, Consolas, monospace; color: #15803d; margin-right: 8px; }
+    .qt td.as b { color: #15803d; font-size: 16px; }
+
+    /* Варіанти відповідей */
+    .opts { display: grid; gap: 10px; margin: 16px 0; }
+    .opt {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .opt:hover:not(:disabled) {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+    .opt.ok { border-color: #16a34a; background: #dcfce7; color: #14532d; font-weight: 600; }
+    .opt.er { border-color: #ef4444; background: #fee2e2; color: #7f1d1d; }
+    .opt.sl { border-color: #16a34a; background: #f0fdf4; box-shadow: inset 0 0 0 1px #16a34a; }
+
+    /* Таблична арена */
+    .ahead { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+    .ahead p { margin: 4px 0 0; max-width: 72ch; font-size: 14px; }
+    .hud { text-align: right; }
+
+    .fbar { display: flex; gap: 8px; margin: 14px 0 10px; }
+    .fbar span {
+      min-width: 58px; text-align: center;
+      background: #f0fdf4; color: #166534; font-weight: 700; font-size: 14px;
+      border: 1px solid #bbf7d0; border-radius: 10px; padding: 7px 10px;
+    }
+    .fbar input {
+      flex: 1; min-width: 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      color: #0f172a;
+      padding: 7px 12px;
+      font: 15px ui-monospace, Consolas, monospace;
+    }
+    .fbar input:focus {
+      outline: none;
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+
+    .sw {
+      overflow: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      background: #ffffff;
+      outline: none;
+      max-width: 100%;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .sw.ok { border-color: #16a34a; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); }
+
+    #g { border-collapse: collapse; user-select: none; -webkit-user-select: none; }
+    #g th {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      min-width: 36px;
+    }
+    #g td {
+      position: relative;
+      border: 1px solid #cbd5e1;
+      min-width: 108px; height: 36px;
+      padding: 3px 10px;
+      white-space: nowrap;
+      font-size: 14px;
+      background: #ffffff;
+    }
+    #g td.n { text-align: right; font-variant-numeric: tabular-nums; }
+    #g td.lk { background: #f8fafc; color: #475569; font-weight: 500; }
+    #g td.sel { background: #dcfce7; }
+    #g td.act { box-shadow: inset 0 0 0 2px #16a34a; }
+    #g td.fp { box-shadow: inset 0 0 0 2px #15803d; background: #f0fdf4; }
+    #g td.e { color: #b91c1c; font-weight: 600; }
+    #g td.sv { color: #15803d; background: #f0fdf4; font-weight: 600; }
+    #g tr.sp td, #g tr.sp th { pointer-events: none; background: #fafafa; }
+
+    .fh {
+      position: absolute; right: -5px; bottom: -5px;
+      width: 11px; height: 11px;
+      background: #16a34a; border: 2px solid #ffffff; border-radius: 3px;
+      cursor: crosshair; touch-action: none; z-index: 2;
+    }
+    .fh::after { content: ""; position: absolute; inset: -10px; }
+
+    .win {
+      margin-top: 16px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-left: 4px solid #16a34a;
+      border-radius: 16px;
+      padding: 20px;
+      animation: pop 0.35s ease-out;
+    }
+    .win.bad { background: #fef2f2; border-color: #fecaca; border-left-color: #ef4444; }
+    .win .big { font-size: 30px; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; color: #14532d; margin: 4px 0; }
+    .win.bad .big { color: #7f1d1d; }
+    @keyframes pop { from { transform: scale(0.98); opacity: 0; } }
+
+    table.rs { width: 100%; border-collapse: collapse; margin: 8px 0 12px; }
+    .rs td { padding: 9px 6px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    .rs td:last-child { text-align: right; font-weight: 600; }
+
+    .nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
+    .cp { margin-top: 14px; }
+    .cp select, .cp input {
+      background: #ffffff; color: #1e293b;
+      border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 7px 12px; font: inherit; font-size: 14px; min-width: 0;
+    }
+    .cp select:focus, .cp input:focus { outline: none; border-color: #16a34a; }
+
+    /* Модальні вікна */
+    dialog {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 420px;
+      width: calc(100% - 32px);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); }
+    dialog h3 { margin: 0 0 8px; font-size: 19px; color: #0f172a; }
+    dialog ul { padding-left: 20px; margin: 10px 0; font-size: 14px; line-height: 1.55; }
+
+    /* Інтерактивна ілюстрація Hero (адаптована під зелену тему InfoStudy) */
+    .hv { width: 100%; max-width: 450px; height: auto; justify-self: end; }
+    .hv .w { fill: #ffffff; stroke: #bbf7d0; stroke-width: 1.5; }
+    .hv .f { fill: #f0fdf4; stroke: #bbf7d0; }
+    .hv .ln { stroke: #e2e8f0; fill: none; }
+    .hv text { font-family: 'Inter', sans-serif; font-size: 13px; fill: #1e293b; }
+    .hv .m { fill: #64748b; }
+    .hv .mo { font-family: ui-monospace, Consolas, monospace; }
+    .hv .b { font-weight: 700; }
+    .hv .gn { fill: #15803d; }
+    .hv .cv { fill: #f0fdf4; transform: translateX(100px); animation: hvt 0.9s steps(11, end) 0.3s backwards; }
+    .hv .rg { fill: rgba(34, 197, 94, 0.12); stroke: #16a34a; stroke-width: 1.5; stroke-dasharray: 4 3; animation: hvf 0.3s ease-out 1.25s backwards; }
+    .hv .tt { animation: hvf 0.35s ease-out 1.5s backwards; }
+    .hv .br { fill: #16a34a; transform-box: fill-box; transform-origin: 50% 100%; animation: hvg 0.5s ease-out backwards; }
+    .hv .chip { fill: #ffffff; stroke: #4ade80; stroke-width: 1.5; }
+    .hv .chip + text { fill: #15803d; font-weight: 700; }
+    @keyframes hvt { from { transform: translateX(0); } }
+    @keyframes hvf { from { opacity: 0; } }
+    @keyframes hvg { from { transform: scaleY(0); } }
+
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    @media (max-width: 600px) {
+      .hud { text-align: left; }
+      #g td { min-width: 84px; }
+      .qt td { min-width: 64px; padding: 3px 8px; }
+    }
+  </style>
+  <script>
+    /* ІТ-Майстерня / InfoStudy: інтеграція з профілем учня */
+    (function () {
+      function me() {
+        try {
+          var c = JSON.parse(localStorage.getItem('itm-me') || 'null'),
+              P = JSON.parse(localStorage.getItem('itm-profiles') || '{}');
+          if (c && P[c.id] && Date.now() - c.t < 90 * 60e3) return { id: c.id, p: P[c.id] };
+        } catch (e) {}
+        return null;
+      }
+      window.itmResult = function (q, grade, info) {
+        try {
+          info = info || {};
+          var m = me(), R = JSON.parse(localStorage.getItem('itm-results') || '{}');
+          var key = m ? m.id : (info.name ? ('anon|' + String(info.name).trim().toLowerCase() + '|' + String(info.cls || '').trim().toLowerCase()) : null);
+          if (!key) return;
+          var row = R[key] = R[key] || {};
+          row._name = m ? m.p.name : info.name;
+          row._cls = m ? m.p.cls : (info.cls || '');
+          row[q] = { g: grade, t: info.txt || '', d: Date.now() };
+          localStorage.setItem('itm-results', JSON.stringify(R));
+        } catch (e) {}
+      };
+    })();
+  </script>
+</head>
+<body class="bg-[#f8faf9] text-slate-800 antialiased selection:bg-brand-200 selection:text-brand-900 min-h-screen flex flex-col">
+
+  <!-- Фірмовий Header InfoStudy -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-brand-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Логотип та назва тренажера -->
+      <div class="flex items-center space-x-3 overflow-hidden">
+        <button type="button" data-a="home" class="flex-shrink-0 hover:opacity-80 transition-opacity" title="На головне меню практикуму">
+          <img src="https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/InfoStudy-gymnasium201-kyiv.github.io/refs/heads/main/Extra/it405_logo.png" alt="InfoStudy Logo" class="h-10 w-auto object-contain" onerror="this.style.display='none'">
+        </button>
+        <div class="min-w-0">
+          <span class="text-xs font-semibold text-brand-700 uppercase tracking-wider block truncate">Інтерактивний практикум</span>
+          <button type="button" data-a="home" class="text-left text-sm md:text-base font-bold font-heading text-slate-800 hover:text-brand-700 transition truncate block">
+            Табличний практикум
+          </button>
+        </div>
+      </div>
+
+      <!-- Права частина: Прогрес, Довідка, Повернутися -->
+      <div class="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
+        <!-- Бейдж прогресу -->
+        <div class="flex items-center space-x-1.5 text-xs font-semibold text-brand-800 bg-brand-50 px-3 py-1.5 rounded-full border border-brand-200">
+          <svg class="w-4 h-4 text-brand-600 hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span id="rk">Виконано вправ: 0 з 11</span>
+        </div>
+
+        <!-- Кнопка довідки -->
+        <button type="button" id="ib" data-a="info" aria-label="Про практикум" title="Правила та інформація" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-brand-100 text-slate-700 hover:text-brand-800 border border-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
+            <path d="M12 11v5M12 8h.01" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </button>
+
+        <!-- Кнопка "Повернутися" на головне меню вправи -->
+        <button type="button" data-a="home" class="inline-flex items-center space-x-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm">
+          <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          <span>Повернутися</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Фірмовий Hero-банер InfoStudy (показується на головному екрані тренажера) -->
+  <section id="hero-banner" class="bg-gradient-to-b from-brand-900 via-brand-800 to-emerald-900 text-white py-10 md:py-14 relative overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 text-center lg:text-left">
+        <div class="inline-flex items-center space-x-2 bg-brand-500/20 backdrop-blur-md border border-brand-400/30 px-3 py-1 rounded-full text-brand-200 text-xs font-medium mb-4">
+          <span>Електронні таблиці • Інтерактивний практикум</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading tracking-tight text-white mb-4">
+          Табличний практикум
+        </h1>
+        <p class="text-brand-100 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed mb-6">
+          Формули, автозаповнення, діаграми та сортування — усе в справжній інтерактивній таблиці. Відпрацьовуй навички у власному темпі та перевіряй свої знання!
+        </p>
+        <div class="flex flex-wrap justify-center lg:justify-start gap-3">
+          <button type="button" data-a="prac" class="inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-brand-950 font-bold px-6 py-3 rounded-xl text-sm sm:text-base shadow-lg shadow-brand-950/30 transition transform hover:-translate-y-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Практичні вправи</span>
+          </button>
+          <button type="button" data-a="asm" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm font-semibold px-6 py-3 rounded-xl text-sm sm:text-base transition">
+            <svg class="w-5 h-5 text-brand-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" stroke-width="2"/><path d="M3 10h18M9 4v16" stroke-width="2"/></svg>
+            <span>Підсумкова перевірка</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Анімована ілюстрація таблиці -->
+      <div class="lg:col-span-5 flex justify-center">
+        <svg class="hv drop-shadow-2xl" viewBox="0 0 440 294" aria-hidden="true" focusable="false">
+          <rect class="w" x="10" y="14" width="420" height="250" rx="14"></rect>
+          <circle cx="30" cy="34" r="4.5" fill="#fca5a5"></circle>
+          <circle cx="46" cy="34" r="4.5" fill="#fcd34d"></circle>
+          <circle cx="62" cy="34" r="4.5" fill="#4ade80"></circle>
+          <text class="m" x="80" y="38" style="font-size:12px;font-weight:600">Результати_InfoStudy.xlsx</text>
+          <rect class="f" x="22" y="52" width="36" height="26" rx="6"></rect>
+          <text class="m mo" x="40" y="69" text-anchor="middle" style="font-style:italic;font-weight:700;fill:#15803d">fx</text>
+          <rect class="f" x="64" y="52" width="346" height="26" rx="6"></rect>
+          <text class="mo" x="74" y="70" style="fill:#166534;font-weight:600">=SUM(B2:B4)</text>
+          <clipPath id="hvc"><rect x="66" y="54" width="342" height="22" rx="4"></rect></clipPath>
+          <g clip-path="url(#hvc)"><rect class="cv" x="70" y="54" width="110" height="22"></rect></g>
+          <rect class="f" x="22" y="90" width="230" height="22"></rect>
+          <rect class="f" x="22" y="112" width="24" height="140"></rect>
+          <text class="m" x="34" y="131" text-anchor="middle" style="font-size:12px">1</text>
+          <text class="m" x="34" y="159" text-anchor="middle" style="font-size:12px">2</text>
+          <text class="m" x="34" y="187" text-anchor="middle" style="font-size:12px">3</text>
+          <text class="m" x="34" y="215" text-anchor="middle" style="font-size:12px">4</text>
+          <text class="m" x="34" y="243" text-anchor="middle" style="font-size:12px">5</text>
+          <text class="m" x="106" y="105" text-anchor="middle" style="font-size:12px;font-weight:600">A</text>
+          <text class="m" x="213" y="105" text-anchor="middle" style="font-size:12px;font-weight:600">B</text>
+          <path class="ln" d="M22 90H252M22 112H252M22 140H252M22 168H252M22 196H252M22 224H252M22 252H252"></path>
+          <path class="ln" d="M22 90V252M46 90V252M174 90V252M252 90V252"></path>
+          <text class="b" x="54" y="131">Тема</text>
+          <text class="b" x="244" y="131" text-anchor="end">Бали</text>
+          <text x="54" y="159">Формули</text>
+          <text x="244" y="159" text-anchor="end">8</text>
+          <text x="54" y="187">Автозаповнення</text>
+          <text x="244" y="187" text-anchor="end">6</text>
+          <text x="54" y="215">Сортування</text>
+          <text x="244" y="215" text-anchor="end">5</text>
+          <text class="b" x="54" y="243">Разом</text>
+          <rect class="rg" x="174" y="140" width="78" height="84"></rect>
+          <g class="tt">
+            <rect x="174" y="224" width="78" height="28" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"></rect>
+            <text class="b gn" x="244" y="243" text-anchor="end">19</text>
+            <rect x="248" y="248" width="8" height="8" rx="2" fill="#16a34a" stroke="#ffffff" stroke-width="2"></rect>
+          </g>
+          <path class="ln" d="M268 240H410"></path>
+          <rect class="br" x="276" y="144" width="28" height="96" rx="4" style="animation-delay:1.3s;opacity:1.00"></rect>
+          <text class="m mo" x="290" y="256" text-anchor="middle" style="font-size:10px">B2</text>
+          <rect class="br" x="318" y="168" width="28" height="72" rx="4" style="animation-delay:1.4s;opacity:0.75"></rect>
+          <text class="m mo" x="332" y="256" text-anchor="middle" style="font-size:10px">B3</text>
+          <rect class="br" x="360" y="180" width="28" height="60" rx="4" style="animation-delay:1.5s;opacity:0.50"></rect>
+          <text class="m mo" x="374" y="256" text-anchor="middle" style="font-size:10px">B4</text>
+          <g transform="rotate(5 362 14)">
+            <rect class="chip" x="330" y="2" width="64" height="24" rx="12"></rect>
+            <text class="mo" x="362" y="18" text-anchor="middle" style="font-size:12px">=IF()</text>
+          </g>
+          <g transform="rotate(-4 70 274)">
+            <rect class="chip" x="16" y="262" width="108" height="24" rx="12"></rect>
+            <text class="mo" x="70" y="278" text-anchor="middle" style="font-size:12px">=VLOOKUP()</text>
+          </g>
+          <circle cx="416" cy="270" r="20" fill="#22c55e"></circle>
+          <path transform="translate(404 258)" d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z" fill="#ffffff"></path>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Основний контейнер програми -->
+  <main id="app" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1"></main>
+
+  <!-- Діалогові вікна -->
+  <dialog id="dl3">
+    <form method="dialog">
+      <h3>Про «Табличний практикум»</h3>
+      <p class="mt text-sm">Інтерактивний середовище для опанування електронних таблиць. Відповідай на запитання, виправляй формули й виконуй завдання безпосередньо в таблиці.</p>
+      <ul class="mt">
+        <li><b>Практичні вправи</b> — уся база питань та завдань у таблиці з підказками й поясненнями: виконуй у зручному для себе темпі.</li>
+        <li><b>Підсумкова перевірка</b> — контрольна робота на 30 хвилин з оцінкою за 12-бальною шкалою (фіксуються виходи зі сторінки та спроби відкрити контекстне меню).</li>
+      </ul>
+      <div class="row" style="margin-bottom:0">
+        <button class="btn pri">Зрозуміло</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dl2">
+    <form method="dialog">
+      <h3>Завершити тестування?</h3>
+      <p id="dq" class="mt text-sm"></p>
+      <div class="row" style="margin-bottom:0">
+        <button class="btn" value="no">Продовжити</button>
+        <button class="btn pri" value="yes">Завершити</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg">
+    <form method="dialog">
+      <h3>Скинути прогрес?</h3>
+      <p class="mt text-sm">Усі відмітки про виконані тренувальні завдання буде видалено без можливості відновлення.</p>
+      <div class="row" style="margin-bottom:0">
+        <button class="btn" value="no">Скасувати</button>
+        <button class="btn dng" value="yes">Так, скинути</button>
+      </div>
+    </form>
+  </dialog>
+
+<script>
+/* ============ КОНТРОЛЬ ЧЕСНОСТІ ============ */
+const HC = (() => {
+  const K = 'hc:' + location.pathname;
+  let c = { out: 0, lens: 0 }, on = false, away = false, mute = 0, tid;
+  try { Object.assign(c, JSON.parse(localStorage.getItem(K)) || {}); } catch (e) {}
+  const sv = () => { try { localStorage.setItem(K, JSON.stringify(c)); } catch (e) {} };
+  const toast = m => {
+    let t = document.getElementById('hc-t');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'hc-t';
+      t.setAttribute('role', 'status');
+      t.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;max-width:calc(100% - 32px);padding:10px 16px;border-radius:12px;background:#b91c1c;color:#fff;font:600 14px/1.35 Inter,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,0.25);pointer-events:none;transition:opacity .3s;opacity:0';
+      document.body.appendChild(t);
+    }
+    t.textContent = m;
+    t.style.opacity = 1;
+    clearTimeout(tid);
+    tid = setTimeout(() => t.style.opacity = 0, 3500);
+  };
+  const leave = () => { if (!on || away || mute) return; away = true; c.out++; sv(); };
+  const back = () => { if (!away) return; away = false; if (on) toast('⚠ Вихід зі сторінки зафіксовано: ' + c.out); };
+  document.addEventListener('visibilitychange', () => document.hidden ? leave() : back());
+  addEventListener('blur', () => setTimeout(() => { if (!document.hasFocus()) leave(); }, 150));
+  addEventListener('focus', back);
+  document.addEventListener('contextmenu', e => {
+    if (!on) return;
+    e.preventDefault();
+    c.lens++;
+    sv();
+    toast('⚠ Спробу відкрити контекстне меню зафіксовано: ' + c.lens);
+  });
+  ['alert', 'confirm', 'prompt', 'print'].forEach(f => {
+    const o = window[f];
+    if (o) window[f] = function () {
+      mute++;
+      try { return o.apply(window, arguments); }
+      finally { setTimeout(() => mute--, 600); }
+    };
+  });
+  return {
+    start() { on = true; },
+    stop() { on = false; away = false; },
+    reset() { c = { out: 0, lens: 0 }; sv(); },
+    get: () => ({ ...c }),
+    html: (x = c) => `<div class="mt-3 p-3 bg-white border border-dashed border-brand-300 rounded-xl text-sm text-slate-700">🛡 Контроль чесності: виходів зі сторінки — <b>${x.out}</b> · спроб відкрити меню — <b>${x.lens}</b></div>`
+  };
+})();
+
+'use strict';
+/* ================= Іконки ================= */
+const IC = {
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+  grid: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
+
+/* ================= Формули ================= */
+const colN = s => [...s].reduce((a, c) => a * 26 + c.charCodeAt(0) - 64, 0);
+const colL = n => { let s = ''; while (n > 0) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; };
+class Err { constructor(m) { this.m = m; } }
+function evalF(src, get) {
+  const T = [], re = /\s*(?:("[^"]*")|(\d+(?:\.\d+)?)|(\$?[A-Za-z]{1,2}\$?\d+(?::\$?[A-Za-z]{1,2}\$?\d+)?)|([A-Za-z]+)\s*(?=\()|(<=|>=|<>|=|<|>|[-+*\/(),;]))/y;
+  let p = 0, m;
+  while (p < src.length) {
+    re.lastIndex = p;
+    if (!(m = re.exec(src))) { if (/^\s*$/.test(src.slice(p))) break; throw new Err('#ПОМИЛКА!'); }
+    p = re.lastIndex;
+    T.push(
+      m[1] != null ? { s: m[1].slice(1, -1) } :
+      m[2] != null ? { n: +m[2] } :
+      m[3] ? { r: m[3].toUpperCase().replace(/\$/g, '') } :
+      m[4] ? { f: m[4].toUpperCase() } :
+      { o: m[5] === ';' ? ',' : m[5] }
+    );
+  }
+  let i = 0;
+  const pk = () => T[i], nx = () => T[i++], op = (...s) => pk() && s.includes(pk().o);
+  const num = v => { if (v instanceof Err) throw v; if (v == null) return 0; if (typeof v === 'boolean') return v ? 1 : 0; if (typeof v !== 'number') throw new Err('#ЗНАЧ!'); return v; };
+  const one = a => { const m = /([A-Z]+)(\d+)/.exec(a); if (colN(m[1]) > 26 || +m[2] > 200) throw new Err('#ПОСИЛ!'); return get(a); };
+  const rng = r => {
+    const [a, b] = r.split(':'); if (!b) return one(a);
+    const m1 = /([A-Z]+)(\d+)/.exec(a), m2 = /([A-Z]+)(\d+)/.exec(b), out = [];
+    for (let c = Math.min(colN(m1[1]), colN(m2[1])); c <= Math.max(colN(m1[1]), colN(m2[1])); c++)
+      for (let r2 = Math.min(+m1[2], +m2[2]); r2 <= Math.max(+m1[2], +m2[2]); r2++) out.push(one(colL(c) + r2));
+    return out;
+  };
+  const fn = (name, args) => {
+    if (name === 'IF') {
+      if (args.length < 2 || args.length > 3) throw new Err('#ПОМИЛКА!');
+      const cond = args[0];
+      if (cond instanceof Err) throw cond;
+      const ok = typeof cond === 'string' ? cond.toLowerCase() === 'true' : Boolean(cond);
+      const res = ok ? args[1] : (args.length === 3 ? args[2] : false);
+      if (res instanceof Err) throw res;
+      return res;
+    }
+    const flat = args.flat(); flat.forEach(v => { if (v instanceof Err) throw v; });
+    const ns = flat.filter(v => typeof v === 'number');
+    switch (name) {
+      case 'SUM': return ns.reduce((a, b) => a + b, 0);
+      case 'AVERAGE': if (!ns.length) throw new Err('#ДІЛ/0!'); return ns.reduce((a, b) => a + b, 0) / ns.length;
+      case 'MAX': return ns.length ? Math.max(...ns) : 0;
+      case 'MIN': return ns.length ? Math.min(...ns) : 0;
+      case 'COUNT': return ns.length;
+    }
+    throw new Err('#НАЗВА?');
+  };
+  const F = () => {
+    const t = nx(); if (!t) throw new Err('#ПОМИЛКА!');
+    if (t.o === '-') return -num(F());
+    if (t.o === '+') return num(F());
+    if (t.s != null) return t.s;
+    if (t.n != null) return t.n;
+    if (t.r) return rng(t.r);
+    if (t.f) {
+      if (!op('(')) throw new Err('#ПОМИЛКА!'); nx();
+      const args = [];
+      if (!op(')')) { args.push(Cmp()); while (op(',')) nx(), args.push(Cmp()); }
+      if (!op(')')) throw new Err('#ПОМИЛКА!'); nx();
+      return fn(t.f, args);
+    }
+    if (t.o === '(') { const v = Cmp(); if (!op(')')) throw new Err('#ПОМИЛКА!'); nx(); return v; }
+    throw new Err('#ПОМИЛКА!');
+  };
+  const Tm = () => { let v = F(); while (op('*', '/')) { const o = nx().o, w = F(); if (o === '*') v = num(v) * num(w); else { if (num(w) === 0) throw new Err('#ДІЛ/0!'); v = num(v) / num(w); } } return v; };
+  const E = () => { let v = Tm(); while (op('+', '-')) { const o = nx().o, w = Tm(); v = o === '+' ? num(v) + num(w) : num(v) - num(w); } return v; };
+  const Cmp = () => {
+    let v = E();
+    while (op('=', '<>', '<', '>', '<=', '>=')) {
+      const o = nx().o, w = E();
+      if (v instanceof Err) throw v;
+      if (w instanceof Err) throw w;
+      const a = v == null ? '' : v, b = w == null ? '' : w;
+      if (o === '=') v = a === b;
+      else if (o === '<>') v = a !== b;
+      else if (o === '<') v = a < b;
+      else if (o === '>') v = a > b;
+      else if (o === '<=') v = a <= b;
+      else if (o === '>=') v = a >= b;
+    }
+    return v;
+  };
+  const v = Cmp();
+  if (i < T.length || Array.isArray(v)) throw new Err('#ПОМИЛКА!');
+  return typeof v === 'number' ? Math.round(v * 1e10) / 1e10 : v;
+}
+function calc(raw) {
+  const memo = {}, busy = {};
+  const get = a => {
+    if (a in memo) return memo[a];
+    if (busy[a]) return new Err('#ЦИКЛ!');
+    busy[a] = 1;
+    const r = raw[a]; let v;
+    if (r == null || r === '') v = null;
+    else if (r[0] !== '=') v = r.trim() !== '' && !isNaN(r) ? +r : r;
+    else try { v = evalF(r.slice(1), get); } catch (e) { v = e instanceof Err ? e : new Err('#ПОМИЛКА!'); }
+    busy[a] = 0; return memo[a] = v;
+  };
+  return get;
+}
+const fmt = v => v == null ? '' : v instanceof Err ? v.m : String(v);
+const shift = (f, dc, dr) => f.replace(/(\$?)([A-Za-z]{1,2})(\$?)(\d+)/g, (m, a, c, b, r) => a + (a ? c : colL(Math.max(1, colN(c.toUpperCase()) + dc))) + b + (b ? r : Math.max(1, +r + dr)));
+
+/* ================= Дані: питання ================= */
+const SK = ['Обчислення і функції', 'Адресація клітинок', 'Робота в таблиці', 'Обробка та візуалізація'];
+const TF = ['Так', 'Ні'];
+const QUICK = [
+  { q: 'Яка формула обчислює суму клітинок від B2 до B8?', o: ['=SUM(B2:B8)', '=SUM(B2+B8)', '=B2:B8', '=ADD(B2,B8)'], a: 0, s: SK[0], t: 15, e: 'Діапазон задають через двокрапку: B2:B8, а функція SUM складає всі його значення.' },
+  { q: 'Яка функція повертає найбільше значення діапазону?', o: ['MAX', 'MIN', 'COUNT', 'AVERAGE'], a: 0, s: SK[0], t: 10, e: 'MAX знаходить найбільше число, MIN — найменше.' },
+  { q: 'Скільки аргументів має функція IF(умова, значення_якщо_істина, значення_якщо_хибність)?', o: ['3', '2', '4', '1'], a: 0, s: SK[0], t: 15, e: 'Функція IF приймає три аргументи: умову, результат при істині та результат при хибності.' },
+  { q: 'Формулу з C1 скопіювали в C2. Яка формула буде в C2?', tb: { c: { A1: 2, A2: 3, B1: 10, C1: '=A1*$B$1' }, ask: 'C2' }, o: ['=A2*$B$1', '=A2*$B$2', '=A1*$B$1', '=A1*$B$2'], a: 0, s: SK[1], t: 18, e: 'Відносне посилання A1 зсувається на один рядок, а абсолютне $B$1 не змінюється.' },
+  { q: 'Яке значення відобразиться в клітинці B1?', tb: { c: { A1: 6, A2: 4, B1: '=A1*A2-A1/2' }, ask: 'B1' }, o: ['21', '9', '12', '27'], a: 0, s: SK[0], t: 20, e: 'Спочатку множення й ділення: 24 − 3 = 21.' },
+  { q: 'Який тип діаграми найкраще показує частки частин у цілому?', o: ['Кругова', 'Лінійна', 'Точкова', 'Гістограма'], a: 0, s: SK[3], t: 15, e: 'Кругова діаграма показує, яку частку від цілого становить кожна категорія.' },
+  { q: 'Що робить фільтр у таблиці?', o: ['Тимчасово приховує рядки, що не відповідають умові', 'Видаляє рядки назавжди', 'Упорядковує рядки за зростанням', 'Об’єднує клітинки'], a: 0, s: SK[3], t: 15, e: 'Фільтр лише приховує зайві рядки; дані залишаються в таблиці.' }
+];
+const CHAL = [
+  { q: 'У клітинках B2:B11 записано бали 10 учнів. Яка формула обчислює середній бал?', o: ['=AVERAGE(B2:B11)', '=SUM(B2:B11)', '=AVERAGE(B2:B10)', '=SUM(B2:B11)/B11'], a: 0, s: SK[0], t: 60, p: 3, h: 'Середнє — це сума, поділена на кількість значень.', e: 'AVERAGE(B2:B11) охоплює всі 10 значень. Остання відповідь ділить на вміст клітинки B11, а не на кількість.' },
+  { q: 'Що відобразиться в клітинці B1?', tb: { c: { A1: 58, B1: '=IF(A1>=60, "Залік", "Перездача")' }, ask: 'B1' }, o: ['Перездача', 'Залік', '#ПОМИЛКА!', 'FALSE'], a: 0, s: SK[0], t: 45, p: 3, h: 'Порівняйте число в A1 із порогом 60.', e: 'Оскільки 58 < 60, умова A1>=60 хибна, тому функція IF повертає третій аргумент — «Перездача».' },
+  { q: 'Яка формула поверне «Знижка», якщо сума в B2 більша за 500, і «Без знижки» в іншому разі?', o: ['=IF(B2>500, "Знижка", "Без знижки")', '=IF(B2<500, "Знижка", "Без знижки")', '=IF("Знижка", B2>500, "Без знижки")', '=SUM(B2>500, "Знижка")'], a: 0, s: SK[0], t: 60, p: 4, h: 'Першим аргументом у IF завжди записується умова порівняння, а текстові значення беруться в лапки.', e: 'Правильний синтаксис: =IF(B2>500, "Знижка", "Без знижки").' },
+  { q: 'Формулу з C2 скопіювали в D3. Яка формула буде в D3?', tb: { c: { A1: 100, B2: 5, C2: '=B2+$A$1' }, ask: 'D3' }, o: ['=C3+$A$1', '=C3+$A$2', '=B3+$A$1', '=C2+$A$1'], a: 0, s: SK[1], t: 60, p: 4, h: 'Зсув на один стовпець праворуч і один рядок вниз змінює лише відносні посилання.', e: 'B2 → C3, бо зсув на +1 стовпець і +1 рядок; $A$1 абсолютне й не змінюється.' },
+  { q: 'Кількість товарів у B2:B5: 3, 2, 5, 4. Ціни в C2:C5: 10, 20, 5, 15. Яка загальна вартість усіх товарів?', o: ['155', '50', '140', '175'], a: 0, s: SK[3], t: 75, p: 4, h: 'Помножте кількість на ціну в кожному рядку, а потім додайте.', e: '3·10 + 2·20 + 5·5 + 4·15 = 30 + 40 + 25 + 60 = 155.' },
+  { q: 'Дані розташовані в B2:B6. Що відбувається з формулою в B7?', tb: { c: { B2: 10, B3: 20, B4: 30, B5: 40, B6: 50, B7: '=SUM(B2:B5)' } }, o: ['Значення з B6 не потрапляє до суми — діапазон треба розширити до B2:B6', 'Формула завжди вважає й B7', 'Програма сама виправить діапазон', 'Формула дасть помилку #ДІЛ/0!'], a: 0, s: SK[0], t: 60, p: 4, h: 'Перевірте, які клітинки реально входять у діапазон.', e: 'Діапазон не змінюється автоматично, тому B6 пропущено. Правильна формула: =SUM(B2:B6).' },
+  { q: 'У таблиці продажів є дублікати рядків і порожні значення. Потрібно порахувати кількість унікальних клієнтів. Що найдоцільніше зробити першим?', o: ['Видалити дублікати й перевірити порожні значення', 'Одразу застосувати SUM до всієї таблиці', 'Відсортувати таблицю й нічого не змінювати', 'Замінити всі порожні значення нулями'], a: 0, s: SK[3], t: 75, p: 5, h: 'Спочатку підготуйте дані, а вже потім рахуйте.', e: 'Дублікати спотворюють кількість клієнтів, тому дані спершу очищують.' },
+  { q: 'Яке значення буде в клітинці B2? Округліть до сотих.', tb: { c: { A1: 8, A2: 12, A3: 5, B1: '=MAX(A1:A3)-MIN(A1:A3)', B2: '=B1/COUNT(A1:A3)' }, ask: 'B2' }, o: ['2,33', '7,00', '8,33', '4,00'], a: 0, s: SK[0], t: 90, p: 5, h: 'Спочатку знайдіть B1, потім поділіть на кількість чисел.', e: 'B1 = 12 − 5 = 7; COUNT дає 3; B2 = 7 / 3 ≈ 2,33.' }
+];
+
+/* ================= Дані: практичні завдання ================= */
+const tg = (cells, vals, rx) => Object.fromEntries(cells.map((c, i) => [c, [vals[i], rx]]));
+const PS = [SK[0], SK[2]], PR = [SK[1], SK[2]];
+const CH = {
+  a: { n: 'Підсумки за тиждень', d2: 'Обчисли загальні значення для кожного стовпця.', d: 'Обчисли загальні значення для кожного стовпця. Введи правильну формулу в першу клітинку та скористайся автозаповненням для решти стовпців.', sk: PS,
+    g: [['Продукт', 'Понеділок', 'Вівторок', 'Середа', 'Четвер'], ['Ноутбуки', 120, 150, 130, 140], ['Монітори', 80, 90, 110, 100], ['Клавіатури', 40, 35, 50, 45], ['Миші', 30, 25, 40, 35], ['Усього']],
+    t: tg(['B6', 'C6', 'D6', 'E6'], [270, 300, 330, 320], /SUM\(|\+/) },
+  b: { n: 'Середній показник груп', d2: 'Обчисли середній бал кожної групи.', d: 'Обчисли середній бал кожної групи за допомогою функції AVERAGE.', sk: PS,
+    g: [['Тест', 'Група 1', 'Група 2', 'Група 3', 'Група 4'], ['Учень 1', 8, 7, 10, 9], ['Учень 2', 6, 9, 10, 7], ['Учень 3', 10, 11, 6, 9], ['Учень 4', 12, 5, 8, 11], ['Середній бал']],
+    t: tg(['B6', 'C6', 'D6', 'E6'], [9, 8, 8.5, 9], /AVERAGE\(/) },
+  c: { n: 'Погодні рекорди', d2: 'Знайди найвищу та найнижчу температуру за кожен день.', d: 'Знайди найвищу та найнижчу температуру за кожен день за допомогою MAX і MIN.', sk: PS,
+    g: [['Місто', 'Пн', 'Вт', 'Ср'], ['Київ', 12, 15, 11], ['Львів', 9, 14, 10], ['Одеса', 16, 13, 18], ['Харків', 8, 12, 7], ['Максимум'], ['Мінімум']],
+    t: { ...tg(['B6', 'C6', 'D6'], [16, 15, 18], /MAX\(/), ...tg(['B7', 'C7', 'D7'], [8, 12, 7], /MIN\(/) } },
+  d: { n: 'Пошук помилок у формулах', d: 'У таблиці є дві помилки: сума в D3 обчислена неправильно, а підсумок у D6 охоплює не всі рядки. Виправ обидві формули.', sk: PS, ed: ['D3', 'D6'],
+    g: [['Товар', 'К-сть', 'Ціна', 'Сума'], ['Зошит', 10, 12, '=B2*C2'], ['Ручка', 25, 8, '=B3+C3'], ['Лінійка', 5, 15, '=B4*C4'], ['Пенал', 4, 60, '=B5*C5'], ['Разом', '', '', '=SUM(D2:D4)']],
+    t: { D3: [200, /\*/], D6: [635, /SUM\(/] } },
+  e: { n: 'Розрахунок вартості замовлення', d2: 'Заповни стовпець «Вартість» для всіх товарів.', d: 'Введи формулу вартості (ціна × кількість) у D2 і поширь її на решту рядків. Посилання мають змінитися відповідно до рядка.', sk: PR,
+    g: [['Товар', 'Ціна', 'К-сть', 'Вартість'], ['Блокнот', 40, 3], ['Маркер', 25, 4], ['Клей', 18, 5], ['Папка', 30, 2]],
+    t: tg(['D2', 'D3', 'D4', 'D5'], [120, 100, 90, 60], /\*/) },
+  f: { n: 'Конвертація валюти', d2: 'Переведи ціни у гривні за курсом із клітинки B1.', d: 'Переведи ціни у гривні за курсом із клітинки B1. Формула має використовувати абсолютне посилання $B$1, щоб її можна було копіювати вниз.', sk: PR,
+    g: [['Курс USD → грн', 40], [], ['Товар', 'Ціна, $', 'Ціна, грн'], ['Мишка', 10], ['Клавіатура', 25], ['Кабель', 5], ['Хаб', 12]],
+    t: tg(['C4', 'C5', 'C6', 'C7'], [400, 1000, 200, 480], /\$B\$1/) }
+};
+for (const k in CH) CH[k].nc = Math.max(...CH[k].g.map(r => r.length));
+
+/* ================= Збереження ================= */
+const KEY = 'scl.v1';
+let S = {}; try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+S = Object.assign({ done: {} }, S);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ================= Сесія, екрани ================= */
+const $ = s => document.querySelector(s), app = $('#app'), heroBanner = $('#hero-banner');
+let cleanups = [], cur = {}, ses;
+const clean = () => {
+  cleanups.forEach(f => f());
+  cleanups = [];
+  cur = {};
+  const b = $('#ib');
+  if (b) b.hidden = true;
+  if (heroBanner) heroBanner.classList.add('hidden');
+};
+const newSes = pr => { ses = { ok: 0, n: 0, sk: {}, pr }; };
+function rec(skills, ok) {
+  ses.n++; ses.ok += ok ? 1 : 0;
+  skills.forEach(s => { const a = ses.sk[s] || (ses.sk[s] = [0, 0]); a[1]++; a[0] += ok ? 1 : 0; });
+}
+const shuffle = a => a.sort(() => Math.random() - .5);
+
+function updateProgressBadge() {
+  const total = Object.keys(CH).length;
+  const completed = Object.keys(CH).filter(k => S.done && S.done[k]).length;
+  $('#rk').textContent = `Виконано вправ: ${completed} з ${total}`;
+}
+
+function home() {
+  clean();
+  $('#ib').hidden = false;
+  if (heroBanner) heroBanner.classList.remove('hidden');
+  updateProgressBadge();
+  const totalCh = Object.keys(CH).length;
+  const doneKeys = Object.keys(CH).filter(k => S.done && S.done[k]);
+  const M = [
+    ['bolt', 'Практичні вправи', 'Уся база запитань і завдань у таблиці з підказками та детальними поясненнями.', 'Усі теми, необмежені повтори', 'prac'],
+    ['grid', 'Підсумкова перевірка', 'Контрольна робота на 30 хвилин з оцінкою за 12-бальною шкалою.', 'Теорія й практика, без підказок (30 хв)', 'asm']
+  ];
+  app.innerHTML = `
+    <div class="stats">
+      <div class="card">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Прогрес виконання</div>
+        <h2 class="text-xl font-bold text-brand-700">${doneKeys.length} з ${totalCh} виконано</h2>
+        <p class="mt text-xs">Виконуй вправи у власному темпі</p>
+      </div>
+      <div class="card">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Виконані завдання</div>
+        <div class="text-sm text-slate-700 space-y-1 mt-1">
+          ${doneKeys.length ? doneKeys.map(k => `<div class="flex items-center gap-1.5"><span class="text-brand-600 font-bold">✓</span><span class="font-medium">${CH[k].n}</span></div>`).join('') : '<div class="text-slate-500">Поки що жодного завдання не пройдено</div>'}
+        </div>
+      </div>
+    </div>
+
+    <h2 class="text-xl font-bold text-slate-800 mt-8 mb-3">Оберіть режим роботи</h2>
+    <div class="cards">
+      ${M.map(m => `
+        <article class="card">
+          <div class="tag">${ic(m[0])}<h3>${m[1]}</h3></div>
+          <p class="text-slate-600">${m[2]}</p>
+          <p class="mt text-xs"><b>Особливості:</b> ${m[3]}</p>
+          <button class="btn ${m[4] === 'prac' ? 'pri' : ''}" data-a="${m[4]}">${{ prac: 'Відкрити вправи', asm: 'Почати перевірку' }[m[4]]}</button>
+        </article>`).join('')}
+    </div>
+
+    ${doneKeys.length ? `
+    <div class="mt-6 flex justify-end">
+      <button class="btn dng sm" data-a="reset">Скинути прогрес вправ</button>
+    </div>` : ''}`;
+}
+
+let topic = null;
+const tbl = t => {
+  const P = k => [k.charCodeAt(0), +k.slice(1)],
+        ks = Object.keys(t.c).concat(t.ask && !(t.ask in t.c) ? [t.ask] : []),
+        ps = ks.map(P),
+        c0 = Math.min(...ps.map(x => x[0])), c1 = Math.max(...ps.map(x => x[0])),
+        r0 = Math.min(...ps.map(x => x[1])), r1 = Math.max(...ps.map(x => x[1])),
+        cols = [], rows = [];
+  for (let c = c0; c <= c1; c++) cols.push(String.fromCharCode(c));
+  for (let r = r0; r <= r1; r++) rows.push(r);
+  return `<div class="qt"><table><tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr>${rows.map(r => `<tr><th>${r}</th>${cols.map(c => {
+    const k = c + r, v = t.c[k], fm = typeof v === 'string' && v[0] === '=';
+    if (k === t.ask) return `<td class="as">${fm ? `<code>${v}</code>` : ''}<b>${fm ? '→ ' : ''}?</b></td>`;
+    return v == null ? '<td></td>' : `<td class="${fm ? 'f' : 'n'}">${v}</td>`;
+  }).join('')}</tr>`).join('')}</table></div>`;
+};
+const allQ = () => [...QUICK, ...CHAL];
+
+function prac() {
+  clean();
+  const qs = allQ().filter(q => !topic || q.s === topic), cs = Object.entries(CH).filter(([k, c]) => !topic || c.sk.includes(topic));
+  app.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-700">Навчальний розділ</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Практичні вправи</h1>
+      </div>
+      <button class="btn" data-a="home">← Головне меню</button>
+    </div>
+    <p class="mt text-sm mb-4">Обери тему або виконуй завдання з усіх розділів.</p>
+    <div class="row">${['Усі теми', ...SK].map((t, i) => `<button class="btn sm ${(i ? SK[i - 1] : null) === topic ? 'pri' : ''}" data-a="topic" data-p="${i - 1}">${t}</button>`).join('')}</div>
+    <div class="row"><button class="btn pri" data-a="trn" ${qs.length ? '' : 'disabled'}>Теоретичні запитання з теми (${qs.length})</button></div>
+    <h2 class="text-xl font-bold text-slate-800 mt-8 mb-3">Табличні завдання</h2>
+    ${cs.length ? '' : '<p class="mt">Для цієї теми табличних завдань немає.</p>'}
+    <div class="cards">${cs.map(([k, c]) => {
+      const isPassed = !!S.done[k];
+      return `<article class="card">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="tag" style="margin-bottom:0">${ic('grid')}<h3>${c.n}</h3></div>
+          ${isPassed ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-brand-100 text-brand-800 border border-brand-200">✓ Пройдено</span>' : '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500">Не пройдено</span>'}
+        </div>
+        <p class="mt">${c.d}</p>
+        <button class="btn ${isPassed ? '' : 'pri'}" data-a="ar" data-p="${k}">${isPassed ? 'Повторити вправу' : 'Виконати вправу'}</button>
+      </article>`;
+    }).join('')}</div>`;
+}
+
+function run(steps, pr) {
+  newSes(pr); let i = 0;
+  const nx = () => {
+    if (i >= steps.length) return results(() => run(steps, pr));
+    const s = steps[i++];
+    s[0] === 'q' ? quiz(s[1], nx) : arena(s[1], nx, pr);
+  };
+  nx();
+}
+
+function quiz(set, next) {
+  clean(); let i = 0;
+  const show = () => {
+    if (i >= set.q.length) return next();
+    const q = set.q[i], tf = q.o === TF, ord = q.o.map((x, k) => k);
+    if (!tf) shuffle(ord);
+    let hint = false, over = false;
+    app.innerHTML = `
+      <div class="qh">
+        <span class="font-semibold text-slate-700">${set.n} · запитання ${i + 1} з ${set.q.length}</span>
+        <span class="text-slate-700">Пройдено: <b id="sc" class="text-brand-700">${ses.ok} з ${ses.n}</b></span>
+      </div>
+      <div class="bar"><i style="width:${i / set.q.length * 100}%"></i></div>
+      <article class="card q">
+        <h2>${q.q}</h2>
+        ${q.tb ? tbl(q.tb) : ''}
+        <div class="opts">${ord.map(k => `<button class="opt" data-a="opt" data-p="${k}">${q.o[k]}</button>`).join('')}</div>
+        <div class="flex flex-wrap items-center gap-2">
+          ${set.hints && q.h ? `<button class="btn sm" data-a="hint">💡 Підказка</button>` : ''}
+          <button class="btn sm" data-a="prac">← До списку тем</button>
+        </div>
+        <p id="ht" class="mt text-sm mt-2"></p>
+        <div id="fd" aria-live="polite" class="mt-4"></div>
+      </article>`;
+    const answer = k => {
+      if (over) return; over = true;
+      const ok = k === q.a;
+      rec([q.s], ok);
+      document.querySelectorAll('.opt').forEach(b => {
+        b.disabled = true;
+        const v = +b.dataset.p;
+        if (v === q.a) b.classList.add('ok');
+        else if (v === k) b.classList.add('er');
+      });
+      $('#sc').textContent = `${ses.ok} з ${ses.n}`;
+      $('#fd').innerHTML = `
+        <div class="p-4 rounded-xl border ${ok ? 'bg-brand-50 border-brand-200' : 'bg-red-50 border-red-200'}">
+          <p class="${ok ? 'g' : 'r'} font-bold mb-1">${ok ? '✓ Правильно!' : '✗ Неправильно.'}</p>
+          <p class="text-sm text-slate-700 mb-3">${q.e}</p>
+          <button class="btn pri" data-a="next">${i + 1 < set.q.length ? 'Наступне запитання →' : 'Завершити тренування'}</button>
+        </div>`;
+    };
+    cur = { opt: answer, next: () => { i++; show(); }, hint: () => { if (hint || over) return; hint = true; $('#ht').textContent = '💡 Підказка: ' + q.h; } };
+  };
+  show();
+}
+
+function arena(id, next, pr, opt) {
+  if (!opt) clean();
+  const ch = inst(id, opt ? opt.seed : (Math.random() * 1e9 | 0) + 1), raw = {}, nr = ch.g.length, nc = ch.nc;
+  ch.g.forEach((row, r) => { for (let c = 0; c < nc; c++) { const v = row[c]; if (v != null && v !== '') raw[colL(c + 1) + (r + 1)] = String(v); } });
+  const init = { ...raw }, ad = (r, c) => colL(c) + r;
+  if (opt && opt.raw0) Object.assign(raw, opt.raw0);
+  const lockd = a => init[a] != null && !(ch.ed || []).includes(a);
+  const norm = (p, q) => ({ r1: Math.min(p.r, q.r), c1: Math.min(p.c, q.c), r2: Math.max(p.r, q.r), c2: Math.max(p.c, q.c) });
+  let a = { r: 1, c: 1 }, head = a, sel = norm(a, a), done = false, drag = false, fd = null, clip = null, edit = null;
+  const retry = () => arena(id, next, pr);
+  const isAlreadyPassed = !!S.done[id];
+  (opt ? opt.root : app).innerHTML = `
+    <div class="card">
+      <div class="ahead">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-700">Практична вправа</span>
+          <h2 class="text-xl font-bold text-slate-800">${ch.n}</h2>
+          <p class="mt">${pr ? ch.d : (ch.d2 || ch.d)}</p>
+        </div>
+        ${opt || !isAlreadyPassed ? '' : `<div class="hud"><div class="tm">✓ Вправу пройдено</div></div>`}
+      </div>
+      <div class="fbar"><span id="nb">A1</span><input id="fb" autocomplete="off" spellcheck="false" aria-label="Рядок формул" placeholder="Введіть значення або формулу, напр. =SUM(B2:B5)"></div>
+      ${ch.sort ? '<div class="row" style="margin:0 0 10px"><button class="btn sm" data-s="1">↑ Сортувати за зростанням</button><button class="btn sm" data-s="-1">↓ Сортувати за спаданням</button><span class="mt text-xs self-center">Стовпець визначає активна клітинка</span></div>' : ''}
+      <div class="sw" id="sw" tabindex="0"><table id="g"><tr><th></th>${Array.from({ length: nc }, (_, c) => `<th>${colL(c + 1)}</th>`).join('')}</tr>${Array.from({ length: nr }, (_, r) => `<tr><th>${r + 1}</th>${Array.from({ length: nc }, (_, c) => `<td data-r="${r + 1}" data-c="${c + 1}" class="${lockd(ad(r + 1, c + 1)) ? 'lk' : ''}"></td>`).join('')}</tr>`).join('')}<tr class="sp"><th>${nr + 1}</th>${Array.from({ length: nc }, () => '<td></td>').join('')}</tr></table></div>
+      ${ch.chart ? '<div class="cp"><div class="row"><select id="cty" aria-label="Тип діаграми"><option value="">Тип діаграми…</option><option value="BAR">Стовпчаста</option><option value="LINE">Лінійна</option><option value="PIE">Кругова</option></select><input id="cla" placeholder="Підписи, напр. A2:A6" aria-label="Підписи"><input id="cva" placeholder="Значення, напр. B2:B6" aria-label="Значення"></div><svg id="csv" viewBox="0 0 360 200" width="100%" style="max-width:420px"></svg></div>' : ''}
+      ${opt ? '' : '<div class="row" style="margin-bottom:0"><button class="btn" data-a="retry">Очистити таблицю</button><button class="btn" data-a="prac">← До вправ</button></div><div id="res"></div>'}
+    </div>`;
+  const sw = $('#sw'), fb = $('#fb'), tds = {};
+  document.querySelectorAll('#g td[data-r]').forEach(td => tds[ad(+td.dataset.r, +td.dataset.c)] = td);
+  const inSel = (r, c, s) => r >= s.r1 && r <= s.r2 && c >= s.c1 && c <= s.c2;
+  function paint() {
+    const g = calc(raw);
+    for (const k in tds) {
+      const td = tds[k], r = +td.dataset.r, c = +td.dataset.c, v = g(k);
+      td.textContent = fmt(v);
+      td.classList.toggle('n', typeof v === 'number');
+      td.classList.toggle('e', v instanceof Err);
+      td.classList.toggle('sv', !!opt && (raw[k] || '') !== (init[k] || ''));
+      td.classList.toggle('sel', inSel(r, c, sel));
+      td.classList.toggle('act', r === a.r && c === a.c);
+      td.classList.toggle('fp', !!fd && !!fd.d && inSel(r, c, fd.d));
+    }
+    if (!done && !fd && sel && document.activeElement !== fb) {
+      let any = false;
+      for (let r = sel.r1; r <= sel.r2; r++) for (let c = sel.c1; c <= sel.c2; c++) if (raw[ad(r, c)]) any = true;
+      if (any) { const h = document.createElement('i'); h.className = 'fh'; h.title = 'Автозаповнення'; tds[ad(sel.r2, sel.c2)].appendChild(h); }
+    }
+    $('#nb').textContent = ad(a.r, a.c);
+    if (ch.chart) drawChart();
+  }
+  const sync = () => { edit = null; refRange = null; fb.value = raw[ad(a.r, a.c)] || ''; paint(); };
+  const correct = () => { const g = calc(raw); return Object.keys(ch.t).every(k => okCell(ch, g, raw, k)); };
+  function put(k, v) {
+    if (done || lockd(k)) return;
+    if (v === '') delete raw[k]; else raw[k] = v;
+    paint();
+    if (opt) opt.save({ ...raw });
+    else if (correct()) finish();
+  }
+  function finish() {
+    if (done) return; done = true;
+    rec(ch.sk, true);
+    S.done[id] = { passed: true };
+    save();
+    updateProgressBadge();
+    fb.disabled = true;
+    sw.classList.add('ok');
+    paint();
+    const aheadEl = document.querySelector('.ahead');
+    if (aheadEl && !document.querySelector('.hud')) {
+      aheadEl.insertAdjacentHTML('beforeend', '<div class="hud"><div class="tm">✓ Вправу пройдено</div></div>');
+    }
+    $('#res').innerHTML = `
+      <div class="win" role="status">
+        <div class="text-xs font-bold uppercase tracking-wider text-brand-700">Статус виконання</div>
+        <div class="big">✓ Вправу пройдено!</div>
+        <p class="text-sm text-slate-700">Усі формули та значення в таблиці обчислено правильно.</p>
+        <div class="row" style="margin-bottom:0">
+          <button class="btn pri" data-a="prac">До списку вправ</button>
+          <button class="btn" data-a="retry">Виконати ще раз</button>
+        </div>
+      </div>`;
+  }
+  if (!opt) cur = { next, retry };
+  const flush = () => { if (edit != null) { const k = edit; edit = null; put(k, fb.value.trim()); } };
+  const goto = (r, c, ext) => {
+    flush(); r = Math.min(nr, Math.max(1, r)); c = Math.min(nc, Math.max(1, c));
+    if (ext) { head = { r, c }; sel = norm(a, head); } else { a = { r, c }; head = a; sel = norm(a, a); }
+    sync();
+  };
+  const cellAt = e => { const td = document.elementFromPoint(e.clientX, e.clientY); return td && td.closest && td.closest('#g td'); };
+  let refRange = null, refA = null;
+  const refMode = () => document.activeElement === fb && fb.value[0] === '=' && ((refRange && fb.selectionStart === refRange.e) || /[=+\-*\/(,]$/.test(fb.value.slice(0, fb.selectionStart).trimEnd()));
+  const setRef = t => {
+    const v = fb.value, p = fb.selectionStart, re = refRange && p === refRange.e, s0 = re ? refRange.s : p, e0 = re ? refRange.e : p;
+    fb.value = v.slice(0, s0) + t + v.slice(e0);
+    refRange = { s: s0, e: s0 + t.length };
+    fb.setSelectionRange(refRange.e, refRange.e);
+    onInput();
+  };
+  sw.addEventListener('mousedown', e => { if (refMode()) e.preventDefault(); });
+  sw.addEventListener('pointerdown', e => {
+    const td = e.target.closest('td'); if (!td || done) return;
+    if (refMode()) { e.preventDefault(); const r = +td.dataset.r, c = +td.dataset.c; refA = { r, c }; setRef(ad(r, c)); sel = norm(refA, refA); paint(); return; }
+    if (e.target.classList.contains('fh')) { e.preventDefault(); fd = { s: { ...sel }, d: null }; return; }
+    flush(); a = { r: +td.dataset.r, c: +td.dataset.c }; head = a; sel = norm(a, a); drag = true; sync(); sw.focus({ preventScroll: true });
+  });
+  const onMove = e => {
+    if (refA) { const t2 = cellAt(e); if (t2) { const h = { r: +t2.dataset.r, c: +t2.dataset.c }; sel = norm(refA, h); setRef(sel.r1 === sel.r2 && sel.c1 === sel.c2 ? ad(h.r, h.c) : ad(sel.r1, sel.c1) + ':' + ad(sel.r2, sel.c2)); paint(); } return; }
+    if (!drag && !fd) return; const td = cellAt(e); if (!td) return;
+    const r = +td.dataset.r, c = +td.dataset.c;
+    if (fd) {
+      const s = fd.s, dx = c - s.c2, dy = r - s.r2;
+      fd.d = dx > 0 && dx >= dy ? { r1: s.r1, r2: s.r2, c1: s.c2 + 1, c2: c } : dy > 0 ? { r1: s.r2 + 1, r2: r, c1: s.c1, c2: s.c2 } : null;
+    } else { head = { r, c }; sel = norm(a, head); }
+    paint();
+  };
+  const onUp = () => {
+    drag = false; refA = null;
+    if (fd) { const f = fd; fd = null; if (f.d) doFill(f.s, f.d); else paint(); }
+  };
+  function doFill(s, d) {
+    const h = s.r2 - s.r1 + 1, w = s.c2 - s.c1 + 1;
+    for (let r = d.r1; r <= d.r2; r++) for (let c = d.c1; c <= d.c2; c++) {
+      const sr = s.r1 + (((r - s.r1) % h) + h) % h, sc = s.c1 + (((c - s.c1) % w) + w) % w, v = raw[ad(sr, sc)] || '';
+      put(ad(r, c), v[0] === '=' ? shift(v, c - sc, r - sr) : v);
+    }
+    usedFill = true;
+    sel = norm({ r: Math.min(s.r1, d.r1), c: Math.min(s.c1, d.c1) }, { r: Math.max(s.r2, d.r2), c: Math.max(s.c2, d.c2) });
+    if (!done) paint();
+  }
+  document.addEventListener('pointermove', onMove); document.addEventListener('pointerup', onUp); document.addEventListener('pointercancel', onUp);
+  cleanups.push(() => { document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerup', onUp); document.removeEventListener('pointercancel', onUp); });
+  sw.addEventListener('dblclick', () => { if (!done && !lockd(ad(a.r, a.c))) fb.focus(); });
+  const onInput = () => { if (done) return; const k = ad(a.r, a.c); if (lockd(k)) { fb.value = raw[k] || ''; return; } if (edit == null) edit = k; };
+  fb.addEventListener('input', () => { refRange = null; onInput(); });
+  fb.addEventListener('blur', () => flush());
+  fb.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); flush(); goto(a.r + (e.key === 'Enter' ? (e.shiftKey ? -1 : 1) : 0), a.c + (e.key === 'Tab' ? (e.shiftKey ? -1 : 1) : 0)); sw.focus({ preventScroll: true }); }
+    else if (e.key === 'Escape') { edit = null; sync(); sw.focus({ preventScroll: true }); }
+  });
+  sw.addEventListener('keydown', e => {
+    if (done) return;
+    const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (mv) { e.preventDefault(); const b = e.shiftKey ? head : a; goto(b.r + mv[0], b.c + mv[1], e.shiftKey); return; }
+    if (e.key === 'Tab' || e.key === 'Enter') { if (e.key === 'Enter') { e.preventDefault(); fb.focus(); return; } e.preventDefault(); goto(a.r, a.c + (e.shiftKey ? -1 : 1)); return; }
+    if (e.key === 'F2') { e.preventDefault(); fb.focus(); return; }
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); for (let r = sel.r1; r <= sel.r2; r++) for (let c = sel.c1; c <= sel.c2; c++) put(ad(r, c), ''); sync(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') { e.preventDefault(); clip = { r: sel.r1, c: sel.c1, rows: Array.from({ length: sel.r2 - sel.r1 + 1 }, (_, i) => Array.from({ length: sel.c2 - sel.c1 + 1 }, (_, j) => raw[ad(sel.r1 + i, sel.c1 + j)] || '')) }; return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && clip) {
+      e.preventDefault();
+      clip.rows.forEach((row, i) => row.forEach((v, j) => { const r = a.r + i, c = a.c + j; if (r <= nr && c <= nc) put(ad(r, c), v[0] === '=' ? shift(v, c - (clip.c + j), r - (clip.r + i)) : v); }));
+      sel = norm(a, { r: Math.min(nr, a.r + clip.rows.length - 1), c: Math.min(nc, a.c + clip.rows[0].length - 1) }); paint(); return;
+    }
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const k = ad(a.r, a.c); if (lockd(k)) return;
+      e.preventDefault(); fb.focus(); fb.value = e.key; onInput();
+    }
+  });
+  const doSort = dir => {
+    if (done || !ch.sort) return; flush();
+    const { r1, r2 } = ch.sort; if (a.r < r1 || a.r > r2) return;
+    const rows = []; for (let r = r1; r <= r2; r++) rows.push(Array.from({ length: nc }, (_, j) => raw[ad(r, j + 1)] || ''));
+    sortRows(rows, a.c, dir).forEach((row, i) => row.forEach((v, j) => { const k = ad(r1 + i, j + 1); if (v === '') delete raw[k]; else raw[k] = v; }));
+    paint(); if (opt) opt.save({ ...raw }); else if (correct()) finish();
+  };
+  (opt ? opt.root : app).querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => doSort(+b.dataset.s)));
+  function drawChart() {
+    const sv = $('#csv'), ty = (raw['#type'] || '').toUpperCase(), esc = x => String(x).replace(/[<&>]/g, '');
+    const rg = x => { const m = /^([A-Z])(\d+):([A-Z])(\d+)$/.exec((x || '').toUpperCase().replace(/\s/g, '')); if (!m || m[1] !== m[3] || +m[4] < +m[2]) return null; const o = []; for (let r = +m[2]; r <= +m[4]; r++) o.push(m[1] + r); return o.length <= 20 ? o : null; };
+    const L = rg(raw['#labels']), V = rg(raw['#values']), g = calc(raw);
+    if (!ty || !L || !V || L.length !== V.length) { sv.innerHTML = '<text x="10" y="20" font-size="13" style="fill:var(--pc1)">Вкажи тип, підписи та значення</text>'; return; }
+    const vals = V.map(k => { const v = g(k); return typeof v === 'number' && v > 0 ? v : 0; }), labs = L.map(k => esc(fmt(g(k)))), mx = Math.max(...vals, 1), n = vals.length, C = ['#16a34a', '#22c55e', '#0d9488', '#eab308', '#3b82f6', '#8b5cf6', '#f97316'];
+    let h = '';
+    if (ty === 'PIE') {
+      const tot = vals.reduce((x, y) => x + y, 0) || 1; let ang = -Math.PI / 2;
+      vals.forEach((v, i) => { const a2 = ang + v / tot * 2 * Math.PI, x1 = 100 + 80 * Math.cos(ang), y1 = 100 + 80 * Math.sin(ang), x2 = 100 + 80 * Math.cos(a2), y2 = 100 + 80 * Math.sin(a2); h += `<path d="M100 100L${x1} ${y1}A80 80 0 ${v / tot > .5 ? 1 : 0} 1 ${x2} ${y2}Z" fill="${C[i % 7]}"/><text x="195" y="${22 + i * 16}" font-size="12" style="fill:var(--pc2)"><tspan fill="${C[i % 7]}">■</tspan> ${labs[i]}</text>`; ang = a2; });
+    } else {
+      const w = 340 / n;
+      vals.forEach((v, i) => { const y = 170 - v / mx * 150; if (ty === 'BAR') h += `<rect x="${10 + i * w + w * .15}" y="${y}" width="${w * .7}" height="${170 - y}" rx="4" style="fill:var(--pc3);stroke:#16a34a" />`; h += `<text x="${10 + i * w + w / 2}" y="188" font-size="11" text-anchor="middle" style="fill:var(--pc1)">${labs[i]}</text>`; });
+      if (ty === 'LINE') h += `<polyline fill="none" stroke-width="2.5" points="${vals.map((v, i) => `${10 + i * w + w / 2},${170 - v / mx * 150}`).join(' ')}" style="stroke:var(--pc4)"/>`;
+    }
+    sv.innerHTML = h;
+  }
+  if (ch.chart) [['#type', '#cty'], ['#labels', '#cla'], ['#values', '#cva']].forEach(([k, id]) => { const el = $(id); el.value = raw[k] || ''; el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => put(k, el.value.trim())); });
+  sync();
+}
+
+function results(retry) {
+  clean();
+  updateProgressBadge();
+  const acc = ses.n ? ses.ok / ses.n : 0;
+  const sk = SK.map(s => { const v = ses.sk[s]; return [s, v ? Math.round(v[0] / v[1] * 100) : null]; });
+  const good = sk.filter(x => x[1] != null && x[1] >= 80).map(x => x[0]), weak = sk.filter(x => x[1] != null && x[1] < 70).map(x => x[0]);
+  app.innerHTML = `
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-4">Підсумок тренування</h1>
+    <div class="stats">
+      <div class="card"><div class="text-xs font-bold uppercase text-slate-400">Пройдено завдань</div><h2 class="text-2xl font-extrabold text-brand-700">${ses.ok} з ${ses.n}</h2></div>
+      <div class="card"><div class="text-xs font-bold uppercase text-slate-400">Правильних відповідей</div><h2 class="text-2xl font-extrabold text-slate-800">${Math.round(acc * 100)}%</h2></div>
+    </div>
+    <div class="card">
+      <h3 class="text-lg font-bold text-slate-800 mb-2">Аналіз тем</h3>
+      <table class="rs">${sk.map(x => `<tr><td>${x[0]}</td><td>${x[1] == null ? '<span class="mt font-normal">Недостатньо даних</span>' : x[1] + '%'}</td></tr>`).join('')}</table>
+      <p class="text-sm">${good.length ? `<span class="g font-semibold">Добре засвоєно:</span> ${good.join(', ')}.` : 'Поки немає тем із результатом від 80%.'}</p>
+      <p class="text-sm">${weak.length ? `<span class="r font-semibold">Варто повторити:</span> ${weak.join(', ')}.` : 'Тем із результатом нижче 70% немає.'}</p>
+    </div>
+    <div class="row"><button class="btn pri" data-a="retry">Пройти ще раз</button><button class="btn" data-a="prac">До тренувань</button><button class="btn" data-a="home">На головну</button></div>`;
+  cur = { retry };
+}
+
+/* ================= Тестування ================= */
+const AS = { time: 1800, quick: 4, chal: 4, prac: 4, pw: 6 };
+const GRADE = (e, m) => m > 0 && isFinite(e) ? Math.min(12, Math.max(0, Math.round(e / m * 12))) : 0;
+QUICK.push(
+  { q: 'Яка функція підраховує кількість клітинок із числами в діапазоні?', o: ['COUNT', 'SUM', 'MAX', 'AVERAGE'], a: 0, s: SK[0], t: 12, e: 'COUNT рахує лише клітинки з числами; порожні й текстові не враховуються.' },
+  { q: 'Посилання $A$1 змінюється, коли формулу копіюють в сусідню клітинку.', o: TF, a: 1, s: SK[1], t: 12, e: 'Знаки $ фіксують стовпець і рядок, тому абсолютне посилання не змінюється.' },
+  { q: 'Яка діаграма найзручніша для показу зміни значення з часом?', o: ['Лінійна', 'Кругова', 'Кільцева', 'Пелюсткова'], a: 0, s: SK[3], t: 15, e: 'Лінійна діаграма добре показує тенденцію в часі.' }
+);
+CHAL.push(
+  { q: 'У B2:B6 записано 4, 8, 6, 2, 5. Чому дорівнює =AVERAGE(B2:B6)+MIN(B2:B6)?', o: ['7', '5', '9', '27'], a: 0, s: SK[0], t: 75, p: 3, h: 'Спочатку знайдіть окремо середнє й мінімум.', e: 'Середнє = 25/5 = 5, мінімум = 2, разом 7.' },
+  { q: 'У C3 записано =A$1+$B3. Формулу скопіювали в D5. Яка формула в D5?', o: ['=B$1+$B5', '=B$3+$B5', '=B$1+$C5', '=A$1+$B5'], a: 0, s: SK[1], t: 90, p: 5, h: 'Знак $ фіксує лише ту частину адреси, перед якою стоїть.', e: 'Зсув: +1 стовпець, +2 рядки. A$1 → B$1 (рядок закріплено), $B3 → $B5 (стовпець закріплено).' },
+  { q: 'Яку задачу розв’язує саме фільтрування таблиці?', o: ['Показати лише замовлення з регіону «Захід»', 'Розташувати замовлення від найбільшого до найменшого', 'Обчислити загальну суму замовлень', 'Знайти найменше значення в стовпці'], a: 0, s: SK[3], t: 60, p: 3, h: 'Фільтр відбирає рядки за умовою.', e: 'Фільтр залишає видимими рядки, що відповідають умові; сортування лише змінює порядок.' }
+);
+const QB = {}; QUICK.forEach((q, i) => { q.id = 'q' + (i + 1); QB[q.id] = q; }); CHAL.forEach((q, i) => { q.id = 'c' + (i + 1); QB[q.id] = q; });
+const AKEY = 'scl.as'; let AT = null; try { AT = JSON.parse(localStorage.getItem(AKEY)); } catch (e) {}
+const saveAT = () => { try { AT ? localStorage.setItem(AKEY, JSON.stringify(AT)) : localStorage.removeItem(AKEY); } catch (e) {} };
+const initRaw = ch => { const o = {}; ch.g.forEach((row, r) => { for (let c = 0; c < ch.nc; c++) { const v = row[c]; if (v != null && v !== '') o[colL(c + 1) + (r + 1)] = String(v); } }); return o; };
+const okCell0 = (ch, g, raw, k) => {
+  const [v, rx] = ch.t[k], f = (raw[k] || '').toUpperCase().replace(/\s/g, ''), x = g(k);
+  if (f[0] !== '=' || !/\$?[A-Z]{1,2}\$?\d/.test(f) || !rx.test(f)) return false;
+  return typeof v === 'string' ? x === v : (typeof x === 'number' && Math.abs(x - v) < 1e-9);
+};
+const rng = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const rf = (cells, fn) => Object.fromEntries(cells.map(k => [k, fn(k)]));
+const COL = (c, f, a, b) => rf(c, k => `=${f}(${k[0]}${a}:${k[0]}${b})`);
+Object.assign(CH, {
+  g: { n: 'Облік зданих робіт', d2: 'Дізнайся, скільки учнів здали кожен тест.', d: 'Скільки учнів здали кожен тест? Порахуй заповнені клітинки за допомогою COUNT.', sk: PS,
+    g: [['Учень', 'Тест 1', 'Тест 2'], ['Андрій', 8, ''], ['Олена', 10, 7], ['Марко', '', 9], ['Софія', 7, 8], ['Тарас', 9, ''], ['Іра', 6, 10], ['Юрій', 11, 5], ['Здали']], t: tg(['B9', 'C9'], [6, 5], /COUNT\(/) },
+  h: { n: 'Аналіз успішності класу', d2: 'Знайди суму, середнє та найвищий бал.', d: 'Знайди суму балів, середній бал і найвищий бал за допомогою SUM, AVERAGE і MAX.', sk: PS,
+    g: [['Учень', 'Бали'], ['Андрій', 8], ['Олена', 10], ['Марко', 7], ['Софія', 9], ['Тарас', 6], ['Сума'], ['Середнє'], ['Найвищий']], t: { B7: [40, /SUM\(/], B8: [8, /AVERAGE\(/], B9: [10, /MAX\(/] } }
+});
+for (const k in CH) CH[k].nc = Math.max(...CH[k].g.map(r => r.length));
+CH.a.ref = COL(['B6', 'C6', 'D6', 'E6'], 'SUM', 2, 5); CH.b.ref = COL(['B6', 'C6', 'D6', 'E6'], 'AVERAGE', 2, 5);
+CH.c.ref = { ...COL(['B6', 'C6', 'D6'], 'MAX', 2, 5), ...COL(['B7', 'C7', 'D7'], 'MIN', 2, 5) };
+CH.d.ref = { D3: '=B3*C3', D6: '=SUM(D2:D5)' }; CH.e.ref = rf(['D2', 'D3', 'D4', 'D5'], k => `=B${k[1]}*C${k[1]}`);
+CH.f.ref = rf(['C4', 'C5', 'C6', 'C7'], k => `=B${k[1]}*$B$1`); CH.f.fix = ['B1'];
+CH.g.ref = COL(['B9', 'C9'], 'COUNT', 2, 8); CH.h.ref = { B7: '=SUM(B2:B6)', B8: '=AVERAGE(B2:B6)', B9: '=MAX(B2:B6)' };
+CH.a.gs = [[['Сторінка', 'Пн', 'Вт', 'Ср', 'Чт'], ['Головна', 210, 240, 220, 260], ['Новини', 150, 170, 160, 140], ['Блог', 60, 80, 70, 90], ['Контакти', 20, 25, 15, 30], ['Усього']]];
+CH.b.gs = [[['Предмет', 'Клас 8-А', 'Клас 8-Б', 'Клас 8-В', 'Клас 8-Г'], ['Тест 1', 7, 9, 8, 10], ['Тест 2', 8, 6, 9, 7], ['Тест 3', 10, 8, 7, 9], ['Тест 4', 6, 10, 11, 8], ['Середнє']]];
+CH.e.gs = [[['Книга', 'Ціна', 'К-сть', 'Вартість'], ['Казки', 120, 2], ['Атлас', 250, 1], ['Словник', 90, 3], ['Роман', 180, 2]]];
+const CL = { '#type': 'Тип діаграми', '#labels': 'Підписи', '#values': 'Значення' };
+const okCell = (ch, g, raw, k) => k[0] === '#' ? (raw[k] || '').toUpperCase().replace(/\s/g, '') === String(ch.t[k][0]) : ch.sx ? (raw[k] || '') === ch.sx[k] : okCell0(ch, g, raw, k);
+const sortRows = (rows, col, dir) => { const key = r => { const v = r[col - 1]; return v !== '' && !isNaN(v) ? +v : v; }; return [...rows].sort((p, q) => { const x = key(p), y = key(q), c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'uk'); return c * dir || p.join('|').localeCompare(q.join('|'), 'uk'); }); };
+const askD = (msg, f) => { const d = $('#dl2'); $('#dq').textContent = msg; d.returnValue = ''; d.onclose = () => { if (d.returnValue === 'yes') f(); }; d.showModal(); };
+const PD = [SK[3], SK[2]], CT0 = (t, l, v) => ({ '#type': [t, null], '#labels': [l, null], '#values': [v, null] });
+Object.assign(CH, {
+  s: { n: 'Рейтинг результатів', d2: 'Відсортуй таблицю за стовпцем «Бали» від найбільшого значення до найменшого. Дані кожного учня мають залишитися разом.', d: 'Відсортуй таблицю за стовпцем «Бали» від найбільшого до найменшого. Постав курсор у клітинку цього стовпця й натисни «Сортувати за спаданням» — рядки переміщуються цілими.', sk: PD, sort: { r1: 2, r2: 7, col: 2, dir: -1 }, t: {},
+    g: [['Учень', 'Бали', 'Час, хв'], ['Андрій', 8, 25], ['Олена', 10, 31], ['Марко', 7, 22], ['Софія', 9, 28], ['Тарас', 6, 35], ['Іра', 11, 27]],
+    gs: [[['Команда', 'Очки', 'Матчі'], ['Орли', 18, 10], ['Леви', 24, 10], ['Вовки', 15, 9], ['Яструби', 21, 10], ['Тигри', 12, 8], ['Соколи', 27, 11]]] },
+  u: { n: 'Список міст за абеткою', d2: 'Розташуй міста за абеткою. Дані кожного міста мають залишитися разом.', d: 'Розташуй міста за абеткою. Постав курсор у клітинку стовпця «Місто» й натисни «Сортувати за зростанням».', sk: PD, sort: { r1: 2, r2: 7, col: 1, dir: 1 }, t: {},
+    g: [['Місто', 'Населення, тис.'], ['Одеса', 1010], ['Київ', 2950], ['Львів', 720], ['Харків', 1420], ['Дніпро', 980], ['Вінниця', 370]] },
+  v: { n: 'Структура витрат', d2: 'Побудуй діаграму, яка найкраще показує, яку частку від загальних витрат становить кожна стаття. Вкажи тип, підписи й значення.', d: 'Частки частин у цілому найкраще показує кругова діаграма. Підписи — діапазон A2:A6, значення — B2:B6.', sk: PD, chart: 1, t: CT0('PIE', 'A2:A6', 'B2:B6'),
+    g: [['Стаття', 'Витрати, грн'], ['Їжа', 4200], ['Транспорт', 1200], ['Розваги', 900], ['Навчання', 1500], ['Інше', 600]] },
+  w: { n: 'Динаміка температури', d2: 'Побудуй діаграму, яка найкраще показує зміну температури протягом тижня. Вкажи тип, підписи й значення.', d: 'Зміну в часі найкраще показує лінійна діаграма. Підписи — A2:A7, значення — B2:B7.', sk: PD, chart: 1, t: CT0('LINE', 'A2:A7', 'B2:B7'),
+    g: [['День', 'Температура, °C'], ['Пн', 12], ['Вт', 14], ['Ср', 13], ['Чт', 17], ['Пт', 19], ['Сб', 18]] },
+  x: { n: 'Кількість учнів у класах', d2: 'Побудуй діаграму, яка найкраще порівнює кількість учнів у різних класах. Вкажи тип, підписи й значення.', d: 'Для порівняння окремих категорій підходить стовпчаста діаграма. Підписи — A2:A5, значення — B2:B5.', sk: PD, chart: 1, t: CT0('BAR', 'A2:A5', 'B2:B5'),
+    g: [['Клас', 'Учнів'], ['7-А', 26], ['7-Б', 24], ['8-А', 28], ['8-Б', 25]] },
+  y: { n: 'Перевірка заліку (IF)', d2: 'Визнач статус кожного учня за допомогою функції IF: якщо бал ≥ 60, то "Залік", інакше — "Незалік".', d: 'У стовпці C за допомогою функції IF визнач статус кожного учня: якщо бал у стовпці B не менший за 60 (B2>=60), виведи "Залік", інакше — "Незалік". Скористайся автозаповненням.', sk: PS,
+    g: [['Учень', 'Бал', 'Статус'], ['Андрій', 75], ['Олена', 54], ['Марко', 60], ['Софія', 92], ['Тарас', 48]],
+    t: tg(['C2', 'C3', 'C4', 'C5', 'C6'], ['Залік', 'Незалік', 'Залік', 'Залік', 'Незалік'], /IF\(/) },
+  z: { n: 'Розрахунок знижки (IF)', d2: 'Нарахуй знижку 50 грн для покупок від 300 грн за допомогою IF.', d: 'Якщо сума замовлення у стовпці B більша або дорівнює 300 (B2>=300), знижка у стовпці C становить 50, інакше — 0. Введи формулу з IF у C2 та протягни її вниз.', sk: PS,
+    g: [['Замовлення', 'Сума, грн', 'Знижка, грн'], ['№101', 450], ['№102', 220], ['№103', 300], ['№104', 180], ['№105', 610]],
+    t: tg(['C2', 'C3', 'C4', 'C5', 'C6'], [50, 0, 50, 0, 50], /IF\(/) }
+});
+for (const k in CH) CH[k].nc = Math.max(...CH[k].g.map(r => r.length));
+CH.y.ref = rf(['C2', 'C3', 'C4', 'C5', 'C6'], k => `=IF(B${k[1]}>=60,"Залік","Незалік")`);
+CH.z.ref = rf(['C2', 'C3', 'C4', 'C5', 'C6'], k => `=IF(B${k[1]}>=300,50,0)`);
+function inst(id, seed) {
+  const b = CH[id]; if (seed == null) return b;
+  const r = rng(seed), gs = [b.g, ...(b.gs || [])], g0 = gs[Math.floor(r() * gs.length)];
+  const g = g0.map((row, ri) => row.map((v, ci) => typeof v === 'number' && !(b.fix || []).includes(colL(ci + 1) + (ri + 1)) ? Math.max(1, Math.round(v * (.6 + .8 * r()))) : v));
+  const c = { ...b, g };
+  if (b.sort) { const { r1, r2, col, dir } = b.sort, rows = []; for (let r = r1; r <= r2; r++) rows.push(g[r - 1].map(String)); const sx = {}, t = {}, ed = []; sortRows(rows, col, dir).forEach((row, i) => row.forEach((v, j) => { const k = colL(j + 1) + (r1 + i); sx[k] = v; t[k] = [v, null]; ed.push(k); })); return Object.assign(c, { sx, t, ed }); }
+  if (!b.ref) return c;
+  const g2 = calc({ ...initRaw(c), ...b.ref });
+  c.t = Object.fromEntries(Object.keys(b.t).map(k => [k, [g2(k), b.t[k][1]]]));
+  return c;
+}
+const instA = id => inst(id, AT && AT.seeds && AT.seeds[id]);
+const touched = id => { const raw = AT.raw[id]; if (!raw) return false; const ir = initRaw(instA(id)); return Object.keys({ ...raw, ...ir }).some(k => (raw[k] || '') !== (ir[k] || '')); };
+const asDone = it => it.t === 'q' ? AT.ans[it.id] != null : touched(it.id);
+const fmtM = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+
+function asIntro() {
+  clean();
+  app.innerHTML = `
+    <span class="text-xs font-bold uppercase tracking-wider text-brand-700">Контроль знань</span>
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-4">Підсумкова перевірка</h1>
+    <div class="card">
+      <p class="font-medium text-slate-800">Ліміт часу — ${AS.time / 60} хвилин. Запитань: ${AS.quick + AS.chal}, практичних завдань: ${AS.prac}.</p>
+      <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl my-4 text-sm text-amber-950">
+        Під час перевірки немає підказок, і не показується, правильна відповідь чи ні. Завдання можна пропускати й повертатися до них до завершення. Оцінку за 12-бальною шкалою та розбір буде показано після завершення. Виходи зі сторінки фіксуються.
+      </div>
+      <div class="row" style="margin-bottom:0">
+        <button class="btn pri" data-a="asgo">Почати перевірку</button>
+        <button class="btn" data-a="home">Назад</button>
+      </div>
+    </div>`;
+}
+function startAs() {
+  const rc = S.recent || [], pk = (a, n) => shuffle([...a]).sort((x, y) => rc.includes(x.id) - rc.includes(y.id)).slice(0, n);
+  const th = shuffle([...pk(QUICK, AS.quick), ...pk(CHAL, AS.chal)]), pr = pk(Object.keys(CH).map(id => ({ id })), AS.prac);
+  AT = { start: Date.now(), i: 0, ans: {}, raw: {}, seeds: Object.fromEntries(pr.map(p => [p.id, (Math.random() * 1e9 | 0) + 1])), items: [...th.map(q => ({ t: 'q', id: q.id, o: q.o === TF ? [0, 1] : shuffle(q.o.map((_, k) => k)) })), ...pr.map(p => ({ t: 'p', id: p.id }))] };
+  S.recent = [...th.map(x => x.id), ...pr.map(x => x.id), ...rc].slice(0, 36); save(); saveAT(); HC.reset(); assess();
+}
+function assess() {
+  clean(); HC.start();
+  const n = AT.items.length, it = AT.items[AT.i], cnt = AT.items.filter(asDone).length;
+  const body = it.t === 'q' ? (q => `<article class="card q"><h2>${q.q}</h2>${q.tb ? tbl(q.tb) : ''}<div class="opts">${it.o.map(k => `<button class="opt ${AT.ans[it.id] === k ? 'sl' : ''}" data-a="opt" data-p="${k}">${q.o[k]}</button>`).join('')}</div></article>`)(QB[it.id]) : '';
+  app.innerHTML = `
+    <div class="qh">
+      <span class="font-semibold text-slate-700">Тестування · завдання ${AT.i + 1} з ${n}</span>
+      <span class="tm" id="atm"></span>
+      <span class="text-slate-700">Відповіді: <b class="text-brand-700">${cnt} з ${n}</b></span>
+    </div>
+    <div class="nav">${AT.items.map((x, k) => `<button class="btn sm ${k === AT.i ? 'pri' : asDone(x) ? 'dn' : ''}" data-a="go" data-p="${k}" aria-label="Завдання ${k + 1}">${k + 1}</button>`).join('')}</div>
+    <div id="pa">${body}</div>
+    <div class="row">
+      <button class="btn" data-a="go" data-p="${AT.i - 1}" ${AT.i ? '' : 'disabled'}>← Назад</button>
+      <button class="btn" data-a="go" data-p="${AT.i + 1}" ${AT.i < n - 1 ? '' : 'disabled'}>Далі →</button>
+      <button class="btn pri" data-a="sub">Завершити тестування</button>
+    </div>`;
+  if (it.t === 'p') arena(it.id, null, false, { root: $('#pa'), seed: AT.seeds && AT.seeds[it.id], raw0: AT.raw[it.id], save: r => { AT.raw[it.id] = r; saveAT(); } });
+  const tk = () => { const l = Math.ceil((AT.start + AS.time * 1000 - Date.now()) / 1000); if (l <= 0) return submitAs(); $('#atm').textContent = fmtM(l); };
+  const iv = setInterval(tk, 1000); cleanups.push(() => clearInterval(iv)); tk();
+  cur = {
+    opt: k => { AT.ans[it.id] = k; saveAT(); assess(); },
+    go: i => { if (i >= 0 && i < n) { AT.i = i; saveAT(); assess(); } },
+    sub: () => { const un = n - AT.items.filter(asDone).length; askD(un ? 'Завдань без відповіді: ' + un + '. Завершити тестування?' : 'Завершити тестування й переглянути результат?', submitAs); }
+  };
+}
+function submitAs() {
+  if (!AT) return;
+  const r = { e: 0, m: 0, ok: 0, bad: 0, na: 0, sk: {}, th: [], pr: [] }, add = (s, e, m) => { const a = r.sk[s] || (r.sk[s] = [0, 0]); a[0] += e; a[1] += m; };
+  AT.items.forEach(it => {
+    if (it.t === 'q') {
+      const q = QB[it.id], m = q.p || 1, a = AT.ans[it.id], ok = a === q.a;
+      r.m += m; if (ok) r.e += m; add(q.s, ok ? m : 0, m); a == null ? r.na++ : ok ? r.ok++ : r.bad++;
+      r.th.push({ q: q.q, tb: q.tb, sel: a == null ? null : q.o[a], cor: q.o[q.a], ok, e: q.e });
+    } else {
+      const ch = instA(it.id), raw = AT.raw[it.id] || initRaw(ch), g = calc(raw), ks = Object.keys(ch.t), good = ks.filter(k => okCell(ch, g, raw, k)), e = ch.sx ? (good.length === ks.length ? AS.pw : 0) : AS.pw * good.length / ks.length;
+      r.m += AS.pw; r.e += e; ch.sk.forEach(s => add(s, e / ch.sk.length, AS.pw / ch.sk.length));
+      touched(it.id) ? (good.length === ks.length ? r.ok++ : r.bad++) : r.na++;
+      r.pr.push({ n: ch.n, good: good.length, all: ks.length, rows: ch.sx ? [good.length === ks.length ? 'Таблицю відсортовано правильно' : 'Таблицю відсортовано неправильно або не повністю'] : ks.map(k => k[0] === '#' ? `${CL[k]}: ${good.includes(k) ? 'зараховано' : 'не зараховано'}` : `${k}: ${good.includes(k) ? 'зараховано' : 'не зараховано (потрібна правильна формула)'} · у клітинці ${fmt(g(k))}, очікується ${ch.t[k][0]}`) });
+    }
+  });
+  r.grade = GRADE(r.e, r.m); r.pct = r.m ? Math.round(r.e / r.m * 100) : 0; r.e = Math.round(r.e * 100) / 100;
+  HC.stop(); r.hc = HC.get(); AT = null; saveAT(); S.lastAs = r; save(); asResults(r); itmResult('Excel турнір', r.grade, { txt: r.pct + '%' });
+}
+function asResults(r) {
+  clean();
+  app.innerHTML = `
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-4">Результати тестування</h1>
+    <div class="win">
+      <div class="text-xs font-bold uppercase tracking-wider text-brand-700">Підсумок оцінювання</div>
+      <div class="big">Оцінка: ${r.grade} із 12 балів</div>
+      <p class="text-sm font-medium text-slate-700">Бали: ${r.e} з ${r.m} · ${r.pct}%</p>
+      <p class="text-sm text-slate-600">Правильно: ${r.ok} · Неправильно: ${r.bad} · Без відповіді: ${r.na}</p>
+      ${r.hc ? HC.html(r.hc) : ''}
+    </div>
+    <div class="card mt-4">
+      <h3 class="text-lg font-bold text-slate-800 mb-2">За навичками</h3>
+      <table class="rs">${SK.map(s => { const v = r.sk[s]; return `<tr><td>${s}</td><td>${v && v[1] ? Math.round(v[0] / v[1] * 100) + '%' : '<span class="mt font-normal">Недостатньо даних</span>'}</td></tr>`; }).join('')}</table>
+    </div>
+    <h3 class="text-lg font-bold text-slate-800 mt-6 mb-3">Розбір теоретичних запитань</h3>
+    ${r.th.map((x, i) => `<div class="card mb-3"><b>${i + 1}. ${x.q}</b>${x.tb ? tbl(x.tb) : ''}<p class="${x.ok ? 'g' : 'r'} font-semibold mt-2">${x.sel == null ? 'Без відповіді' : 'Ваша відповідь: ' + x.sel}</p>${x.ok ? '' : `<p class="text-sm font-medium text-slate-800">Правильна відповідь: ${x.cor}</p>`}<p class="mt text-sm">${x.e}</p></div>`).join('')}
+    <h3 class="text-lg font-bold text-slate-800 mt-6 mb-3">Розбір практичних завдань</h3>
+    ${r.pr.map(x => `<div class="card mb-3"><b>${x.n}</b>: зараховано клітинок — ${x.good} з ${x.all}<p class="mt text-sm mt-1">${x.rows.join('<br>')}</p></div>`).join('')}
+    <div class="row"><button class="btn pri" data-a="asm">Нова спроба</button><button class="btn" data-a="home">На головну</button></div>`;
+}
+
+/* ================= Події ================= */
+const A = {
+  home, prac,
+  ar: id => run([['a', id]], true),
+  reset: () => $('#dlg').showModal(),
+  info: () => $('#dl3').showModal(),
+  topic: i => { topic = +i < 0 ? null : SK[+i]; prac(); },
+  trn: () => run([['q', { n: 'Тренування', hints: 1, free: 1, q: shuffle(allQ().filter(q => !topic || q.s === topic)) }]], true),
+  asm: () => AT ? assess() : asIntro(), asgo: () => startAs()
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const k = b.dataset.a, p = b.dataset.p;
+  if (A[k]) A[k](p);
+  else if (cur[k]) cur[k](/^\d+$|^-1$/.test(p || '') ? +p : p);
+});
+$('#dlg').addEventListener('close', () => {
+  if ($('#dlg').returnValue === 'yes') {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    S = { done: {} };
+    home();
+  }
+});
+if (AT && Date.now() > AT.start + AS.time * 1000) submitAs(); else if (AT) assess(); else home();
+</script>
+</body>
+</html>
