@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Навчальні вебпрограми | InfoStudy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac',
+              400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d',
+              800: '#166534', 900: '#14532d', 950: '#052e16'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#f8faf9] text-slate-800 antialiased selection:bg-brand-200 selection:text-brand-900 flex flex-col min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-brand-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Logo and Titles -->
+      <div class="flex items-center space-x-3 overflow-hidden">
+        <a href="https://infostudy-gymnasium201-kyiv.github.io" class="flex-shrink-0 hover:opacity-80 transition-opacity" title="На головну InfoStudy">
+          <img src="https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/InfoStudy-gymnasium201-kyiv.github.io/refs/heads/main/Extra/it405_logo.png" alt="InfoStudy Logo" class="h-10 w-auto object-contain" />
+        </a>
+        <div class="min-w-0">
+          <span class="text-xs font-semibold text-brand-700 uppercase tracking-wider block truncate">Інформатика • Інтерактив</span>
+          <h1 class="text-sm md:text-base font-bold font-heading text-slate-800 truncate">Навчальні вебпрограми</h1>
+        </div>
+      </div>
+
+      <!-- Right Section: Counter Badge & Back Button -->
+      <div class="flex items-center space-x-3 flex-shrink-0">
+        
+        <!-- Лічильник програм -->
+        <div id="apps-counter-badge" class="hidden md:flex items-center space-x-2 text-xs text-slate-600 bg-brand-50 px-3 py-1.5 rounded-full border border-brand-100 font-medium">
+          <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+          </svg>
+          <span id="apps-count">Завантаження...</span>
+        </div>
+
+        <!-- Кнопка "На головну" -->
+        <a href="https://infostudy-gymnasium201-kyiv.github.io" class="inline-flex items-center space-x-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm hover:shadow">
+          <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          <span>На головну</span>
+        </a>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-b from-brand-900 via-brand-800 to-emerald-900 text-white py-12 md:py-16 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center space-x-2 bg-brand-500/20 backdrop-blur-md border border-brand-400/30 px-3 py-1 rounded-full text-brand-200 text-xs font-medium mb-4">
+          <svg class="w-3.5 h-3.5 text-brand-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span>Практикум та інтерактивні тренажери</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading tracking-tight text-white mb-4">
+          Навчальні вебпрограми
+        </h1>
+        <p class="text-brand-100 text-base sm:text-lg leading-relaxed mb-8">
+          Інтерактивні застосунки, симулятори та навчальні ігри з інформатики для закріплення знань на практиці прямо у браузері.
+        </p>
+
+        <!-- Пошук по програмах -->
+        <div class="relative max-w-md">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+            <svg class="h-5 w-5 text-brand-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </div>
+          <input 
+            type="text" 
+            id="search-input" 
+            placeholder="Пошук програми за назвою або описом..." 
+            class="block w-full pl-10 pr-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl text-white placeholder-brand-200/70 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:bg-white/15 transition text-sm"
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content: Apps Grid -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow w-full">
+    
+    <!-- Стан завантаження (Skeleton) -->
+    <div id="loading-state" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm animate-pulse">
+        <div class="h-48 bg-slate-200"></div>
+        <div class="p-6 space-y-3">
+          <div class="h-5 bg-slate-200 rounded w-2/3"></div>
+          <div class="h-4 bg-slate-200 rounded w-full"></div>
+          <div class="h-4 bg-slate-200 rounded w-4/5"></div>
+          <div class="pt-4"><div class="h-10 bg-slate-200 rounded-xl"></div></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm animate-pulse hidden sm:block">
+        <div class="h-48 bg-slate-200"></div>
+        <div class="p-6 space-y-3">
+          <div class="h-5 bg-slate-200 rounded w-1/2"></div>
+          <div class="h-4 bg-slate-200 rounded w-full"></div>
+          <div class="h-4 bg-slate-200 rounded w-3/4"></div>
+          <div class="pt-4"><div class="h-10 bg-slate-200 rounded-xl"></div></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm animate-pulse hidden lg:block">
+        <div class="h-48 bg-slate-200"></div>
+        <div class="p-6 space-y-3">
+          <div class="h-5 bg-slate-200 rounded w-3/5"></div>
+          <div class="h-4 bg-slate-200 rounded w-full"></div>
+          <div class="h-4 bg-slate-200 rounded w-5/6"></div>
+          <div class="pt-4"><div class="h-10 bg-slate-200 rounded-xl"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Контейнер карток застосунків -->
+    <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+      <!-- Картки генеруються динамічно через JS -->
+    </div>
+
+    <!-- Повідомлення, якщо пошук нічого не знайшов -->
+    <div id="empty-search" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200 shadow-sm">
+      <div class="w-12 h-12 bg-brand-50 text-brand-600 rounded-full flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold font-heading text-slate-800 mb-1">Програм не знайдено</h3>
+      <p class="text-sm text-slate-500">Спробуйте змінити пошуковий запит або очистити поле пошуку.</p>
+    </div>
+
+    <!-- Стан помилки -->
+    <div id="error-state" class="hidden"></div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <p>© InfoStudy — Гімназія №201, м. Київ. Навчальні матеріали з інформатики.</p>
+      <a href="https://infostudy-gymnasium201-kyiv.github.io" class="text-brand-700 hover:text-brand-800 font-semibold transition">
+        Повернутися на головну сторінку →
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    const DB_URL = 'https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/study-programs/refs/heads/main/appsdb.json';
+    let allApps = [];
+
+    // Нормалізація GitHub-посилань на зображення (якщо в JSON трапиться blob/... замість raw)
+    function normalizeGitHubImageUrl(url) {
+      if (!url || typeof url !== 'string') return '';
+      const githubBlobRegex = /^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/([^\/]+)\/(.+?)(\?.*)?$/;
+      const match = url.match(githubBlobRegex);
+      if (match) {
+        const [, owner, repo, branch, filePath] = match;
+        return `https://raw.githubusercontent.com/${owner}/${repo}/refs/heads/${branch}/${filePath}`;
+      }
+      return url;
+    }
+
+    // Екранування HTML для безпеки
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Рендер карток у сітку
+    function renderApps(apps) {
+      const grid = document.getElementById('apps-grid');
+      const emptySearch = document.getElementById('empty-search');
+
+      if (!apps || apps.length === 0) {
+        grid.classList.add('hidden');
+        emptySearch.classList.remove('hidden');
+        return;
+      }
+
+      emptySearch.classList.add('hidden');
+      grid.classList.remove('hidden');
+
+      grid.innerHTML = apps.map(app => {
+        const imgUrl = normalizeGitHubImageUrl(app.image);
+        const title = escapeHtml(app.title);
+        const description = escapeHtml(app.description);
+        const appUrl = app.appUrl || '#';
+
+        return `
+          <article class="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-brand-300 transition-all duration-200 flex flex-col overflow-hidden">
+            <!-- Зображення застосунку -->
+            <a href="${appUrl}" target="_blank" rel="noopener noreferrer" class="relative block aspect-video bg-slate-100 overflow-hidden border-b border-slate-100">
+              <img 
+                src="${imgUrl}" 
+                alt="${title}" 
+                loading="lazy"
+                onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22225%22 viewBox=%220 0 400 225%22><rect width=%22400%22 height=%22225%22 fill=%22%23f0fdf4%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22%2315803d%22>${encodeURIComponent(app.title || 'InfoStudy App')}</text></svg>';"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+              <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-brand-800 text-[11px] font-bold px-2.5 py-1 rounded-lg border border-brand-100 shadow-sm">
+                #${app.id}
+              </div>
+            </a>
+
+            <!-- Текстовий контент -->
+            <div class="p-6 flex flex-col flex-grow">
+              <h2 class="text-lg font-bold font-heading text-slate-800 group-hover:text-brand-700 transition-colors mb-2">
+                <a href="${appUrl}" target="_blank" rel="noopener noreferrer">${title}</a>
+              </h2>
+              
+              <p class="text-sm text-slate-600 leading-relaxed mb-6 flex-grow">
+                ${description}
+              </p>
+
+              <!-- Кнопка запуску -->
+              <div class="pt-2 mt-auto">
+                <a 
+                  href="${appUrl}" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  class="w-full inline-flex items-center justify-center space-x-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm hover:shadow transition-all"
+                >
+                  <span>Запустити програму</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Завантаження JSON бази даних
+    async function loadAppsDatabase() {
+      const loadingState = document.getElementById('loading-state');
+      const errorState = document.getElementById('error-state');
+      const countBadge = document.getElementById('apps-count');
+
+      try {
+        // Додаємо параметр часу, щоб уникнути агресивного кешування GitHub Raw при оновленні списку
+        const response = await fetch(`${DB_URL}?t=${Date.now()}`);
+        if (!response.ok) {
+          throw new Error(`Помилка HTTP: ${response.status}. Не вдалося завантажити базу програм.`);
+        }
+
+        const data = await response.json();
+        allApps = Array.isArray(data.games) ? data.games : [];
+
+        // Оновлюємо лічильник у шапці
+        countBadge.textContent = `Доступно програм: ${allApps.length}`;
+
+        loadingState.classList.add('hidden');
+        renderApps(allApps);
+
+      } catch (err) {
+        loadingState.classList.add('hidden');
+        countBadge.textContent = 'Помилка завантаження';
+        errorState.classList.remove('hidden');
+        errorState.innerHTML = `
+          <div class="bg-red-50 text-red-700 p-6 rounded-2xl border border-red-200 max-w-2xl mx-auto">
+            <h3 class="font-bold text-lg mb-2">Не вдалося завантажити список вебпрограм</h3>
+            <p class="text-sm mb-2">${escapeHtml(err.message)}</p>
+            <p class="text-xs text-red-500">Перевірте доступність файлу <code>appsdb.json</code> у репозиторії GitHub.</p>
+          </div>
+        `;
+      }
+    }
+
+    // Живий пошук
+    document.getElementById('search-input').addEventListener('input', function(e) {
+      const query = e.target.value.trim().toLowerCase();
+      if (!query) {
+        renderApps(allApps);
+        return;
+      }
+
+      const filtered = allApps.filter(app => 
+        (app.title && app.title.toLowerCase().includes(query)) ||
+        (app.description && app.description.toLowerCase().includes(query))
+      );
+      renderApps(filtered);
+    });
+
+    window.addEventListener('DOMContentLoaded', loadAppsDatabase);
+  </script>
+</body>
+</html>
