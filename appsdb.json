@@ -6,6 +6,13 @@
       "image": "https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/study-programs/refs/heads/main/PocketSiteBuilder/pocket-site-builder-pic.jpg",
       "description": "PocketSite — Вчися створювати сайти просто на своєму телефоні!",
       "appUrl": "https://infostudy-gymnasium201-kyiv.github.io/study-programs/PocketSiteBuilder/"
+    },
+    {
+      "id": 2,
+      "title": "Побудова діаграм",
+      "image": "https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/study-programs/refs/heads/main/DiagramBuilder/diagram-pic.jpg",
+      "description": "Конструктор діаграм — це практичний онлайн-тренажер, створений для відпрацювання навичок візуалізації табличних даних.",
+      "appUrl": "https://infostudy-gymnasium201-kyiv.github.io/study-programs/DiagramBuilder/"
     }
   ]
 }
