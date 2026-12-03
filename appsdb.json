@@ -1,0 +1,11 @@
+{
+  "games": [
+    {
+      "id": 1,
+      "title": "AppName",
+      "image": "https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/study-programs/refs/heads/main/Images/app1.jpg",
+      "description": "Description",
+      "appUrl": "https://infostudy-gymnasium201-kyiv.github.io/study-programs/AppName/"
+    }
+  ]
+}
