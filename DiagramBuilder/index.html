@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Інформатика 8 клас: Конструктор діаграм</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення бібліотеки Chart.js для побудови діаграм -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Приховування скролбару для горизонтального меню місій на телефонах */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Кастомний скролбар для десктопу */
+        @media (min-width: 768px) {
+            ::-webkit-scrollbar {
+                width: 6px;
+                height: 6px;
+            }
+            ::-webkit-scrollbar-track {
+                background: #f1f5f9;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: #cbd5e1;
+                border-radius: 4px;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Верхня компактна панель навігації -->
+    <header class="bg-indigo-600 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="bg-white/20 p-2 rounded-xl shrink-0">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 class="text-base sm:text-xl font-bold tracking-tight truncate">Конструктор діаграм</h1>
+                    <p class="text-[11px] sm:text-xs text-indigo-200 truncate">Інформатика • 8 клас (6 місій)</p>
+                </div>
+            </div>
+
+            <!-- Оцінка учня -->
+            <div class="flex items-center gap-2.5 bg-indigo-700/70 px-3 py-1.5 rounded-xl border border-indigo-500/50 shrink-0">
+                <div class="text-right">
+                    <div class="text-[10px] sm:text-xs text-indigo-200 leading-tight">Оцінка</div>
+                    <div class="font-bold text-xs sm:text-sm leading-tight" id="totalScoreDisplay">0 / 12</div>
+                </div>
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-indigo-500 flex items-center justify-center font-bold text-xs sm:text-sm border-2 border-indigo-300" id="gradeBadge">
+                    0
+                </div>
+            </div>
+        </div>
+
+        <!-- Горизонтальна панель перемикання 6 місій (зручна для свайпу на телефоні) -->
+        <div class="bg-indigo-700/50 border-t border-indigo-500/40">
+            <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="missionButtons">
+                <!-- Кнопки генеруються через JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Головний контейнер -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6">
+
+        <!-- Адаптивне повідомлення (заміна alert) -->
+        <div id="toastBox" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none sm:max-w-sm">
+            <div id="toastContent" class="p-3.5 sm:p-4 rounded-2xl shadow-xl border flex items-start gap-3 bg-white">
+                <span id="toastIcon" class="text-xl shrink-0">ℹ️</span>
+                <div class="min-w-0">
+                    <h4 id="toastTitle" class="font-bold text-sm text-slate-900">Повідомлення</h4>
+                    <p id="toastMessage" class="text-xs text-slate-600 mt-0.5 leading-relaxed">Текст повідомлення</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Блок поточної місії -->
+        <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+            
+            <!-- Картка умови місії -->
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start gap-3">
+                <div class="flex items-center justify-between w-full sm:w-auto gap-2">
+                    <span class="text-2xl">📋</span>
+                    <span id="missionStatusMobile" class="sm:hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-200/80 text-amber-900">⏳ В процесі</span>
+                </div>
+                <div class="flex-grow w-full">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="font-bold text-amber-950 text-base sm:text-lg" id="missionTitle">Завантаження місії...</h2>
+                        <span id="missionStatus" class="hidden sm:inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-200/80 text-amber-900 shrink-0">⏳ В процесі</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-amber-900 mt-1 leading-relaxed" id="missionDesc">Опис завдання...</p>
+                    <ul class="text-xs text-amber-800 mt-2.5 space-y-1.5 list-disc list-inside bg-amber-100/50 p-2.5 rounded-xl" id="missionChecklist">
+                        <!-- Вимоги місії -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Робоча область: На телефоні стеком, на ПК - дві колонки -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+                
+                <!-- Колонка 1: Електронна таблиця та налаштування -->
+                <div class="lg:col-span-5 space-y-4 sm:space-y-5 order-1">
+                    
+                    <!-- Таблиця даних -->
+                    <div class="bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-200">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                                <span>📊</span> 1. Електронна таблиця
+                            </span>
+                            <button type="button" onclick="addTableRow()" class="text-xs bg-white active:bg-slate-100 hover:bg-slate-100 text-indigo-600 font-bold px-3 py-1.5 rounded-xl border border-slate-300 shadow-2xs transition-all">
+                                + Рядок
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                            <table class="w-full text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 text-xs">
+                                        <th class="p-2.5 text-left border-b border-slate-200 w-1/2" id="colHeader1">Категорія</th>
+                                        <th class="p-2.5 text-left border-b border-slate-200 w-1/3" id="colHeader2">Значення</th>
+                                        <th class="p-2 text-center border-b border-slate-200 w-10"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dataTableBody">
+                                    <!-- Рядки таблиці генеруються JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Панель налаштувань діаграми -->
+                    <div class="bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-200 space-y-4">
+                        <span class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                            <span>⚙️</span> 2. Налаштування діаграми
+                        </span>
+                        
+                        <!-- Вибір типу (великі зручні кнопки для пальців) -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Тип діаграми:</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="setChartType('bar')" id="type-bar" class="chart-type-btn py-2.5 px-2 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all">
+                                    <span class="text-base">📊</span> Стовпчаста
+                                </button>
+                                <button type="button" onclick="setChartType('pie')" id="type-pie" class="chart-type-btn py-2.5 px-2 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all">
+                                    <span class="text-base">🥧</span> Кругова
+                                </button>
+                                <button type="button" onclick="setChartType('line')" id="type-line" class="chart-type-btn py-2.5 px-2 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all">
+                                    <span class="text-base">📈</span> Лінійна
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Назва діаграми -->
+                        <div>
+                            <label for="chartTitleInput" class="block text-xs font-semibold text-slate-600 mb-1">Назва діаграми:</label>
+                            <input type="text" id="chartTitleInput" oninput="updateChart()" placeholder="Введіть заголовок..." class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+
+                        <!-- Додаткові опції (збільшені зони натискання для телефону) -->
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <label class="flex items-center gap-2.5 cursor-pointer text-xs font-medium text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200">
+                                <input type="checkbox" id="showLegendCheck" checked onchange="updateChart()" class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500">
+                                <span>Легенда</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 cursor-pointer text-xs font-medium text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200">
+                                <input type="checkbox" id="showGridCheck" checked onchange="updateChart()" class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500">
+                                <span>Лінії сітки</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Кнопка перевірки для десктопу -->
+                    <button type="button" onclick="checkMission()" class="hidden lg:flex w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold rounded-xl shadow-md transition-all items-center justify-center gap-2 text-sm">
+                        <span>✅</span> Перевірити побудовану діаграму
+                    </button>
+                </div>
+
+                <!-- Колонка 2: Область побудови діаграми -->
+                <div class="lg:col-span-7 flex flex-col order-2 space-y-4">
+                    <div class="bg-white border-2 border-slate-200 rounded-2xl p-3.5 sm:p-5 flex-grow flex flex-col justify-between shadow-inner min-h-[300px] sm:min-h-[380px]">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">Область діаграми</span>
+                            <span id="currentTypeLabel" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">Стовпчаста</span>
+                        </div>
+                        
+                        <!-- Адаптивний контейнер для Canvas -->
+                        <div class="relative w-full flex-grow flex items-center justify-center my-auto h-[260px] sm:h-[340px]">
+                            <canvas id="mainChartCanvas"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Кнопка перевірки для мобільних пристроїв (розташована прямо під графіком) -->
+                    <button type="button" onclick="checkMission()" class="lg:hidden w-full py-3.5 px-4 bg-emerald-600 active:bg-emerald-800 text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm">
+                        <span>✅</span> Перевірити діаграму
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Футер -->
+    <footer class="bg-white border-t border-slate-200 py-3.5 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-[11px] sm:text-xs text-slate-500 gap-1 text-center">
+            <div>Практичний тренажер • Побудова діаграм</div>
+            <div>Інформатика • 8 клас</div>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // ДАНІ ДЛЯ 6 ПРАКТИЧНИХ МІСІЙ (ПО 2 БАЛИ = 12)
+        // ==========================================
+        const missions = [
+            {
+                id: 0,
+                shortName: "Місія 1",
+                title: "Місія 1: Успішність 8-А класу",
+                desc: "Побудуйте діаграму для порівняння кількості учнів, які отримали різні рівні навчальних досягнень з інформатики.",
+                checklist: [
+                    "Оберіть тип діаграми для порівняння категорій (Стовпчаста).",
+                    "Виправте помилку в таблиці: за 'Високий' рівень отримали оцінки 7 учнів (зараз 0).",
+                    "Введіть змістовну назву діаграми (наприклад: Успішність 8-А класу)."
+                ],
+                col1: "Рівень досягнень",
+                col2: "Кількість учнів",
+                initialData: [
+                    { label: "Початковий", value: 2 },
+                    { label: "Середній", value: 9 },
+                    { label: "Достатній", value: 11 },
+                    { label: "Високий", value: 0 }
+                ],
+                expectedType: "bar",
+                validate: (data, type, title) => {
+                    if (type !== 'bar') return "Для порівняння кількості учнів за рівнями успішності найкраще підходить Стовпчаста діаграма.";
+                    const highRow = data.find(r => r.label.toLowerCase().includes('висок'));
+                    if (!highRow || Number(highRow.value) !== 7) return "Перевірте таблицю: значення для 'Високий' має дорівнювати 7.";
+                    if (title.trim().length < 5) return "Додайте змістовну назву діаграми (мінімум 5 символів).";
+                    return null;
+                }
+            },
+            {
+                id: 1,
+                shortName: "Місія 2",
+                title: "Місія 2: Кишенькові витрати",
+                desc: "Оленка веде облік кишенькових витрат за місяць (1000 грн) і хоче побачити, яку частку становить кожна категорія.",
+                checklist: [
+                    "Оберіть тип діаграми, що відображає частки від цілого (Кругова).",
+                    "Додайте новий рядок у таблицю: категорія 'Книги', значення '250'.",
+                    "Увімкніть відображення Легенди та вкажіть назву діаграми."
+                ],
+                col1: "Стаття витрат",
+                col2: "Сума (грн)",
+                initialData: [
+                    { label: "Харчування", value: 400 },
+                    { label: "Транспорт", value: 200 },
+                    { label: "Розваги", value: 150 }
+                ],
+                expectedType: "pie",
+                validate: (data, type, title, showLegend) => {
+                    if (type !== 'pie') return "Щоб показати частку витрат у загальному бюджеті, оберіть Кругову діаграму.";
+                    const bookRow = data.find(r => r.label.toLowerCase().includes('книг') && Number(r.value) === 250);
+                    if (!bookRow) return "Додайте рядок з категорією 'Книги' та значенням 250.";
+                    if (!showLegend) return "Для кругової діаграми обов'язково увімкніть Легенду.";
+                    if (title.trim().length < 5) return "Введіть назву діаграми.";
+                    return null;
+                }
+            },
+            {
+                id: 2,
+                shortName: "Місія 3",
+                title: "Місія 3: Динаміка температури",
+                desc: "Метеорологи фіксували денну температуру повітря у Києві протягом робочого тижня. Побудуйте графік зміни температури.",
+                checklist: [
+                    "Оберіть тип діаграми для відображення змін у часі (Лінійна).",
+                    "Змініть температуру в 'Середу' на 18 градусів.",
+                    "Увімкніть лінії сітки та задайте назву графіка."
+                ],
+                col1: "День тижня",
+                col2: "Температура (°C)",
+                initialData: [
+                    { label: "Понеділок", value: 14 },
+                    { label: "Вівторок", value: 16 },
+                    { label: "Середа", value: 12 },
+                    { label: "Четвер", value: 20 },
+                    { label: "П'ятниця", value: 21 }
+                ],
+                expectedType: "line",
+                validate: (data, type, title, showLegend, showGrid) => {
+                    if (type !== 'line') return "Для відображення зміни температури по днях оберіть Лінійну діаграму (графік).";
+                    const wedRow = data.find(r => r.label.toLowerCase().includes('серед'));
+                    if (!wedRow || Number(wedRow.value) !== 18) return "Змініть температуру в Середу на 18.";
+                    if (!showGrid) return "Увімкніть 'Лінії сітки' для кращого читання графіка.";
+                    if (title.trim().length < 5) return "Введіть назву графіка.";
+                    return null;
+                }
+            },
+            {
+                id: 3,
+                shortName: "Місія 4",
+                title: "Місія 4: Популярність мов програмування",
+                desc: "Серед учнів 8-х класів провели опитування щодо мови програмування, яку вони вивчають. Порівняйте кількість учнів.",
+                checklist: [
+                    "Оберіть Стовпчасту діаграму для наочного порівняння.",
+                    "Видаліть помилковий рядок 'Scratch' (він для молодших класів).",
+                    "Збільште кількість учнів для 'Python' до 45 та впишіть заголовок."
+                ],
+                col1: "Мова",
+                col2: "Учнів",
+                initialData: [
+                    { label: "Python", value: 30 },
+                    { label: "C++", value: 18 },
+                    { label: "JavaScript", value: 22 },
+                    { label: "Scratch", value: 12 }
+                ],
+                expectedType: "bar",
+                validate: (data, type, title) => {
+                    if (type !== 'bar') return "Для порівняння популярності мов програмування оберіть Стовпчасту діаграму.";
+                    const hasScratch = data.some(r => r.label.toLowerCase().includes('scratch'));
+                    if (hasScratch) return "Видаліть рядок 'Scratch' з таблиці натиснувши на хрестик.";
+                    const pyRow = data.find(r => r.label.toLowerCase().includes('python'));
+                    if (!pyRow || Number(pyRow.value) !== 45) return "Встановіть значення 45 для мови 'Python'.";
+                    if (title.trim().length < 5) return "Введіть назву діаграми.";
+                    return null;
+                }
+            },
+            {
+                id: 4,
+                shortName: "Місія 5",
+                title: "Місія 5: Склад земної атмосфери",
+                desc: "На уроці географії потрібно продемонструвати, яку частку (у відсотках) займає кожен газ у повітрі.",
+                checklist: [
+                    "Оберіть Кругову діаграму (частки від 100%).",
+                    "Вкажіть правильний відсоток для 'Кисень' — 21 (зараз стоїть 10).",
+                    "Увімкніть Легенду та підпишіть діаграму (наприклад: Склад повітря)."
+                ],
+                col1: "Газ",
+                col2: "Частка (%)",
+                initialData: [
+                    { label: "Азот", value: 78 },
+                    { label: "Кисень", value: 10 },
+                    { label: "Інші гази", value: 1 }
+                ],
+                expectedType: "pie",
+                validate: (data, type, title, showLegend) => {
+                    if (type !== 'pie') return "Щоб показати склад повітря у відсотках від цілого, оберіть Кругову діаграму.";
+                    const oxyRow = data.find(r => r.label.toLowerCase().includes('кисен'));
+                    if (!oxyRow || Number(oxyRow.value) !== 21) return "Змініть частку для 'Кисень' на 21%.";
+                    if (!showLegend) return "Увімкніть Легенду, щоб бачити позначення газів.";
+                    if (title.trim().length < 5) return "Введіть заголовок діаграми.";
+                    return null;
+                }
+            },
+            {
+                id: 5,
+                shortName: "Місія 6",
+                title: "Місія 6: Відвідуваність шкільного сайту",
+                desc: "Адміністратор шкільного порталу аналізує, як змінювалася кількість переглядів сайту протягом 5 місяців навчання.",
+                checklist: [
+                    "Оберіть Лінійну діаграму для відображення динаміки по місяцях.",
+                    "Додайте 5-й місяць: категорія 'Січень', значення '620'.",
+                    "Увімкніть Лінії сітки та додайте заголовок діаграми."
+                ],
+                col1: "Місяць",
+                col2: "Перегляди",
+                initialData: [
+                    { label: "Вересень", value: 310 },
+                    { label: "Жовтень", value: 450 },
+                    { label: "Листопад", value: 520 },
+                    { label: "Грудень", value: 480 }
+                ],
+                expectedType: "line",
+                validate: (data, type, title, showLegend, showGrid) => {
+                    if (type !== 'line') return "Для показу динаміки відвідуваності за місяцями оберіть Лінійну діаграму.";
+                    const janRow = data.find(r => r.label.toLowerCase().includes('січен') && Number(r.value) === 620);
+                    if (!janRow) return "Додайте новий рядок: 'Січень' зі значенням 620.";
+                    if (!showGrid) return "Увімкніть 'Лінії сітки' для точного визначення значень.";
+                    if (title.trim().length < 5) return "Введіть назву діаграми.";
+                    return null;
+                }
+            }
+        ];
+
+        // Стан додатку
+        let missionScores = new Array(missions.length).fill(false); // 6 місій по 2 бали = 12 балів
+        let currentMissionIdx = 0;
+        let tableData = [];
+        let currentChartType = 'bar';
+        let chartInstance = null;
+
+        // ==========================================
+        // ІНІЦІАЛІЗАЦІЯ
+        // ==========================================
+        window.onload = function() {
+            renderMissionNav();
+            loadMission(0);
+            updateScoreUI();
+        };
+
+        // ==========================================
+        // НАВІГАЦІЯ ПО МІСІЯХ ТА СПОВІЩЕННЯ
+        // ==========================================
+        function renderMissionNav() {
+            const container = document.getElementById('missionButtons');
+            container.innerHTML = '';
+
+            missions.forEach((m, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `m-btn-${i}`;
+                btn.onclick = () => loadMission(i);
+                btn.textContent = m.shortName;
+                container.appendChild(btn);
+            });
+            updateMissionNavStyles();
+        }
+
+        function updateMissionNavStyles() {
+            missions.forEach((m, i) => {
+                const btn = document.getElementById(`m-btn-${i}`);
+                if (!btn) return;
+                
+                const isDone = missionScores[i];
+                const isCurrent = i === currentMissionIdx;
+
+                let baseClass = "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ";
+                
+                if (isCurrent) {
+                    btn.className = baseClass + "bg-white text-indigo-700 shadow-sm ring-2 ring-indigo-300";
+                } else if (isDone) {
+                    btn.className = baseClass + "bg-emerald-500 text-white hover:bg-emerald-400";
+                } else {
+                    btn.className = baseClass + "bg-indigo-800/60 text-indigo-100 hover:bg-indigo-800";
+                }
+
+                btn.innerHTML = `${isDone ? '<span>✓</span>' : ''} ${m.shortName}`;
+            });
+        }
+
+        let toastTimeout;
+        function showToast(title, message, type = 'info') {
+            const toastBox = document.getElementById('toastBox');
+            const toastContent = document.getElementById('toastContent');
+            const toastIcon = document.getElementById('toastIcon');
+            
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+
+            toastContent.className = "p-3.5 sm:p-4 rounded-2xl shadow-xl border flex items-start gap-3 ";
+            if (type === 'success') {
+                toastContent.className += "bg-emerald-50 border-emerald-300 text-emerald-950";
+                toastIcon.textContent = "🎉";
+            } else if (type === 'error') {
+                toastContent.className += "bg-rose-50 border-rose-300 text-rose-950";
+                toastIcon.textContent = "⚠️";
+            } else {
+                toastContent.className += "bg-white border-slate-200 text-slate-900";
+                toastIcon.textContent = "ℹ️";
+            }
+
+            toastBox.classList.remove('translate-y-24', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastBox.classList.add('translate-y-24', 'opacity-0');
+            }, 4000);
+        }
+
+        function updateScoreUI() {
+            const completedCount = missionScores.filter(Boolean).length;
+            const totalPoints = completedCount * 2; // 6 місій * 2 бали = 12 балів
+
+            document.getElementById('totalScoreDisplay').textContent = `${totalPoints} / 12`;
+            
+            const badge = document.getElementById('gradeBadge');
+            badge.textContent = totalPoints;
+            
+            if (totalPoints >= 10) {
+                badge.className = "w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs sm:text-sm border-2 border-emerald-200 shadow-sm";
+            } else if (totalPoints >= 6) {
+                badge.className = "w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs sm:text-sm border-2 border-amber-200 shadow-sm";
+            } else {
+                badge.className = "w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold text-xs sm:text-sm border-2 border-indigo-300";
+            }
+        }
+
+        // ==========================================
+        // ЛОГІКА КОНСТРУКТОРА ДІАГРАМ
+        // ==========================================
+        function loadMission(index) {
+            currentMissionIdx = index;
+            const mission = missions[index];
+
+            updateMissionNavStyles();
+
+            // Прокрутка активної кнопки в центр видимості на мобільному
+            const activeBtn = document.getElementById(`m-btn-${index}`);
+            if (activeBtn) {
+                activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+
+            // Заповнення опису місії
+            document.getElementById('missionTitle').textContent = mission.title;
+            document.getElementById('missionDesc').textContent = mission.desc;
+            
+            updateStatusBadges(missionScores[index]);
+
+            const checklistEl = document.getElementById('missionChecklist');
+            checklistEl.innerHTML = mission.checklist.map(item => `<li>${item}</li>`).join('');
+
+            // Заголовки таблиці
+            document.getElementById('colHeader1').textContent = mission.col1;
+            document.getElementById('colHeader2').textContent = mission.col2;
+
+            // Копіюємо початкові дані місії
+            tableData = JSON.parse(JSON.stringify(mission.initialData));
+            
+            // Скидаємо налаштування форми
+            document.getElementById('chartTitleInput').value = "";
+            document.getElementById('showLegendCheck').checked = true;
+            document.getElementById('showGridCheck').checked = true;
+
+            // Встановлюємо тип за замовчуванням (відмінний від правильного)
+            const defaultType = mission.expectedType === 'bar' ? 'pie' : 'bar';
+            setChartType(defaultType, false);
+
+            renderTable();
+            updateChart();
+        }
+
+        function updateStatusBadges(isDone) {
+            const badges = [
+                document.getElementById('missionStatus'),
+                document.getElementById('missionStatusMobile')
+            ];
+            badges.forEach(el => {
+                if (!el) return;
+                if (isDone) {
+                    el.textContent = "✅ Виконано (+2 бали)";
+                    el.className = el.id === 'missionStatusMobile' 
+                        ? "sm:hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-200 text-emerald-900"
+                        : "hidden sm:inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-200 text-emerald-900 shrink-0";
+                } else {
+                    el.textContent = "⏳ В процесі";
+                    el.className = el.id === 'missionStatusMobile'
+                        ? "sm:hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-200/80 text-amber-900"
+                        : "hidden sm:inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-200/80 text-amber-900 shrink-0";
+                }
+            });
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = '';
+
+            tableData.forEach((row, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-slate-100 last:border-none";
+                tr.innerHTML = `
+                    <td class="p-1.5">
+                        <input type="text" value="${row.label}" oninput="updateCell(${idx}, 'label', this.value)" 
+                            class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50/70 border border-slate-200 focus:bg-white focus:border-indigo-500 rounded-lg focus:outline-none">
+                    </td>
+                    <td class="p-1.5">
+                        <input type="number" inputmode="decimal" value="${row.value}" oninput="updateCell(${idx}, 'value', this.value)" 
+                            class="w-full px-2.5 py-2 text-xs sm:text-sm font-bold text-indigo-700 bg-slate-50/70 border border-slate-200 focus:bg-white focus:border-indigo-500 rounded-lg focus:outline-none">
+                    </td>
+                    <td class="p-1.5 text-center">
+                        <button type="button" onclick="deleteTableRow(${idx})" title="Видалити рядок" class="w-8 h-8 flex items-center justify-center text-slate-400 active:text-rose-600 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors mx-auto">
+                            ✕
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateCell(index, field, val) {
+            if (field === 'value') {
+                tableData[index][field] = parseFloat(val) || 0;
+            } else {
+                tableData[index][field] = val;
+            }
+            updateChart();
+        }
+
+        function addTableRow() {
+            if (tableData.length >= 10) {
+                showToast("Обмеження", "Максимум 10 рядків у таблиці.", "info");
+                return;
+            }
+            tableData.push({ label: "Новий рядок", value: 10 });
+            renderTable();
+            updateChart();
+        }
+
+        function deleteTableRow(index) {
+            if (tableData.length <= 2) {
+                showToast("Увага", "У таблиці має залишатися хоча б 2 рядки.", "error");
+                return;
+            }
+            tableData.splice(index, 1);
+            renderTable();
+            updateChart();
+        }
+
+        function setChartType(type, shouldUpdate = true) {
+            currentChartType = type;
+
+            ['bar', 'pie', 'line'].forEach(t => {
+                const btn = document.getElementById('type-' + t);
+                if (t === type) {
+                    btn.className = "chart-type-btn py-2.5 px-2 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all bg-indigo-600 text-white border-indigo-600 shadow-xs";
+                } else {
+                    btn.className = "chart-type-btn py-2.5 px-2 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all bg-white text-slate-700 border-slate-300 active:bg-slate-100 hover:bg-slate-50";
+                }
+            });
+
+            const labelsMap = { bar: 'Стовпчаста', pie: 'Кругова', line: 'Лінійна' };
+            document.getElementById('currentTypeLabel').textContent = labelsMap[type];
+
+            if (shouldUpdate) updateChart();
+        }
+
+        function updateChart() {
+            const ctx = document.getElementById('mainChartCanvas').getContext('2d');
+            const titleText = document.getElementById('chartTitleInput').value.trim();
+            const showLegend = document.getElementById('showLegendCheck').checked;
+            const showGrid = document.getElementById('showGridCheck').checked;
+            const mission = missions[currentMissionIdx];
+            const isMobile = window.innerWidth < 640;
+
+            const labels = tableData.map(r => r.label || 'Без назви');
+            const values = tableData.map(r => r.value);
+
+            const palette = [
+                'rgba(79, 70, 229, 0.85)',  // Indigo
+                'rgba(16, 185, 129, 0.85)', // Emerald
+                'rgba(245, 158, 11, 0.85)', // Amber
+                'rgba(239, 68, 68, 0.85)',  // Rose
+                'rgba(139, 92, 246, 0.85)', // Purple
+                'rgba(14, 165, 233, 0.85)', // Sky
+                'rgba(236, 72, 153, 0.85)'  // Pink
+            ];
+
+            const borderColors = palette.map(c => c.replace('0.85', '1'));
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const isPie = currentChartType === 'pie';
+
+            chartInstance = new Chart(ctx, {
+                type: currentChartType,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: mission.col2,
+                        data: values,
+                        backgroundColor: isPie ? palette : (currentChartType === 'line' ? 'rgba(79, 70, 229, 0.15)' : palette),
+                        borderColor: isPie ? '#ffffff' : (currentChartType === 'line' ? 'rgba(79, 70, 229, 1)' : borderColors),
+                        borderWidth: isPie ? 2 : 2.5,
+                        borderRadius: currentChartType === 'bar' ? 6 : 0,
+                        tension: 0.3,
+                        fill: currentChartType === 'line',
+                        pointRadius: isMobile ? 4 : 5,
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: '#4f46e5'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 250
+                    },
+                    plugins: {
+                        legend: {
+                            display: showLegend,
+                            // На телефоні легенда знизу, щоб не стискати кругову діаграму
+                            position: (isPie && !isMobile) ? 'right' : 'bottom',
+                            labels: {
+                                font: { family: 'Inter', size: isMobile ? 11 : 12, weight: '500' },
+                                usePointStyle: true,
+                                padding: isMobile ? 10 : 15
+                            }
+                        },
+                        title: {
+                            display: titleText.length > 0,
+                            text: titleText,
+                            font: { family: 'Inter', size: isMobile ? 14 : 16, weight: '700' },
+                            color: '#1e293b',
+                            padding: { bottom: 12 }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            padding: 10,
+                            cornerRadius: 8,
+                            titleFont: { family: 'Inter', size: 13 },
+                            bodyFont: { family: 'Inter', size: 12 }
+                        }
+                    },
+                    scales: isPie ? {} : {
+                        x: {
+                            grid: { display: showGrid, color: '#f1f5f9' },
+                            ticks: { font: { family: 'Inter', size: isMobile ? 10 : 11 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { display: showGrid, color: '#e2e8f0' },
+                            ticks: { font: { family: 'Inter', size: isMobile ? 10 : 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Перемальовуємо діаграму при зміні орієнтації екрана телефону
+        window.addEventListener('resize', () => {
+            if (chartInstance) {
+                updateChart();
+            }
+        });
+
+        function checkMission() {
+            const mission = missions[currentMissionIdx];
+            const titleText = document.getElementById('chartTitleInput').value;
+            const showLegend = document.getElementById('showLegendCheck').checked;
+            const showGrid = document.getElementById('showGridCheck').checked;
+
+            const errorMsg = mission.validate(tableData, currentChartType, titleText, showLegend, showGrid);
+
+            if (errorMsg) {
+                showToast("Потрібно доопрацювати", errorMsg, "error");
+            } else {
+                const alreadyDone = missionScores[currentMissionIdx];
+                missionScores[currentMissionIdx] = true;
+                updateScoreUI();
+                updateStatusBadges(true);
+                updateMissionNavStyles();
+
+                if (!alreadyDone) {
+                    const nextIdx = missionScores.findIndex(done => !done);
+                    if (nextIdx !== -1) {
+                        showToast("Місію виконано! +2 бали", "Чудова робота! Переходимо до наступної місії...", "success");
+                        setTimeout(() => loadMission(nextIdx), 1800);
+                    } else {
+                        showToast("Вітаємо! 12 балів!", "Ти успішно виконав усі 6 практичних місій!", "success");
+                    }
+                } else {
+                    showToast("Місію перевірено", "Усі вимоги цієї місії виконано правильно!", "success");
+                }
+            }
+        }
+    </script>
+</body>
+</html>
