@@ -27,6 +27,13 @@
       "image": "https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/study-programs/refs/heads/main/PixelForge/pixel-forge-pic.jpg",
       "description": "PixelForge 2D — це повноцінний браузерний ігровий рушій, який дозволяє без написання коду пройти весь цикл створення власної ретро-гри: від малювання персонажів до проєктування багаторівневих локацій",
       "appUrl": "https://infostudy-gymnasium201-kyiv.github.io/study-programs/PixelForge/"
+    },
+    {
+      "id": 5,
+      "title": "SQLite Studio",
+      "image": "https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/study-programs/refs/heads/main/SQLite-Studio/sql-lite-pic.jpg",
+      "description": "SQLite Studio — це інтерактивний браузерний симулятор для проєктування, наповнення та тестування реляційних баз даних SQLite",
+      "appUrl": "https://infostudy-gymnasium201-kyiv.github.io/study-programs/SQLite-Studio/"
     }
   ]
 }
