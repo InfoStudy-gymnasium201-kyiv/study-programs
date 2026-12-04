@@ -87,19 +87,29 @@
     </main>
 
     <!-- Нижня фіксована панель дій (Bottom Navigation Bar) -->
-    <nav id="bottom-toolbar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
-        <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
-            <button onclick="openAddBlockModal()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold py-3 px-4 rounded-xl shadow-md shadow-indigo-200 flex items-center justify-center gap-2 transition">
-                <i data-lucide="plus-circle" class="w-5 h-5"></i>
-                <span>Додати блок</span>
+    <nav id="bottom-toolbar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 sm:px-4 py-3 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+        <div class="max-w-2xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2">
+            <button onclick="openAddBlockModal()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold py-3 px-3 sm:px-4 rounded-xl shadow-md shadow-indigo-200 flex items-center justify-center gap-1.5 sm:gap-2 transition">
+                <i data-lucide="plus-circle" class="w-5 h-5 shrink-0"></i>
+                <span class="text-sm sm:text-base truncate">Додати блок</span>
             </button>
-            <button onclick="exportHTML()" class="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-medium flex items-center justify-center gap-1.5 transition" title="Завантажити HTML файл">
-                <i data-lucide="download" class="w-5 h-5"></i>
-                <span class="hidden sm:inline text-sm">Експорт</span>
+            <button onclick="saveProjectFile()" class="p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-700 font-medium flex items-center justify-center gap-1.5 transition border border-emerald-200/70" title="Зберегти проєкт у файл (.json)">
+                <i data-lucide="save" class="w-5 h-5 shrink-0"></i>
+                <span class="hidden md:inline text-sm">Зберегти проєкт</span>
+            </button>
+            <button onclick="triggerLoadProjectFile()" class="p-3 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-700 font-medium flex items-center justify-center gap-1.5 transition border border-amber-200/70" title="Відкрити файл проєкту (.json)">
+                <i data-lucide="folder-open" class="w-5 h-5 shrink-0"></i>
+                <span class="hidden md:inline text-sm">Відкрити</span>
+            </button>
+            <button onclick="exportHTML()" class="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-medium flex items-center justify-center gap-1.5 transition" title="Завантажити готовий HTML сайт">
+                <i data-lucide="download" class="w-5 h-5 shrink-0"></i>
+                <span class="hidden lg:inline text-sm">Експорт HTML</span>
             </button>
             <button onclick="openResetConfirmModal()" class="p-3 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-600 flex items-center justify-center transition" title="Очистити все">
-                <i data-lucide="trash-2" class="w-5 h-5"></i>
+                <i data-lucide="trash-2" class="w-5 h-5 shrink-0"></i>
             </button>
+            <!-- Прихований input для завантаження файлу проєкту -->
+            <input type="file" id="project-file-input" accept=".json,application/json" onchange="handleLoadProjectFile(event)" class="hidden">
         </div>
     </nav>
 
@@ -231,6 +241,21 @@
                         <p id="storage-usage-text" class="text-xs text-slate-500">Використано: 0 КБ</p>
                     </div>
                     <span class="px-2.5 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-lg">Активно</span>
+                </div>
+
+                <!-- Блок резервного копіювання проєкту в налаштуваннях -->
+                <div class="pt-1">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Файл проєкту (Резервна копія)</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="saveProjectFile()" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Зберегти проєкт</span>
+                        </button>
+                        <button type="button" onclick="triggerLoadProjectFile()" class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                            <i data-lucide="folder-open" class="w-4 h-4"></i>
+                            <span>Відновити з файлу</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -1282,6 +1307,83 @@
             URL.revokeObjectURL(url);
 
             showToast('Файл сайту (.html) збережено на пристрій!');
+        }
+
+        // ==========================================
+        // 5.1. ЗБЕРЕЖЕННЯ ТА ВІДНОВЛЕННЯ ФАЙЛУ ПРОЄКТУ (.JSON)
+        // ==========================================
+        function saveProjectFile() {
+            try {
+                const projectPayload = {
+                    format: 'PocketSiteProject',
+                    version: 1,
+                    savedAt: new Date().toISOString(),
+                    data: appState
+                };
+
+                const jsonString = JSON.stringify(projectPayload, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const safeFilename = (appState.settings.title || 'my-project').toLowerCase().replace(/[^a-zа-яіїєґ0-9]+/gi, '-') + '.pocketsite.json';
+
+                a.href = url;
+                a.download = safeFilename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showToast('Файл проєкту збережено на пристрій!');
+            } catch (e) {
+                console.error('Помилка збереження проєкту:', e);
+                showToast('Не вдалося зберегти файл проєкту');
+            }
+        }
+
+        function triggerLoadProjectFile() {
+            const input = document.getElementById('project-file-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function handleLoadProjectFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    // Підтримка як обгорнутого формату PocketSiteProject, так і прямого об'єкта стану
+                    const importedState = (parsed && parsed.format === 'PocketSiteProject' && parsed.data)
+                        ? parsed.data
+                        : parsed;
+
+                    if (!importedState || !Array.isArray(importedState.blocks) || !importedState.settings) {
+                        throw new Error('Невірна структура файлу проєкту');
+                    }
+
+                    appState = {
+                        settings: {
+                            title: importedState.settings.title || 'Відновлений сайт',
+                            accent: ACCENT_CLASSES[importedState.settings.accent] ? importedState.settings.accent : 'indigo'
+                        },
+                        blocks: importedState.blocks
+                    };
+
+                    saveToLocalStorage();
+                    renderSite();
+                    closeModal('settings-modal');
+                    showToast('Проєкт успішно відновлено з файлу!');
+                } catch (err) {
+                    console.error('Помилка читання файлу проєкту:', err);
+                    showToast('Помилка: некоректний або пошкоджений файл проєкту');
+                }
+            };
+            reader.readAsText(file);
         }
 
         // ==========================================
