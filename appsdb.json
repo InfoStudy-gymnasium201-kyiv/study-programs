@@ -20,6 +20,13 @@
       "image": "https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/study-programs/refs/heads/main/ExcelTrainer/excel-pic.jpg",
       "description": "Табличний практикум — інтерактивний тренажер для опанування електронних таблиць у браузері.",
       "appUrl": "https://infostudy-gymnasium201-kyiv.github.io/study-programs/ExcelTrainer/"
+    },
+    {
+      "id": 4,
+      "title": "Pixel Forge",
+      "image": "https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/study-programs/refs/heads/main/PixelForge/pixel-forge-pic.jpg",
+      "description": "PixelForge 2D — це повноцінний браузерний ігровий рушій, який дозволяє без написання коду пройти весь цикл створення власної ретро-гри: від малювання персонажів до проєктування багаторівневих локацій",
+      "appUrl": "https://infostudy-gymnasium201-kyiv.github.io/study-programs/PixelForge/"
     }
   ]
 }
