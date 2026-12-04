@@ -34,6 +34,13 @@
       "image": "https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/study-programs/refs/heads/main/SQLite-Studio/sql-lite-pic.jpg",
       "description": "SQLite Studio — це інтерактивний браузерний симулятор для проєктування, наповнення та тестування реляційних баз даних SQLite",
       "appUrl": "https://infostudy-gymnasium201-kyiv.github.io/study-programs/SQLite-Studio/"
+    },
+    {
+      "id": 6,
+      "title": "Sprite Paint",
+      "image": "https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/study-programs/refs/heads/main/Other-Images/sprite-paint-pic.jpg",
+      "description": "SpritePaint — безкоштовний браузерний редактор для створення піксель-арту та покадрової анімації.",
+      "appUrl": "https://spritepaint.com"
     }
   ]
 }
