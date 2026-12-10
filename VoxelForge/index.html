@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoxelForge 3D — Воксельний Редактор з Експортом в OBJ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js та OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            user-select: none;
+            background-color: #0f172a;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            cursor: crosshair;
+        }
+        /* Кастомний скролбар для панелей */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.5);
+        }
+        .tool-btn.active {
+            background-color: #3b82f6;
+            color: white;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+            border-color: #60a5fa;
+        }
+        .color-swatch.active {
+            transform: scale(1.18);
+            box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #ffffff;
+        }
+    </style>
+</head>
+<body class="text-slate-100 antialiased">
+
+    <!-- 3D Сцена -->
+    <div id="canvas-container"></div>
+
+    <!-- Верхня панель керування -->
+    <header class="fixed top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+        <!-- Логотип та статистика -->
+        <div class="pointer-events-auto flex items-center gap-3 bg-slate-900/85 backdrop-blur-md border border-slate-700/70 px-4 py-2.5 rounded-2xl shadow-xl">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-inner">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-sm font-bold tracking-tight text-white">VoxelForge <span class="text-blue-400">3D</span></h1>
+                <p class="text-[11px] text-slate-400">Вокселів: <span id="voxel-count" class="font-semibold text-slate-200">0</span></p>
+            </div>
+        </div>
+
+        <!-- Історія та Пресети -->
+        <div class="pointer-events-auto flex items-center gap-2 bg-slate-900/85 backdrop-blur-md border border-slate-700/70 p-1.5 rounded-2xl shadow-xl">
+            <button id="btn-undo" title="Скасувати (Ctrl+Z)" class="p-2 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+            </button>
+            <button id="btn-redo" title="Повернути (Ctrl+Y)" class="p-2 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6"/></svg>
+            </button>
+            <div class="h-6 w-px bg-slate-700 mx-1"></div>
+            <select id="preset-select" class="bg-slate-800/90 text-xs font-medium text-slate-200 px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer">
+                <option value="">✨ Шаблони моделей...</option>
+                <option value="tree">🌲 Воксельне дерево</option>
+                <option value="house">🏠 Маленький будинок</option>
+                <option value="sword">⚔️ Піксельний меч</option>
+                <option value="duck">🦆 Каченя</option>
+            </select>
+            <button id="btn-clear" title="Очистити сцену" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold border border-rose-500/30 transition">
+                Очистити
+            </button>
+        </div>
+
+        <!-- Кнопки Експорту -->
+        <div class="pointer-events-auto flex items-center gap-2 bg-slate-900/85 backdrop-blur-md border border-slate-700/70 p-1.5 rounded-2xl shadow-xl">
+            <button id="btn-export-obj" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-xs font-bold shadow-lg shadow-emerald-900/30 transition transform active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Експорт .OBJ + .MTL
+            </button>
+        </div>
+    </header>
+
+    <!-- Ліва панель інструментів -->
+    <aside class="fixed left-4 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-2 bg-slate-900/85 backdrop-blur-md border border-slate-700/70 p-2 rounded-2xl shadow-2xl">
+        <button data-tool="add" class="tool-btn active flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-transparent hover:bg-slate-800 text-slate-300 transition" title="Додати блок (1)">
+            <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span class="text-[10px] font-medium">Додати</span>
+        </button>
+
+        <button data-tool="remove" class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-transparent hover:bg-slate-800 text-slate-300 transition" title="Видалити блок (2 / Alt+Клік)">
+            <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            <span class="text-[10px] font-medium">Видалити</span>
+        </button>
+
+        <button data-tool="paint" class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-transparent hover:bg-slate-800 text-slate-300 transition" title="Пофарбувати блок (3)">
+            <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+            <span class="text-[10px] font-medium">Фарба</span>
+        </button>
+
+        <button data-tool="eyedropper" class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-transparent hover:bg-slate-800 text-slate-300 transition" title="Піпетка (4)">
+            <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+            <span class="text-[10px] font-medium">Піпетка</span>
+        </button>
+
+        <div class="h-px bg-slate-700/80 my-1"></div>
+
+        <!-- Симетрія по осі X -->
+        <button id="btn-symmetry" class="flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-transparent hover:bg-slate-800 text-slate-400 transition" title="Дзеркальна симетрія по осі X">
+            <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            <span class="text-[10px] font-medium">Симетрія</span>
+        </button>
+
+        <!-- Сітка -->
+        <button id="btn-grid" class="flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-blue-500/40 bg-blue-500/10 text-blue-400 transition" title="Показати/сховати сітку">
+            <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm0 6h16M12 4v16"/></svg>
+            <span class="text-[10px] font-medium">Сітка</span>
+        </button>
+    </aside>
+
+    <!-- Права панель палітри кольорів -->
+    <aside class="fixed right-4 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-3 bg-slate-900/85 backdrop-blur-md border border-slate-700/70 p-3.5 rounded-2xl shadow-2xl w-44">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Палітра</span>
+            <input type="color" id="custom-color-picker" value="#3b82f6" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0" title="Вибрати свій колір">
+        </div>
+
+        <!-- Сітка кольорів -->
+        <div id="color-palette" class="grid grid-cols-4 gap-2"></div>
+
+        <!-- Поточний колір -->
+        <div class="pt-2 border-t border-slate-700/80 flex items-center gap-2.5">
+            <div id="active-color-preview" class="w-7 h-7 rounded-lg shadow-inner border border-white/20" style="background-color: #3b82f6;"></div>
+            <div class="flex flex-col">
+                <span class="text-[10px] text-slate-400">Обраний HEX</span>
+                <span id="active-color-hex" class="text-xs font-mono font-semibold text-slate-200">#3B82F6</span>
+            </div>
+        </div>
+
+        <!-- Налаштування експорту -->
+        <div class="pt-2 border-t border-slate-700/80 flex flex-col gap-1.5">
+            <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                <input type="checkbox" id="opt-optimize-mesh" checked class="rounded bg-slate-800 border-slate-600 text-blue-500 focus:ring-0">
+                <span>Приховати внутрішні грані</span>
+            </label>
+            <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                <input type="checkbox" id="opt-center-origin" checked class="rounded bg-slate-800 border-slate-600 text-blue-500 focus:ring-0">
+                <span>Центрувати модель</span>
+            </label>
+        </div>
+    </aside>
+
+    <!-- Нижня підказка керування -->
+    <footer class="fixed bottom-4 left-1/2 -translate-x-1/2 z-10 pointer-events-none hidden sm:block">
+        <div class="bg-slate-900/80 backdrop-blur-md border border-slate-700/60 px-4 py-2 rounded-full text-[11px] text-slate-300 flex items-center gap-4 shadow-lg">
+            <span><strong class="text-white">ЛКМ:</strong> Дія інструменту</span>
+            <span class="text-slate-600">|</span>
+            <span><strong class="text-white">ПКМ / Перетягування:</strong> Обертання камери</span>
+            <span class="text-slate-600">|</span>
+            <span><strong class="text-white">Коліщатко:</strong> Масштаб</span>
+            <span class="text-slate-600">|</span>
+            <span><strong class="text-white">Shift + ЛКМ:</strong> Швидке видалення</span>
+        </div>
+    </footer>
+
+    <!-- Сповіщення (Toast) -->
+    <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-600 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-medium opacity-0 transition-opacity duration-300 pointer-events-none flex items-center gap-2">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">Повідомлення</span>
+    </div>
+
+    <!-- Модальне вікно підтвердження (замість confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+            <h3 class="text-base font-bold text-white mb-2">Очистити всю сцену?</h3>
+            <p class="text-xs text-slate-400 mb-5">Усі незбережені вокселі будуть видалені. Ви зможете повернути їх кнопкою «Скасувати».</p>
+            <div class="flex justify-end gap-2">
+                <button id="modal-cancel" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 transition">Скасувати</button>
+                <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white transition">Очистити</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * VoxelForge 3D — Повнофункціональний воксельний редактор з генерацією оптимізованого OBJ + MTL
+         */
+
+        // --- СТАН ДОДАТКУ ---
+        const state = {
+            voxels: new Map(), // Ключ: "x,y,z", Значення: { x, y, z, color: "#hex", mesh: THREE.Mesh }
+            currentTool: 'add', // 'add' | 'remove' | 'paint' | 'eyedropper'
+            currentColor: '#3b82f6',
+            symmetryX: false,
+            showGrid: true,
+            history: [],
+            historyIndex: -1,
+            gridSize: 24, // Розмір робочої сітки (від -12 до +11)
+            voxelSize: 1
+        };
+
+        // Попередньо визначена палітра кольорів
+        const PALETTE_COLORS = [
+            '#ef4444', '#f97316', '#f59e0b', '#eab308',
+            '#84cc16', '#22c55e', '#10b981', '#06b6d4',
+            '#3b82f6', '#6366f1', '#8b5cf6', '#d946ef',
+            '#ec4899', '#f43f5e', '#ffffff', '#94a3b8',
+            '#475569', '#1e293b', '#78350f', '#b45309'
+        ];
+
+        // --- ІНІЦІАЛІЗАЦІЯ THREE.JS ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0f172a);
+        scene.fog = new THREE.FogExp2(0x0f172a, 0.014);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(16, 15, 18);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        // Керування камерою
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.07;
+        controls.maxDistance = 80;
+        controls.minDistance = 4;
+        // Ліва кнопка — малювання, права/середня — обертання
+        controls.mouseButtons = {
+            LEFT: null,
+            MIDDLE: THREE.MOUSE.DOLLY,
+            RIGHT: THREE.MOUSE.ROTATE
+        };
+
+        // Освітлення
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+        dirLight.position.set(20, 35, 25);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.near = 0.5;
+        dirLight.shadow.camera.far = 100;
+        const d = 20;
+        dirLight.shadow.camera.left = -d;
+        dirLight.shadow.camera.right = d;
+        dirLight.shadow.camera.top = d;
+        dirLight.shadow.camera.bottom = -d;
+        scene.add(dirLight);
+
+        const backLight = new THREE.DirectionalLight(0x93c5fd, 0.3);
+        backLight.position.set(-20, 15, -20);
+        scene.add(backLight);
+
+        // Робоча сітка та невидима площина підлоги для Raycaster
+        const gridHelper = new THREE.GridHelper(state.gridSize, state.gridSize, 0x334155, 0x1e293b);
+        scene.add(gridHelper);
+
+        // Візуальна вісь симетрії (лінія по X = 0)
+        const symLineGeo = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(0, 0.02, -state.gridSize / 2),
+            new THREE.Vector3(0, 0.02, state.gridSize / 2)
+        ]);
+        const symLineMat = new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.7 });
+        const symmetryLine = new THREE.Line(symLineGeo, symLineMat);
+        symmetryLine.visible = false;
+        scene.add(symmetryLine);
+
+        const planeGeo = new THREE.PlaneGeometry(state.gridSize, state.gridSize);
+        planeGeo.rotateX(-Math.PI / 2);
+        const groundPlane = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ visible: false }));
+        scene.add(groundPlane);
+
+        // Спільна геометрія куба та ребер
+        const boxGeometry = new THREE.BoxGeometry(state.voxelSize, state.voxelSize, state.voxelSize);
+        const edgesGeometry = new THREE.EdgesGeometry(boxGeometry);
+        const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18 });
+
+        // Привид-попередній перегляд (Rollover Mesh)
+        const rolloverGeo = new THREE.BoxGeometry(state.voxelSize * 1.01, state.voxelSize * 1.01, state.voxelSize * 1.01);
+        const rolloverMat = new THREE.MeshBasicMaterial({
+            color: 0x3b82f6,
+            opacity: 0.45,
+            transparent: true,
+            depthWrite: false
+        });
+        const rolloverMesh = new THREE.Mesh(rolloverGeo, rolloverMat);
+        rolloverMesh.visible = false;
+        scene.add(rolloverMesh);
+
+        // Другий привид для режиму симетрії
+        const rolloverSymMesh = new THREE.Mesh(rolloverGeo, rolloverMat);
+        rolloverSymMesh.visible = false;
+        scene.add(rolloverSymMesh);
+
+        // Група для всіх вокселів
+        const voxelGroup = new THREE.Group();
+        scene.add(voxelGroup);
+
+        // Raycaster та миша
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let isPointerDown = false;
+        let pointerDownPos = { x: 0, y: 0 };
+
+        // --- ДОПОМІЖНІ ФУНКЦІЇ ---
+        function getKey(x, y, z) {
+            return `${x},${y},${z}`;
+        }
+
+        function showToast(msg, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        function updateVoxelCounter() {
+            document.getElementById('voxel-count').textContent = state.voxels.size;
+        }
+
+        // --- УПРАВЛІННЯ ВОКСЕЛЯМИ ---
+        function createVoxelMesh(x, y, z, colorHex) {
+            const material = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(colorHex),
+                roughness: 0.55,
+                metalness: 0.08
+            });
+            const mesh = new THREE.Mesh(boxGeometry, material);
+            // Координати центруються так, щоб блок (0,0,0) стояв на підлозі y=0
+            mesh.position.set(x + 0.5, y + 0.5, z + 0.5);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.userData = { x, y, z, isVoxel: true };
+
+            // Додаємо тонкі ребра для кращої читабельності форми
+            const wireframe = new THREE.LineSegments(edgesGeometry, edgeMaterial);
+            mesh.add(wireframe);
+
+            return mesh;
+        }
+
+        function addVoxelRaw(x, y, z, colorHex) {
+            // Обмеження робочої зони
+            const half = state.gridSize / 2;
+            if (x < -half || x >= half || z < -half || z >= half || y < 0 || y >= 32) return false;
+
+            const key = getKey(x, y, z);
+            if (state.voxels.has(key)) return false;
+
+            const mesh = createVoxelMesh(x, y, z, colorHex);
+            voxelGroup.add(mesh);
+            state.voxels.set(key, { x, y, z, color: colorHex, mesh });
+            return true;
+        }
+
+        function removeVoxelRaw(x, y, z) {
+            const key = getKey(x, y, z);
+            const voxel = state.voxels.get(key);
+            if (!voxel) return false;
+
+            voxelGroup.remove(voxel.mesh);
+            voxel.mesh.material.dispose();
+            state.voxels.delete(key);
+            return true;
+        }
+
+        function paintVoxelRaw(x, y, z, colorHex) {
+            const key = getKey(x, y, z);
+            const voxel = state.voxels.get(key);
+            if (!voxel || voxel.color === colorHex) return false;
+
+            voxel.color = colorHex;
+            voxel.mesh.material.color.set(colorHex);
+            return true;
+        }
+
+        // --- ІСТОРІЯ ДІЙ (UNDO / REDO) ---
+        function saveSnapshot() {
+            const snapshot = [];
+            state.voxels.forEach(v => {
+                snapshot.push({ x: v.x, y: v.y, z: v.z, color: v.color });
+            });
+
+            // Обрізаємо майбутню історію, якщо ми зробили дію після Undo
+            if (state.historyIndex < state.history.length - 1) {
+                state.history = state.history.slice(0, state.historyIndex + 1);
+            }
+            state.history.push(snapshot);
+            if (state.history.length > 40) state.history.shift();
+            state.historyIndex = state.history.length - 1;
+            updateHistoryButtons();
+        }
+
+        function restoreSnapshot(snapshot) {
+            // Очищаємо поточні меші
+            state.voxels.forEach(v => {
+                voxelGroup.remove(v.mesh);
+                v.mesh.material.dispose();
+            });
+            state.voxels.clear();
+
+            // Відновлюємо зі знімка
+            snapshot.forEach(item => {
+                addVoxelRaw(item.x, item.y, item.z, item.color);
+            });
+            updateVoxelCounter();
+            updateHistoryButtons();
+        }
+
+        function undo() {
+            if (state.historyIndex > 0) {
+                state.historyIndex--;
+                restoreSnapshot(state.history[state.historyIndex]);
+                showToast('Дію скасовано', '↩️');
+            }
+        }
+
+        function redo() {
+            if (state.historyIndex < state.history.length - 1) {
+                state.historyIndex++;
+                restoreSnapshot(state.history[state.historyIndex]);
+                showToast('Дію повернуто', '↪️');
+            }
+        }
+
+        function updateHistoryButtons() {
+            document.getElementById('btn-undo').disabled = state.historyIndex <= 0;
+            document.getElementById('btn-redo').disabled = state.historyIndex >= state.history.length - 1;
+        }
+
+        // --- ВЗАЄМОДІЯ З 3D СЦЕНОЮ (RAYCASTING) ---
+        function getIntersect(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(pointer, camera);
+            const objects = [groundPlane, ...voxelGroup.children];
+            const intersects = raycaster.intersectObjects(objects, false);
+            return intersects.length > 0 ? intersects[0] : null;
+        }
+
+        function updateRollover(event) {
+            const intersect = getIntersect(event);
+            if (!intersect) {
+                rolloverMesh.visible = false;
+                rolloverSymMesh.visible = false;
+                return;
+            }
+
+            const effectiveTool = event.shiftKey ? 'remove' : state.currentTool;
+
+            if (effectiveTool === 'add') {
+                // Позиція нового блоку вздовж нормалі грані
+                const pos = new THREE.Vector3()
+                    .copy(intersect.point)
+                    .addScaledVector(intersect.face.normal, 0.5);
+                const vx = Math.floor(pos.x);
+                const vy = Math.floor(pos.y);
+                const vz = Math.floor(pos.z);
+
+                rolloverMesh.position.set(vx + 0.5, vy + 0.5, vz + 0.5);
+                rolloverMesh.material.color.set(state.currentColor);
+                rolloverMesh.visible = true;
+
+                if (state.symmetryX) {
+                    const symX = -vx - 1;
+                    if (symX !== vx) {
+                        rolloverSymMesh.position.set(symX + 0.5, vy + 0.5, vz + 0.5);
+                        rolloverSymMesh.material.color.set(state.currentColor);
+                        rolloverSymMesh.visible = true;
+                    } else {
+                        rolloverSymMesh.visible = false;
+                    }
+                } else {
+                    rolloverSymMesh.visible = false;
+                }
+            } else if (intersect.object.userData && intersect.object.userData.isVoxel) {
+                // Підсвічуємо існуючий воксель для видалення / фарбування / піпетки
+                const { x, y, z } = intersect.object.userData;
+                rolloverMesh.position.set(x + 0.5, y + 0.5, z + 0.5);
+                rolloverMesh.material.color.set(effectiveTool === 'remove' ? 0xef4444 : 0xffffff);
+                rolloverMesh.visible = true;
+
+                if (state.symmetryX && (effectiveTool === 'remove' || effectiveTool === 'paint')) {
+                    const symX = -x - 1;
+                    if (symX !== x && state.voxels.has(getKey(symX, y, z))) {
+                        rolloverSymMesh.position.set(symX + 0.5, y + 0.5, z + 0.5);
+                        rolloverSymMesh.material.color.set(effectiveTool === 'remove' ? 0xef4444 : 0xffffff);
+                        rolloverSymMesh.visible = true;
+                    } else {
+                        rolloverSymMesh.visible = false;
+                    }
+                } else {
+                    rolloverSymMesh.visible = false;
+                }
+            } else {
+                rolloverMesh.visible = false;
+                rolloverSymMesh.visible = false;
+            }
+        }
+
+        function handleCanvasAction(event) {
+            const intersect = getIntersect(event);
+            if (!intersect) return;
+
+            const effectiveTool = event.shiftKey ? 'remove' : state.currentTool;
+            let changed = false;
+
+            if (effectiveTool === 'add') {
+                const pos = new THREE.Vector3()
+                    .copy(intersect.point)
+                    .addScaledVector(intersect.face.normal, 0.5);
+                const vx = Math.floor(pos.x);
+                const vy = Math.floor(pos.y);
+                const vz = Math.floor(pos.z);
+
+                if (addVoxelRaw(vx, vy, vz, state.currentColor)) changed = true;
+                if (state.symmetryX) {
+                    const symX = -vx - 1;
+                    if (addVoxelRaw(symX, vy, vz, state.currentColor)) changed = true;
+                }
+            } else if (intersect.object.userData && intersect.object.userData.isVoxel) {
+                const { x, y, z } = intersect.object.userData;
+
+                if (effectiveTool === 'remove') {
+                    if (removeVoxelRaw(x, y, z)) changed = true;
+                    if (state.symmetryX) {
+                        const symX = -x - 1;
+                        if (removeVoxelRaw(symX, y, z)) changed = true;
+                    }
+                } else if (effectiveTool === 'paint') {
+                    if (paintVoxelRaw(x, y, z, state.currentColor)) changed = true;
+                    if (state.symmetryX) {
+                        const symX = -x - 1;
+                        if (paintVoxelRaw(symX, y, z, state.currentColor)) changed = true;
+                    }
+                } else if (effectiveTool === 'eyedropper') {
+                    const voxel = state.voxels.get(getKey(x, y, z));
+                    if (voxel) {
+                        setActiveColor(voxel.color);
+                        setActiveTool('add');
+                        showToast(`Колір ${voxel.color.toUpperCase()} скопійовано`, '💧');
+                    }
+                }
+            }
+
+            if (changed) {
+                updateVoxelCounter();
+                saveSnapshot();
+                updateRollover(event);
+            }
+        }
+
+        // Обробники подій миші на канвасі
+        renderer.domElement.addEventListener('pointermove', (e) => {
+            updateRollover(e);
+        });
+
+        renderer.domElement.addEventListener('pointerdown', (e) => {
+            if (e.button === 0) { // Тільки ліва кнопка миші
+                isPointerDown = true;
+                pointerDownPos = { x: e.clientX, y: e.clientY };
+            }
+        });
+
+        renderer.domElement.addEventListener('pointerup', (e) => {
+            if (e.button === 0 && isPointerDown) {
+                isPointerDown = false;
+                const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+                if (dist < 6) { // Клік без перетягування
+                    handleCanvasAction(e);
+                }
+            }
+        });
+
+        // --- ЕКСПОРТ У ФОРМАТ .OBJ ТА .MTL ---
+        function exportToOBJ() {
+            if (state.voxels.size === 0) {
+                showToast('Сцена порожня! Додайте хоча б один воксель.', '⚠️');
+                return;
+            }
+
+            const optimizeHiddenFaces = document.getElementById('opt-optimize-mesh').checked;
+            const centerOrigin = document.getElementById('opt-center-origin').checked;
+
+            // Обчислюємо центр моделі, якщо обрано центрування
+            let offsetX = 0, offsetY = 0, offsetZ = 0;
+            if (centerOrigin) {
+                let minX = Infinity, maxX = -Infinity;
+                let minY = Infinity, maxY = -Infinity;
+                let minZ = Infinity, maxZ = -Infinity;
+
+                state.voxels.forEach(v => {
+                    if (v.x < minX) minX = v.x;
+                    if (v.x + 1 > maxX) maxX = v.x + 1;
+                    if (v.y < minY) minY = v.y;
+                    if (v.y + 1 > maxY) maxY = v.y + 1;
+                    if (v.z < minZ) minZ = v.z;
+                    if (v.z + 1 > maxZ) maxZ = v.z + 1;
+                });
+
+                offsetX = (minX + maxX) / 2;
+                offsetY = minY; // Ставимо основу моделі на Y = 0
+                offsetZ = (minZ + maxZ) / 2;
+            }
+
+            // Опис 6 граней куба: напрямок сусіда, нормаль, та 4 вершини в порядку проти годинникової стрілки
+            const FACES = [
+                {
+                    dir: [1, 0, 0], // Right (+X)
+                    normal: [1, 0, 0],
+                    corners: [[1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]]
+                },
+                {
+                    dir: [-1, 0, 0], // Left (-X)
+                    normal: [-1, 0, 0],
+                    corners: [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]]
+                },
+                {
+                    dir: [0, 1, 0], // Top (+Y)
+                    normal: [0, 1, 0],
+                    corners: [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]]
+                },
+                {
+                    dir: [0, -1, 0], // Bottom (-Y)
+                    normal: [0, -1, 0],
+                    corners: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]
+                },
+                {
+                    dir: [0, 0, 1], // Front (+Z)
+                    normal: [0, 0, 1],
+                    corners: [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]
+                },
+                {
+                    dir: [0, 0, -1], // Back (-Z)
+                    normal: [0, 0, -1],
+                    corners: [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]]
+                }
+            ];
+
+            // Збираємо унікальні кольори для файлу матеріалів (.MTL)
+            const materials = new Map(); // hex -> materialName
+            let matCounter = 1;
+
+            // Групуємо грані за матеріалами
+            const facesByMaterial = new Map(); // materialName -> array of face strings
+
+            let objLines = [
+                '# Exported from VoxelForge 3D',
+                `# Voxels: ${state.voxels.size}`,
+                'mtllib voxel_model.mtl',
+                'o VoxelModel',
+                ''
+            ];
+
+            // Записуємо 6 стандартних нормалей
+            FACES.forEach(f => {
+                objLines.push(`vn ${f.normal[0]} ${f.normal[1]} ${f.normal[2]}`);
+            });
+            objLines.push('');
+
+            // Кеш вершин для уникнення дублікатів у файлі OBJ
+            const vertexMap = new Map();
+            let vertexIndex = 1;
+
+            function getVertexIndex(vx, vy, vz) {
+                const key = `${vx.toFixed(4)},${vy.toFixed(4)},${vz.toFixed(4)}`;
+                if (vertexMap.has(key)) {
+                    return vertexMap.get(key);
+                }
+                objLines.push(`v ${vx.toFixed(4)} ${vy.toFixed(4)} ${vz.toFixed(4)}`);
+                vertexMap.set(key, vertexIndex);
+                return vertexIndex++;
+            }
+
+            // Проходимо по всіх вокселях і формуємо геометрію
+            state.voxels.forEach(v => {
+                const hex = v.color.toLowerCase();
+                if (!materials.has(hex)) {
+                    const matName = `mat_${matCounter++}_${hex.replace('#', '')}`;
+                    materials.set(hex, matName);
+                    facesByMaterial.set(matName, []);
+                }
+                const matName = materials.get(hex);
+
+                FACES.forEach((face, normalIdx) => {
+                    // Перевіряємо сусіда, якщо увімкнена оптимізація внутрішніх граней
+                    if (optimizeHiddenFaces) {
+                        const nx = v.x + face.dir[0];
+                        const ny = v.y + face.dir[1];
+                        const nz = v.z + face.dir[2];
+                        if (state.voxels.has(getKey(nx, ny, nz))) {
+                            return; // Пропускаємо приховану грань
+                        }
+                    }
+
+                    const vIndices = face.corners.map(c => {
+                        const wx = v.x + c[0] - offsetX;
+                        const wy = v.y + c[1] - offsetY;
+                        const wz = v.z + c[2] - offsetZ;
+                        return getVertexIndex(wx, wy, wz);
+                    });
+
+                    const vn = normalIdx + 1;
+                    // Формат грані OBJ: f v1//vn1 v2//vn2 v3//vn3 v4//vn4
+                    facesByMaterial.get(matName).push(
+                        `f ${vIndices[0]}//${vn} ${vIndices[1]}//${vn} ${vIndices[2]}//${vn} ${vIndices[3]}//${vn}`
+                    );
+                });
+            });
+
+            objLines.push('');
+
+            // Додаємо полігони, згруповані за кольорами
+            facesByMaterial.forEach((facesList, matName) => {
+                if (facesList.length > 0) {
+                    objLines.push(`usemtl ${matName}`);
+                    objLines.push(...facesList);
+                    objLines.push('');
+                }
+            });
+
+            // Генеруємо вміст файлу .MTL
+            let mtlLines = [
+                '# Material library for VoxelForge 3D',
+                ''
+            ];
+            materials.forEach((matName, hex) => {
+                const c = new THREE.Color(hex);
+                mtlLines.push(`newmtl ${matName}`);
+                mtlLines.push(`Kd ${c.r.toFixed(4)} ${c.g.toFixed(4)} ${c.b.toFixed(4)}`);
+                mtlLines.push(`Ka 0.1500 0.1500 0.1500`);
+                mtlLines.push(`Ks 0.1000 0.1000 0.1000`);
+                mtlLines.push(`Ns 32.0000`);
+                mtlLines.push(`d 1.0000`);
+                mtlLines.push('');
+            });
+
+            // Завантажуємо обидва файли (.obj та .mtl)
+            downloadFile('voxel_model.obj', objLines.join('\n'), 'text/plain');
+            setTimeout(() => {
+                downloadFile('voxel_model.mtl', mtlLines.join('\n'), 'text/plain');
+            }, 250);
+
+            showToast('Модель експортовано у voxel_model.obj та .mtl!', '📦');
+        }
+
+        function downloadFile(filename, content, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // --- ПРЕСЕТИ (ГОТОВІ МОДЕЛІ) ---
+        function loadPreset(type) {
+            state.voxels.forEach(v => {
+                voxelGroup.remove(v.mesh);
+                v.mesh.material.dispose();
+            });
+            state.voxels.clear();
+
+            if (type === 'tree') {
+                // Стовбур
+                for (let y = 0; y < 5; y++) {
+                    addVoxelRaw(0, y, 0, '#78350f');
+                    addVoxelRaw(-1, y, 0, '#78350f');
+                    addVoxelRaw(0, y, -1, '#78350f');
+                    addVoxelRaw(-1, y, -1, '#78350f');
+                }
+                // Крона
+                for (let x = -3; x <= 2; x++) {
+                    for (let z = -3; z <= 2; z++) {
+                        for (let y = 4; y <= 7; y++) {
+                            if (Math.abs(x + 0.5) + Math.abs(z + 0.5) + (y - 4) * 0.8 < 4.6) {
+                                addVoxelRaw(x, y, z, y > 6 ? '#4ade80' : '#22c55e');
+                            }
+                        }
+                    }
+                }
+            } else if (type === 'house') {
+                // Фундамент та стіни
+                for (let x = -3; x <= 2; x++) {
+                    for (let z = -3; z <= 2; z++) {
+                        addVoxelRaw(x, 0, z, '#64748b'); // Підлога
+                        const isWall = x === -3 || x === 2 || z === -3 || z === 2;
+                        if (isWall) {
+                            for (let y = 1; y <= 3; y++) {
+                                // Двері спереду
+                                if (z === 2 && (x === -1 || x === 0) && y <= 2) continue;
+                                // Вікна збоку
+                                if ((x === -3 || x === 2) && (z === -1 || z === 0) && y === 2) {
+                                    addVoxelRaw(x, y, z, '#38bdf8');
+                                    continue;
+                                }
+                                addVoxelRaw(x, y, z, '#f8fafc');
+                            }
+                        }
+                    }
+                }
+                // Дах
+                for (let step = 0; step < 4; step++) {
+                    for (let x = -4 + step; x <= 3 - step; x++) {
+                        for (let z = -4; z <= 3; z++) {
+                            addVoxelRaw(x, 4 + step, z, '#ef4444');
+                        }
+                    }
+                }
+            } else if (type === 'sword') {
+                const blade = '#38bdf8';
+                const edge = '#bae6fd';
+                const gold = '#f59e0b';
+                const grip = '#78350f';
+
+                // Руків'я
+                addVoxelRaw(-3, 1, 0, gold);
+                addVoxelRaw(-2, 2, 0, grip);
+                addVoxelRaw(-1, 3, 0, grip);
+                // Гарда
+                for (let i = -2; i <= 2; i++) {
+                    addVoxelRaw(0 + i, 4 - i, 0, gold);
+                }
+                // Лезо
+                for (let i = 1; i <= 6; i++) {
+                    addVoxelRaw(i, 4 + i, 0, blade);
+                    if (i < 6) {
+                        addVoxelRaw(i - 1, 4 + i, 0, edge);
+                        addVoxelRaw(i, 3 + i, 0, edge);
+                    }
+                }
+            } else if (type === 'duck') {
+                // Тіло
+                for (let x = -2; x <= 1; x++) {
+                    for (let z = -2; z <= 2; z++) {
+                        for (let y = 0; y <= 2; y++) {
+                            addVoxelRaw(x, y, z, '#eab308');
+                        }
+                    }
+                }
+                // Голова
+                for (let x = -2; x <= 1; x++) {
+                    for (let z = 0; z <= 2; z++) {
+                        for (let y = 3; y <= 5; y++) {
+                            addVoxelRaw(x, y, z, '#facc15');
+                        }
+                    }
+                }
+                // Дзьоб
+                addVoxelRaw(-1, 3, 3, '#f97316');
+                addVoxelRaw(0, 3, 3, '#f97316');
+                // Очі
+                addVoxelRaw(-2, 4, 2, '#0f172a');
+                addVoxelRaw(1, 4, 2, '#0f172a');
+            }
+
+            updateVoxelCounter();
+            saveSnapshot();
+        }
+
+        // --- UI ІНІЦІАЛІЗАЦІЯ ТА ОБРОБНИКИ ПОДІЙ ---
+        function initPaletteUI() {
+            const paletteEl = document.getElementById('color-palette');
+            PALETTE_COLORS.forEach(hex => {
+                const btn = document.createElement('button');
+                btn.className = 'color-swatch w-7 h-7 rounded-lg transition-transform duration-150 border border-white/15 cursor-pointer';
+                btn.style.backgroundColor = hex;
+                btn.dataset.color = hex;
+                if (hex === state.currentColor) btn.classList.add('active');
+
+                btn.addEventListener('click', () => setActiveColor(hex));
+                paletteEl.appendChild(btn);
+            });
+
+            document.getElementById('custom-color-picker').addEventListener('input', (e) => {
+                setActiveColor(e.target.value);
+            });
+        }
+
+        function setActiveColor(hex) {
+            state.currentColor = hex.toLowerCase();
+            document.getElementById('active-color-preview').style.backgroundColor = state.currentColor;
+            document.getElementById('active-color-hex').textContent = state.currentColor.toUpperCase();
+            document.getElementById('custom-color-picker').value = state.currentColor;
+
+            document.querySelectorAll('.color-swatch').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.color.toLowerCase() === state.currentColor);
+            });
+        }
+
+        function setActiveTool(tool) {
+            state.currentTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tool === tool);
+            });
+        }
+
+        // Кнопки інструментів
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+            btn.addEventListener('click', () => setActiveTool(btn.dataset.tool));
+        });
+
+        // Симетрія
+        document.getElementById('btn-symmetry').addEventListener('click', (e) => {
+            state.symmetryX = !state.symmetryX;
+            symmetryLine.visible = state.symmetryX;
+            const btn = e.currentTarget;
+            btn.classList.toggle('border-blue-500/50', state.symmetryX);
+            btn.classList.toggle('bg-blue-500/15', state.symmetryX);
+            btn.classList.toggle('text-blue-400', state.symmetryX);
+            btn.classList.toggle('text-slate-400', !state.symmetryX);
+            showToast(state.symmetryX ? 'Симетрія по осі X увімкнена' : 'Симетрію вимкнено', '🪞');
+        });
+
+        // Сітка
+        document.getElementById('btn-grid').addEventListener('click', (e) => {
+            state.showGrid = !state.showGrid;
+            gridHelper.visible = state.showGrid;
+            const btn = e.currentTarget;
+            btn.classList.toggle('border-blue-500/40', state.showGrid);
+            btn.classList.toggle('bg-blue-500/10', state.showGrid);
+            btn.classList.toggle('text-blue-400', state.showGrid);
+            btn.classList.toggle('text-slate-400', !state.showGrid);
+        });
+
+        // Undo / Redo / Export
+        document.getElementById('btn-undo').addEventListener('click', undo);
+        document.getElementById('btn-redo').addEventListener('click', redo);
+        document.getElementById('btn-export-obj').addEventListener('click', exportToOBJ);
+
+        // Пресети
+        document.getElementById('preset-select').addEventListener('change', (e) => {
+            if (e.target.value) {
+                loadPreset(e.target.value);
+                showToast('Шаблон завантажено!', '✨');
+                e.target.value = '';
+            }
+        });
+
+        // Модальне вікно очищення
+        const confirmModal = document.getElementById('confirm-modal');
+        document.getElementById('btn-clear').addEventListener('click', () => {
+            if (state.voxels.size === 0) return;
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        });
+        document.getElementById('modal-cancel').addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        });
+        document.getElementById('modal-confirm').addEventListener('click', () => {
+            state.voxels.forEach(v => {
+                voxelGroup.remove(v.mesh);
+                v.mesh.material.dispose();
+            });
+            state.voxels.clear();
+            updateVoxelCounter();
+            saveSnapshot();
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+            showToast('Сцену очищено', '🧹');
+        });
+
+        // Гарячі клавіші
+        window.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                if (e.key.toLowerCase() === 'z') {
+                    e.preventDefault();
+                    e.shiftKey ? redo() : undo();
+                } else if (e.key.toLowerCase() === 'y') {
+                    e.preventDefault();
+                    redo();
+                }
+                return;
+            }
+            if (e.key === '1') setActiveTool('add');
+            if (e.key === '2') setActiveTool('remove');
+            if (e.key === '3') setActiveTool('paint');
+            if (e.key === '4') setActiveTool('eyedropper');
+        });
+
+        // Адаптація під зміну розміру вікна
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Головний цикл рендерингу
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Запуск додатку
+        window.onload = function () {
+            initPaletteUI();
+            loadPreset('duck'); // Завантажуємо початкову фігурку для демонстрації
+            animate();
+        };
+    </script>
+</body>
+</html>
