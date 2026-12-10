@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#14532d">
+  <title>Excel практикум (Mobile) | InfoStudy</title>
+  <link rel="icon" href="https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/InfoStudy-gymnasium201-kyiv.github.io/refs/heads/main/Extra/it405_logo.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac',
+              400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d',
+              800: '#166534', 900: '#14532d', 950: '#052e16'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f8faf9;
+      --s1: #ffffff;
+      --bd: #e2e8f0;
+      --tx: #1e293b;
+      --mt: #64748b;
+      --ac: #16a34a;
+      --ok-tx: #15803d;
+      --er-tx: #b91c1c;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--tx);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    h1, h2, h3, h4 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.01em;
+    }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+
+    /* Мобільні кнопки у стилі InfoStudy */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-weight: 600;
+      font-size: 14px;
+      min-height: 46px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: all 0.15s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn.pri {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+    }
+    .btn.pri:hover:not(:disabled) { background: #15803d; border-color: #15803d; }
+    .btn.dng { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+    .btn.sm { padding: 8px 14px; font-size: 13px; min-height: 38px; border-radius: 11px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Картки завдань */
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .tag {
+      display: inline-flex; gap: 6px; align-items: center;
+      color: #15803d;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* Прогрес-бар */
+    .bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block; height: 100%;
+      background: linear-gradient(90deg, #22c55e, #15803d);
+      transition: width 0.3s ease;
+    }
+
+    /* Рядок формул для мобільних пристроїв */
+    .fbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      padding: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      margin: 12px 0 8px;
+    }
+    .fbar span.cell-addr {
+      min-width: 48px;
+      text-align: center;
+      background: #f0fdf4;
+      color: #166534;
+      font-weight: 800;
+      font-size: 14px;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    .fbar input {
+      flex: 1;
+      min-width: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      color: #0f172a;
+      padding: 8px 12px;
+      font: 16px ui-monospace, Consolas, monospace; /* 16px запобігає автозуму на iOS */
+    }
+    .fbar input:focus {
+      outline: none;
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+    }
+
+    /* Швидка панель клавіш Excel для смартфонів */
+    .quick-keys {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .quick-keys::-webkit-scrollbar { display: none; }
+    .qk {
+      flex: 0 0 auto;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      font-family: ui-monospace, Consolas, monospace;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qk:active { background: #dcfce7; border-color: #22c55e; color: #14532d; }
+    .qk.fn { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+
+    /* Інтерактивна Excel-сітка (адаптована під пальці) */
+    .sw {
+      overflow-x: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      background: #ffffff;
+      max-width: 100%;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      -webkit-overflow-scrolling: touch;
+    }
+    .sw.ok { border-color: #16a34a; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
+
+    #g { border-collapse: collapse; width: 100%; user-select: none; -webkit-user-select: none; }
+    #g th {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 6px;
+      border: 1px solid #cbd5e1;
+      min-width: 30px;
+      text-align: center;
+    }
+    #g td {
+      position: relative;
+      border: 1px solid #cbd5e1;
+      min-width: 82px;
+      height: 42px;
+      padding: 4px 10px;
+      white-space: nowrap;
+      font-size: 14px;
+      background: #ffffff;
+      transition: background 0.1s;
+    }
+    #g td.n { text-align: right; font-variant-numeric: tabular-nums; }
+    #g td.lk { background: #f8fafc; color: #334155; font-weight: 500; }
+    #g td.target-hint { background: #fefce8; }
+    #g td.target-hint::after {
+      content: "✎";
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-size: 10px;
+      color: #ca8a04;
+      opacity: 0.7;
+    }
+    #g td.sel { background: #dcfce7; }
+    #g td.act { box-shadow: inset 0 0 0 2.5px #16a34a; z-index: 1; }
+    #g td.e { color: #b91c1c; font-weight: 700; background: #fef2f2; }
+    #g td.done-cell { background: #f0fdf4 !important; color: #15803d; font-weight: 700; }
+    #g td.done-cell::after { content: "✓"; color: #16a34a; opacity: 1; }
+
+    /* Мобільна панель діаграм */
+    .chart-panel {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+    }
+    .chart-panel select, .chart-panel input {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 14px;
+      color: #0f172a;
+      font-family: 'Inter', sans-serif;
+    }
+    .chart-panel input {
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    .chart-panel select:focus, .chart-panel input:focus {
+      outline: none;
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+    }
+
+    /* Анімація успіху */
+    .win {
+      margin-top: 14px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-left: 4px solid #16a34a;
+      border-radius: 16px;
+      padding: 16px;
+      animation: pop 0.3s ease-out;
+    }
+    @keyframes pop { from { transform: translateY(6px); opacity: 0; } }
+
+    /* Модальне вікно */
+    dialog {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 22px;
+      max-width: 400px;
+      width: calc(100% - 28px);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); }
+  </style>
+  <script>
+    /* Інтеграція з профілем учня InfoStudy / ІТ-Майстерня */
+    (function () {
+      function me() {
+        try {
+          var c = JSON.parse(localStorage.getItem('itm-me') || 'null'),
+              P = JSON.parse(localStorage.getItem('itm-profiles') || '{}');
+          if (c && P[c.id] && Date.now() - c.t < 90 * 60e3) return { id: c.id, p: P[c.id] };
+        } catch (e) {}
+        return null;
+      }
+      window.itmResult = function (q, grade, info) {
+        try {
+          info = info || {};
+          var m = me(), R = JSON.parse(localStorage.getItem('itm-results') || '{}');
+          var key = m ? m.id : (info.name ? ('anon|' + String(info.name).trim().toLowerCase() + '|' + String(info.cls || '').trim().toLowerCase()) : null);
+          if (!key) return;
+          var row = R[key] = R[key] || {};
+          row._name = m ? m.p.name : info.name;
+          row._cls = m ? m.p.cls : (info.cls || '');
+          row[q] = { g: grade, t: info.txt || '', d: Date.now() };
+          localStorage.setItem('itm-results', JSON.stringify(R));
+        } catch (e) {}
+      };
+    })();
+  </script>
+</head>
+<body class="bg-[#f8faf9] text-slate-800 antialiased selection:bg-brand-200 selection:text-brand-900 min-h-screen flex flex-col">
+
+  <!-- Компактний мобільний Header InfoStudy -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-brand-100 shadow-sm">
+    <div class="max-w-lg mx-auto px-3.5 h-14 flex items-center justify-between gap-2">
+      
+      <!-- Логотип та назва -->
+      <button type="button" data-a="home" class="flex items-center space-x-2.5 text-left min-w-0">
+        <img src="https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/InfoStudy-gymnasium201-kyiv.github.io/refs/heads/main/Extra/it405_logo.png" alt="InfoStudy" class="h-8 w-auto object-contain flex-shrink-0" onerror="this.style.display='none'">
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold text-brand-700 uppercase tracking-wider block leading-none">InfoStudy Mobile</span>
+          <span class="text-sm font-extrabold font-heading text-slate-800 truncate block mt-0.5">Excel тренажер</span>
+        </div>
+      </button>
+
+      <!-- Прогрес та навігація -->
+      <div class="flex items-center space-x-2 flex-shrink-0">
+        <div class="flex items-center space-x-1 text-xs font-bold text-brand-800 bg-brand-50 px-2.5 py-1.5 rounded-full border border-brand-200">
+          <span class="text-brand-600">✓</span>
+          <span id="rk">0 / 11</span>
+        </div>
+
+        <button type="button" data-a="info" aria-label="Довідка" class="w-9 h-9 rounded-xl bg-slate-100 active:bg-brand-100 text-slate-700 border border-slate-200 flex items-center justify-center font-bold text-sm">
+          ?
+        </button>
+
+        <button type="button" id="home-btn" data-a="home" class="hidden items-center bg-brand-50 active:bg-brand-100 text-brand-800 border border-brand-200 px-3 py-1.5 rounded-xl text-xs font-bold">
+          Меню
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основний мобільний контейнер (оптимізований під ширину смартфона) -->
+  <main id="app" class="max-w-lg w-full mx-auto px-3.5 py-5 flex-1 flex flex-col"></main>
+
+  <!-- Діалог довідки -->
+  <dialog id="dl-info">
+    <form method="dialog">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">Як працювати на телефоні?</h3>
+      <p class="text-sm text-slate-600 mb-3">Кожне з 11 завдань генерує унікальну Excel-таблицю з новими числами.</p>
+      <ul class="text-sm text-slate-700 space-y-2 list-disc pl-5 mb-4">
+        <li><b>Торкніться клітинки</b> (позначена ✎), у яку потрібно ввести формулу.</li>
+        <li>Використовуйте <b>рядок формул</b> або швидкі кнопки (<code>=</code>, <code>:</code>, <code>(</code>, <code>)</code> тощо) над таблицею.</li>
+        <li>Коли рядок формул активний, натискання на клітинки таблиці <b>автоматично підставляє їхню адресу</b> у формулу!</li>
+        <li>У завданнях із <b>діаграмами</b> оберіть її тип і вкажіть діапазони підписів та значень.</li>
+      </ul>
+      <button class="btn pri w-full">Зрозуміло, до роботи!</button>
+    </form>
+  </dialog>
+
+  <!-- Діалог скидання прогресу -->
+  <dialog id="dl-reset">
+    <form method="dialog">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">Скинути весь прогрес?</h3>
+      <p class="text-sm text-slate-600 mb-4">Усі 11 виконаних завдань буде очищено, а таблиці згенеруються заново.</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button class="btn" value="no">Скасувати</button>
+        <button class="btn dng" value="yes">Скинути</button>
+      </div>
+    </form>
+  </dialog>
+
+<script>
+'use strict';
+
+/* ================= 1. Ядро обчислень формул Excel ================= */
+const colN = s => [...s].reduce((a, c) => a * 26 + c.charCodeAt(0) - 64, 0);
+const colL = n => {
+  let s = '';
+  while (n > 0) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+};
+class Err { constructor(m) { this.m = m; } }
+
+function evalF(src, get) {
+  const T = [], re = /\s*(?:("[^"]*")|(\d+(?:\.\d+)?)|(\$?[A-Za-z]{1,2}\$?\d+(?::\$?[A-Za-z]{1,2}\$?\d+)?)|([A-Za-z]+)\s*(?=\()|(<=|>=|<>|=|<|>|[-+*\/(),;]))/y;
+  let p = 0, m;
+  while (p < src.length) {
+    re.lastIndex = p;
+    if (!(m = re.exec(src))) {
+      if (/^\s*$/.test(src.slice(p))) break;
+      throw new Err('#ПОМИЛКА!');
+    }
+    p = re.lastIndex;
+    T.push(
+      m[1] != null ? { s: m[1].slice(1, -1) } :
+      m[2] != null ? { n: +m[2] } :
+      m[3] ? { r: m[3].toUpperCase().replace(/\$/g, '') } :
+      m[4] ? { f: m[4].toUpperCase() } :
+      { o: m[5] === ';' ? ',' : m[5] }
+    );
+  }
+  let i = 0;
+  const pk = () => T[i], nx = () => T[i++], op = (...s) => pk() && s.includes(pk().o);
+  const num = v => {
+    if (v instanceof Err) throw v;
+    if (v == null) return 0;
+    if (typeof v === 'boolean') return v ? 1 : 0;
+    if (typeof v !== 'number') throw new Err('#ЗНАЧ!');
+    return v;
+  };
+  const one = a => {
+    const m = /([A-Z]+)(\d+)/.exec(a);
+    if (!m || colN(m[1]) > 26 || +m[2] > 200) throw new Err('#ПОСИЛ!');
+    return get(a);
+  };
+  const rng = r => {
+    const [a, b] = r.split(':');
+    if (!b) return one(a);
+    const m1 = /([A-Z]+)(\d+)/.exec(a), m2 = /([A-Z]+)(\d+)/.exec(b), out = [];
+    for (let c = Math.min(colN(m1[1]), colN(m2[1])); c <= Math.max(colN(m1[1]), colN(m2[1])); c++)
+      for (let r2 = Math.min(+m1[2], +m2[2]); r2 <= Math.max(+m1[2], +m2[2]); r2++)
+        out.push(one(colL(c) + r2));
+    return out;
+  };
+  const fn = (name, args) => {
+    if (name === 'IF' || name === 'ЕСЛИ') {
+      if (args.length < 2 || args.length > 3) throw new Err('#ПОМИЛКА!');
+      const cond = args[0];
+      if (cond instanceof Err) throw cond;
+      const ok = typeof cond === 'string' ? cond.toLowerCase() === 'true' : Boolean(cond);
+      const res = ok ? args[1] : (args.length === 3 ? args[2] : false);
+      if (res instanceof Err) throw res;
+      return res;
+    }
+    const flat = args.flat();
+    flat.forEach(v => { if (v instanceof Err) throw v; });
+    const ns = flat.filter(v => typeof v === 'number');
+    switch (name) {
+      case 'SUM': case 'СУММ': return ns.reduce((a, b) => a + b, 0);
+      case 'AVERAGE': case 'СРЗНАЧ': if (!ns.length) throw new Err('#ДІЛ/0!'); return ns.reduce((a, b) => a + b, 0) / ns.length;
+      case 'MAX': case 'МАКС': return ns.length ? Math.max(...ns) : 0;
+      case 'MIN': case 'МИН': return ns.length ? Math.min(...ns) : 0;
+      case 'COUNT': case 'СЧЁТ': case 'СЧЕТ': return ns.length;
+    }
+    throw new Err('#НАЗВА?');
+  };
+  const F = () => {
+    const t = nx();
+    if (!t) throw new Err('#ПОМИЛКА!');
+    if (t.o === '-') return -num(F());
+    if (t.o === '+') return num(F());
+    if (t.s != null) return t.s;
+    if (t.n != null) return t.n;
+    if (t.r) return rng(t.r);
+    if (t.f) {
+      if (!op('(')) throw new Err('#ПОМИЛКА!');
+      nx();
+      const args = [];
+      if (!op(')')) {
+        args.push(Cmp());
+        while (op(',')) { nx(); args.push(Cmp()); }
+      }
+      if (!op(')')) throw new Err('#ПОМИЛКА!');
+      nx();
+      return fn(t.f, args);
+    }
+    if (t.o === '(') {
+      const v = Cmp();
+      if (!op(')')) throw new Err('#ПОМИЛКА!');
+      nx();
+      return v;
+    }
+    throw new Err('#ПОМИЛКА!');
+  };
+  const Tm = () => {
+    let v = F();
+    while (op('*', '/')) {
+      const o = nx().o, w = F();
+      if (o === '*') v = num(v) * num(w);
+      else { if (num(w) === 0) throw new Err('#ДІЛ/0!'); v = num(v) / num(w); }
+    }
+    return v;
+  };
+  const E = () => {
+    let v = Tm();
+    while (op('+', '-')) {
+      const o = nx().o, w = Tm();
+      v = o === '+' ? num(v) + num(w) : num(v) - num(w);
+    }
+    return v;
+  };
+  const Cmp = () => {
+    let v = E();
+    while (op('=', '<>', '<', '>', '<=', '>=')) {
+      const o = nx().o, w = E();
+      if (v instanceof Err) throw v;
+      if (w instanceof Err) throw w;
+      const a = v == null ? '' : v, b = w == null ? '' : w;
+      if (o === '=') v = a === b;
+      else if (o === '<>') v = a !== b;
+      else if (o === '<') v = a < b;
+      else if (o === '>') v = a > b;
+      else if (o === '<=') v = a <= b;
+      else if (o === '>=') v = a >= b;
+    }
+    return v;
+  };
+  const v = Cmp();
+  if (i < T.length || Array.isArray(v)) throw new Err('#ПОМИЛКА!');
+  return typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v;
+}
+
+function calc(raw) {
+  const memo = {}, busy = {};
+  const get = a => {
+    if (a in memo) return memo[a];
+    if (busy[a]) return new Err('#ЦИКЛ!');
+    busy[a] = 1;
+    const r = raw[a];
+    let v;
+    if (r == null || r === '') v = null;
+    else if (r[0] !== '=') v = r.trim() !== '' && !isNaN(r) ? +r : r;
+    else try { v = evalF(r.slice(1), get); } catch (e) { v = e instanceof Err ? e : new Err('#ПОМИЛКА!'); }
+    busy[a] = 0;
+    return memo[a] = v;
+  };
+  return get;
+}
+const fmt = v => v == null ? '' : v instanceof Err ? v.m : String(v);
+
+/* ================= 2. Генератор 8 динамічних завдань по Excel ================= */
+const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const pickN = (arr, n) => [...arr].sort(() => Math.random() - 0.5).slice(0, n);
+
+const TASKS = [
+  {
+    id: 1,
+    badge: 'Завдання 1 • Сума (SUM)',
+    title: 'Продажі смартфонів',
+    hint: 'Використайте функцію суми та вкажіть через двокрапку діапазон клітинок із кількістю проданих телефонів.',
+    generate() {
+      const models = pickN(['iPhone 15', 'Samsung S24', 'Xiaomi 14', 'Pixel 8', 'OnePlus 12', 'Nothing Phone', 'Motorola Edge'], 4);
+      const counts = models.map(() => randInt(12, 48));
+      const sum = counts.reduce((a, b) => a + b, 0);
+      return {
+        question: `Згенеровано таблицю продажів телефонів за тиждень. Обчисліть у клітинці <b>B6</b> загальну кількість проданих смартфонів.`,
+        grid: [
+          ['Модель телефону', 'Продано, шт.'],
+          [models[0], counts[0]],
+          [models[1], counts[1]],
+          [models[2], counts[2]],
+          [models[3], counts[3]],
+          ['Усього продано', '']
+        ],
+        targets: {
+          B6: { expected: sum, rx: /SUM\(|СУММ\(|\+/, hintFormula: '=SUM(B2:B5)' }
+        }
+      };
+    }
+  },
+  {
+    id: 2,
+    badge: 'Завдання 2 • Середнє (AVERAGE)',
+    title: 'Успішність з інформатики',
+    hint: 'Застосуйте функцію обчислення середнього арифметичного для діапазону з оцінками учнів.',
+    generate() {
+      const names = pickN(['Олена', 'Максим', 'Софія', 'Артем', 'Дарина', 'Тарас', 'Вікторія', 'Богдан'], 4);
+      // Генеруємо числа так, щоб середнє було цілим або з .5
+      let scores = names.map(() => randInt(7, 12));
+      const rem = scores.reduce((a, b) => a + b, 0) % 2;
+      if (rem !== 0) scores[0] = scores[0] < 12 ? scores[0] + 1 : scores[0] - 1;
+      const avg = scores.reduce((a, b) => a + b, 0) / 4;
+      return {
+        question: `Обчисліть у клітинці <b>B6</b> середній бал учнів за контрольний тест з електронних таблиць.`,
+        grid: [
+          ['Учень', 'Бал (1–12)'],
+          [names[0], scores[0]],
+          [names[1], scores[1]],
+          [names[2], scores[2]],
+          [names[3], scores[3]],
+          ['Середній бал', '']
+        ],
+        targets: {
+          B6: { expected: avg, rx: /AVERAGE\(|СРЗНАЧ\(/, hintFormula: '=AVERAGE(B2:B5)' }
+        }
+      };
+    }
+  },
+  {
+    id: 3,
+    badge: 'Завдання 3 • Максимум і мінімум',
+    title: 'Рекорди мобільного трафіку',
+    hint: 'Для пошуку найбільшого значення використовується функція MAX, а для найменшого — MIN.',
+    generate() {
+      const days = ['Понеділок', 'Вівторок', 'Середа', 'Четвер'];
+      const vals = days.map(() => randInt(2, 18));
+      return {
+        question: `Знайдіть найбільше використання мобільного інтернету у клітинці <b>B6</b> та найменше у клітинці <b>B7</b>.`,
+        grid: [
+          ['День тижня', 'Трафік, ГБ'],
+          [days[0], vals[0]],
+          [days[1], vals[1]],
+          [days[2], vals[2]],
+          [days[3], vals[3]],
+          ['Максимум', ''],
+          ['Мінімум', '']
+        ],
+        targets: {
+          B6: { expected: Math.max(...vals), rx: /MAX\(|МАКС\(/, hintFormula: '=MAX(B2:B5)' },
+          B7: { expected: Math.min(...vals), rx: /MIN\(|МИН\(/, hintFormula: '=MIN(B2:B5)' }
+        }
+      };
+    }
+  },
+  {
+    id: 4,
+    badge: 'Завдання 4 • Множення та підсумок',
+    title: 'Кошик замовлення гаджетів',
+    hint: 'У кожному рядку перемножте клітинку ціни на клітинку кількості, а в нижньому рядку підсумуйте отримані вартості.',
+    generate() {
+      const items = pickN(['Чохол MagSafe', 'Захисне скло', 'Кабель USB-C', 'Павербанк', 'Зарядка 35W'], 2);
+      const p1 = randInt(3, 9) * 100, q1 = randInt(2, 5);
+      const p2 = randInt(2, 8) * 100, q2 = randInt(2, 4);
+      const s1 = p1 * q1, s2 = p2 * q2;
+      return {
+        question: `Обчисліть вартість кожної позиції в стовпці <b>D</b> (Ціна × К-сть) у клітинках <b>D2</b> і <b>D3</b>, а в <b>D4</b> — загальну суму чеку.`,
+        grid: [
+          ['Товар', 'Ціна', 'К-сть', 'Вартість'],
+          [items[0], p1, q1, ''],
+          [items[1], p2, q2, ''],
+          ['Разом до сплати', '', '', '']
+        ],
+        targets: {
+          D2: { expected: s1, rx: /\*/, hintFormula: '=B2*C2' },
+          D3: { expected: s2, rx: /\*/, hintFormula: '=B3*C3' },
+          D4: { expected: s1 + s2, rx: /SUM\(|СУММ\(|\+/, hintFormula: '=SUM(D2:D3)' }
+        }
+      };
+    }
+  },
+  {
+    id: 5,
+    badge: 'Завдання 5 • Абсолютне посилання ($)',
+    title: 'Конвертація цін у гривні',
+    hint: 'Щоб зафіксувати адресу клітинки з курсом валют, додайте знак $ перед літерою стовпця та номером рядка.',
+    generate() {
+      const rate = pick([38, 40, 41, 42]);
+      const items = pickN(['Навушники TWS', 'Смарт-годинник', 'Фітнес-браслет', 'Портативна колонка'], 2);
+      const usd1 = randInt(2, 8) * 10;
+      const usd2 = randInt(3, 12) * 10;
+      return {
+        question: `Переведіть ціни товарів із доларів у гривні за курсом у <b>B1</b>. У клітинках <b>C4</b> та <b>C5</b> обов’язково використайте абсолютне посилання <code>$B$1</code>.`,
+        grid: [
+          ['Курс USD → грн', rate, ''],
+          ['', '', ''],
+          ['Гаджет', 'Ціна, $', 'Ціна, грн'],
+          [items[0], usd1, ''],
+          [items[1], usd2, '']
+        ],
+        targets: {
+          C4: { expected: usd1 * rate, rx: /\$B\$1/, hintFormula: '=B4*$B$1' },
+          C5: { expected: usd2 * rate, rx: /\$B\$1/, hintFormula: '=B5*$B$1' }
+        }
+      };
+    }
+  },
+  {
+    id: 6,
+    badge: 'Завдання 6 • Пошук помилок у формулах',
+    title: 'Виправлення звіту магазину',
+    hint: 'Перевірте арифметичний знак у першому товарі та кінцеву межу діапазону у підсумковій формулі.',
+    editable: ['D2', 'D5'],
+    generate() {
+      const q1 = randInt(3, 7), p1 = randInt(2, 5) * 100;
+      const q2 = randInt(2, 5), p2 = randInt(3, 6) * 100;
+      const q3 = randInt(2, 4), p3 = randInt(4, 8) * 100;
+      const total = q1 * p1 + q2 * p2 + q3 * p3;
+      return {
+        question: `У таблиці є 2 помилки: у <b>D2</b> суму пораховано додаванням замість множення, а підсумок у <b>D5</b> не враховує рядок 4. Виправте обидві формули!`,
+        grid: [
+          ['Товар', 'К-сть', 'Ціна', 'Сума'],
+          ['Роутер', q1, p1, '=B2+C2'],
+          ['Флешка', q2, p2, '=B3*C3'],
+          ['Мишка', q3, p3, '=B4*C4'],
+          ['Разом', '', '', '=SUM(D2:D3)']
+        ],
+        targets: {
+          D2: { expected: q1 * p1, rx: /\*/, hintFormula: '=B2*C2' },
+          D5: { expected: total, rx: /SUM\(|СУММ\(/, hintFormula: '=SUM(D2:D4)' }
+        }
+      };
+    }
+  },
+  {
+    id: 7,
+    badge: 'Завдання 7 • Логічна функція IF',
+    title: 'Безкоштовна доставка замовлення',
+    hint: 'Синтаксис функції: =IF(умова, "значення_якщо_так", "значення_якщо_ні"). Текстові відповіді беріть у подвійні лапки.',
+    generate() {
+      const s1 = randInt(11, 25) * 100; // >= 1000 -> Так
+      const s2 = randInt(3, 9) * 100;   // < 1000 -> Ні
+      const swap = Math.random() > 0.5;
+      const v1 = swap ? s2 : s1;
+      const v2 = swap ? s1 : s2;
+      return {
+        question: `Якщо сума замовлення від <b>1000 грн</b> (<code>>=1000</code>), доставка безкоштовна (<b>"Так"</b>), інакше — <b>"Ні"</b>. Заповніть <b>C2</b> та <b>C3</b> за допомогою <code>IF</code>.`,
+        grid: [
+          ['Замовлення', 'Сума, грн', 'Безкоштовно?'],
+          ['№401', v1, ''],
+          ['№402', v2, '']
+        ],
+        targets: {
+          C2: { expected: v1 >= 1000 ? 'Так' : 'Ні', rx: /IF\(|ЕСЛИ\(/, hintFormula: '=IF(B2>=1000,"Так","Ні")' },
+          C3: { expected: v2 >= 1000 ? 'Так' : 'Ні', rx: /IF\(|ЕСЛИ\(/, hintFormula: '=IF(B3>=1000,"Так","Ні")' }
+        }
+      };
+    }
+  },
+  {
+    id: 8,
+    badge: 'Завдання 8 • Підрахунок кількості (COUNT)',
+    title: 'Явка на онлайн-олімпіаду',
+    hint: 'Функція COUNT підраховує кількість заповнених числових клітинок у вказаному діапазоні, ігноруючи порожні.',
+    generate() {
+      const names = ['Андрій', 'Ірина', 'Денис', 'Катя', 'Юрій'];
+      const t1 = names.map(() => Math.random() > 0.35 ? randInt(60, 100) : '');
+      const t2 = names.map(() => Math.random() > 0.35 ? randInt(60, 100) : '');
+      // Гарантуємо хоча б 2 заповнені значення
+      if (t1.filter(x => x !== '').length < 2) { t1[0] = 85; t1[2] = 92; }
+      if (t2.filter(x => x !== '').length < 2) { t2[1] = 78; t2[3] = 95; }
+      const c1 = t1.filter(x => typeof x === 'number').length;
+      const c2 = t2.filter(x => typeof x === 'number').length;
+      return {
+        question: `Деякі учасники пропустили тур (порожні клітинки). Порахуйте за допомогою функції <code>COUNT</code>, скільки учнів склали Тур 1 (клітинка <b>B7</b>) та Тур 2 (клітинка <b>C7</b>).`,
+        grid: [
+          ['Учасник', 'Тур 1', 'Тур 2'],
+          [names[0], t1[0], t2[0]],
+          [names[1], t1[1], t2[1]],
+          [names[2], t1[2], t2[2]],
+          [names[3], t1[3], t2[3]],
+          [names[4], t1[4], t2[4]],
+          ['Склали (осіб)', '', '']
+        ],
+        targets: {
+          B7: { expected: c1, rx: /COUNT\(|СЧ[ЁЕ]Т\(/, hintFormula: '=COUNT(B2:B6)' },
+          C7: { expected: c2, rx: /COUNT\(|СЧ[ЁЕ]Т\(/, hintFormula: '=COUNT(C2:C6)' }
+        }
+      };
+    }
+  },
+  {
+    id: 9,
+    badge: 'Завдання 9 • Кругова діаграма',
+    title: 'Частки мобільних ОС',
+    hint: 'Щоб показати частки частин у цілому (100%), обирають кругову діаграму. Підписи знаходяться у стовпці A, а відсотки — у стовпці B.',
+    isChart: true,
+    generate() {
+      const p1 = randInt(52, 68);
+      const p2 = randInt(25, 38);
+      const p3 = 100 - p1 - p2;
+      return {
+        question: `Побудуйте діаграму, яка найкраще показує <b>частку кожної мобільної ОС</b> від загальної кількості користувачів. Оберіть тип діаграми, діапазон підписів та діапазон значень.`,
+        grid: [
+          ['Операційна система', 'Частка, %'],
+          ['Android', p1],
+          ['iOS', p2],
+          ['Інші', p3]
+        ],
+        targets: {},
+        chartExpected: {
+          type: 'PIE',
+          labels: 'A2:A4',
+          values: 'B2:B4'
+        }
+      };
+    }
+  },
+  {
+    id: 10,
+    badge: 'Завдання 10 • Лінійна діаграма',
+    title: 'Динаміка підписників каналу',
+    hint: 'Для відображення зміни показника в часі (за місяцями) найкраще підходить лінійна діаграма.',
+    isChart: true,
+    generate() {
+      let cur = randInt(120, 250);
+      const vals = [cur];
+      for (let i = 0; i < 4; i++) {
+        cur += randInt(25, 90);
+        vals.push(cur);
+      }
+      return {
+        question: `Побудуйте діаграму, яка найнаочніше демонструє <b>зміну кількості підписників протягом 5 місяців</b>. Вкажіть правильний тип, підписи та значення.`,
+        grid: [
+          ['Місяць', 'Підписники'],
+          ['Січень', vals[0]],
+          ['Лютий', vals[1]],
+          ['Березень', vals[2]],
+          ['Квітень', vals[3]],
+          ['Травень', vals[4]]
+        ],
+        targets: {},
+        chartExpected: {
+          type: 'LINE',
+          labels: 'A2:A6',
+          values: 'B2:B6'
+        }
+      };
+    }
+  },
+  {
+    id: 11,
+    badge: 'Завдання 11 • Стовпчаста діаграма',
+    title: 'Порівняння зарядок за потужністю',
+    hint: 'Для візуального порівняння величин різних окремих об’єктів чи моделей використовують стовпчасту діаграму (гістограму).',
+    isChart: true,
+    generate() {
+      const models = pickN(['Apple 20W', 'Samsung 45W', 'Xiaomi 67W', 'Baseus 100W', 'Anker 30W'], 4);
+      const watts = models.map(m => parseInt(m.match(/\d+/)[0], 10));
+      return {
+        question: `Побудуйте діаграму для <b>порівняння потужності</b> різних зарядних пристроїв. Оберіть відповідний тип діаграми та вкажіть діапазони клітинок.`,
+        grid: [
+          ['Модель', 'Потужність, Вт'],
+          [models[0], watts[0]],
+          [models[1], watts[1]],
+          [models[2], watts[2]],
+          [models[3], watts[3]]
+        ],
+        targets: {},
+        chartExpected: {
+          type: 'BAR',
+          labels: 'A2:A5',
+          values: 'B2:B5'
+        }
+      };
+    }
+  }
+];
+
+/* ================= 3. Збереження прогресу та стан ================= */
+const STORAGE_KEY = 'infostudy.excel.mobile.v1';
+let state = { completed: {}, instances: {} };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if (saved && typeof saved === 'object') state = Object.assign(state, saved);
+} catch (e) {}
+
+const saveState = () => {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+};
+
+function getTaskInstance(taskObj, forceNew = false) {
+  if (forceNew || !state.instances[taskObj.id]) {
+    state.instances[taskObj.id] = taskObj.generate();
+    saveState();
+  }
+  return state.instances[taskObj.id];
+}
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const homeBtn = $('#home-btn');
+
+function updateHeaderBadge() {
+  const doneCount = Object.keys(state.completed).length;
+  $('#rk').textContent = `${doneCount} / ${TASKS.length}`;
+  if (doneCount === TASKS.length) {
+    itmResult('Excel практикум (Mobile)', 12, { txt: `${TASKS.length} з ${TASKS.length} завдань` });
+  }
+}
+
+/* ================= 4. Екран Головного Меню (Список завдань) ================= */
+function renderHome() {
+  updateHeaderBadge();
+  homeBtn.classList.add('hidden');
+  homeBtn.classList.remove('inline-flex');
+
+  const doneCount = Object.keys(state.completed).length;
+  const pct = Math.round((doneCount / TASKS.length) * 100);
+  const nextTask = TASKS.find(t => !state.completed[t.id]) || TASKS[0];
+
+  app.innerHTML = `
+    <!-- Мобільний банер привітання -->
+    <section class="bg-gradient-to-br from-brand-900 via-brand-800 to-emerald-900 text-white rounded-2xl p-5 shadow-md mb-5 relative overflow-hidden">
+      <div class="inline-flex items-center space-x-1.5 bg-brand-500/20 border border-brand-400/30 px-2.5 py-1 rounded-full text-brand-200 text-[11px] font-semibold mb-2.5">
+        <span>📱 Інтерактивний симулятор таблиць</span>
+      </div>
+      <h1 class="text-2xl font-extrabold font-heading leading-tight mb-1.5">
+        ${TASKS.length} практичних завдань Excel
+      </h1>
+      <p class="text-brand-100 text-xs sm:text-sm leading-relaxed mb-4">
+        Генерується таблиця з випадковими даними — введи формули або побудуй діаграму прямо зі смартфона.
+      </p>
+
+      <!-- Прогрес-бар -->
+      <div class="bg-brand-950/40 rounded-xl p-3 border border-brand-700/50 mb-4">
+        <div class="flex justify-between text-xs font-semibold mb-1.5">
+          <span class="text-brand-200">Прогрес практикуму</span>
+          <span class="text-white">${doneCount} із ${TASKS.length} (${pct}%)</span>
+        </div>
+        <div class="bar bg-brand-950"><i style="width:${pct}%"></i></div>
+      </div>
+
+      <button type="button" data-a="open" data-id="${nextTask.id}" class="btn pri w-full text-sm font-bold shadow-lg">
+        ${doneCount === 0 ? '▶ Почати з 1-го завдання' : doneCount === TASKS.length ? '🔄 Повторити завдання' : `▶ Продовжити (Завдання ${nextTask.id})`}
+      </button>
+    </section>
+
+    <!-- Список усіх завдань -->
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-base font-extrabold text-slate-800">Перелік завдань</h2>
+      <span class="text-xs text-slate-500 font-medium">Натисніть, щоб відкрити</span>
+    </div>
+
+    <div class="space-y-2.5">
+      ${TASKS.map(t => {
+        const isDone = !!state.completed[t.id];
+        return `
+          <button type="button" data-a="open" data-id="${t.id}" class="w-full text-left card p-3.5 flex items-center justify-between gap-3 transition active:scale-[0.99] ${isDone ? 'border-brand-300 bg-brand-50/40' : 'hover:border-brand-300'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm flex-shrink-0 ${isDone ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 border border-slate-200'}">
+                ${isDone ? '✓' : t.id}
+              </div>
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-brand-700 truncate">${t.badge.split('•')[1].trim()}</div>
+                <div class="text-sm font-bold text-slate-800 truncate">${t.title}</div>
+              </div>
+            </div>
+            <div class="flex-shrink-0">
+              ${isDone
+                ? '<span class="text-xs font-bold text-brand-700 bg-brand-100 px-2.5 py-1 rounded-full">Виконано</span>'
+                : '<span class="text-xs font-semibold text-slate-400">Відкрити →</span>'}
+            </div>
+          </button>
+        `;
+      }).join('')}
+    </div>
+
+    ${doneCount > 0 ? `
+      <div class="mt-6 pt-4 border-t border-slate-200 flex justify-center">
+        <button type="button" data-a="reset" class="btn dng sm w-full">Скинути прогрес та перегенерувати таблиці</button>
+      </div>
+    ` : ''}
+  `;
+}
+
+/* ================= 5. Екран Інтерактивного Excel-завдання ================= */
+function renderTask(taskId, regenerate = false) {
+  const taskObj = TASKS.find(t => t.id === taskId) || TASKS[0];
+  const inst = getTaskInstance(taskObj, regenerate);
+  const isAlreadyDone = !!state.completed[taskObj.id];
+
+  updateHeaderBadge();
+  homeBtn.classList.remove('hidden');
+  homeBtn.classList.add('inline-flex');
+
+  const nr = inst.grid.length;
+  const nc = Math.max(...inst.grid.map(r => r.length));
+  const raw = {};
+  const initRaw = {};
+
+  inst.grid.forEach((row, rIdx) => {
+    for (let cIdx = 0; cIdx < nc; cIdx++) {
+      const val = row[cIdx];
+      const addr = colL(cIdx + 1) + (rIdx + 1);
+      if (val !== undefined && val !== null && val !== '') {
+        raw[addr] = String(val);
+        initRaw[addr] = String(val);
+      }
+    }
+  });
+
+  const targetKeys = Object.keys(inst.targets);
+  const isChartTask = !!taskObj.isChart;
+  const isEditable = addr => {
+    if (isChartTask) return false;
+    if (targetKeys.includes(addr)) return true;
+    if (taskObj.editable && taskObj.editable.includes(addr)) return true;
+    return initRaw[addr] == null;
+  };
+
+  // Активна клітинка за замовчуванням
+  const firstTarget = targetKeys[0] || 'A1';
+  let activeAddr = firstTarget;
+  let showHint = false;
+  let solvedNow = false;
+  const chartState = { type: '', labels: '', values: '' };
+
+  const nextTaskObj = TASKS.find(t => t.id === taskObj.id + 1);
+
+  app.innerHTML = `
+    <!-- Навігація по завданнях (1..11) -->
+    <div class="flex items-center justify-between gap-1 mb-3 overflow-x-auto pb-1">
+      ${TASKS.map(t => {
+        const active = t.id === taskObj.id;
+        const done = !!state.completed[t.id];
+        return `<button type="button" data-a="open" data-id="${t.id}" class="flex-1 min-w-[28px] h-8 rounded-lg text-xs font-extrabold transition ${
+          active ? 'bg-brand-600 text-white shadow-sm' :
+          done ? 'bg-brand-100 text-brand-800 border border-brand-300' :
+          'bg-white text-slate-600 border border-slate-200'
+        }">${t.id}</button>`;
+      }).join('')}
+    </div>
+
+    <!-- Картка завдання -->
+    <div class="card p-4 mb-3">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="tag">${taskObj.badge}</span>
+        <button type="button" id="btn-regen" class="text-xs font-semibold text-slate-500 hover:text-brand-700 bg-slate-100 px-2.5 py-1 rounded-lg active:scale-95" title="Згенерувати інші числа">
+          🎲 Нові числа
+        </button>
+      </div>
+      <h1 class="text-lg font-extrabold text-slate-900 mb-1.5">${taskObj.title}</h1>
+      <p class="text-sm text-slate-700 leading-relaxed mb-3">${inst.question}</p>
+
+      ${!isChartTask ? `
+        <!-- Рядок формул для мобільного -->
+        <div class="fbar">
+          <span class="cell-addr" id="nb">${activeAddr}</span>
+          <input id="fb" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Введіть формулу, напр. =SUM(...)">
+          <button type="button" id="btn-apply" class="w-10 h-10 rounded-xl bg-brand-600 text-white font-extrabold flex items-center justify-center flex-shrink-0 active:scale-95" title="Застосувати формулу">
+            ✓
+          </button>
+        </div>
+
+        <!-- Швидкі кнопки вставки функцій та символів (без підказок-діапазонів) -->
+        <div class="quick-keys" id="qkeys">
+          <button type="button" class="qk fn" data-ins="=SUM(">SUM(</button>
+          <button type="button" class="qk fn" data-ins="=AVERAGE(">AVERAGE(</button>
+          <button type="button" class="qk fn" data-ins="=MAX(">MAX(</button>
+          <button type="button" class="qk fn" data-ins="=MIN(">MIN(</button>
+          <button type="button" class="qk fn" data-ins="=COUNT(">COUNT(</button>
+          <button type="button" class="qk fn" data-ins="=IF(">IF(</button>
+          <button type="button" class="qk" data-ins="=">=</button>
+          <button type="button" class="qk" data-ins=":">:</button>
+          <button type="button" class="qk" data-ins="(">(</button>
+          <button type="button" class="qk" data-ins=")">)</button>
+          <button type="button" class="qk" data-ins="+">+</button>
+          <button type="button" class="qk" data-ins="-">-</button>
+          <button type="button" class="qk" data-ins="*">*</button>
+          <button type="button" class="qk" data-ins="/">/</button>
+          <button type="button" class="qk" data-ins="$">$</button>
+          <button type="button" class="qk" data-ins=",">,</button>
+        </div>
+      ` : ''}
+
+      <!-- Excel-таблиця -->
+      <div class="sw" id="sw">
+        <table id="g">
+          <thead>
+            <tr>
+              <th></th>
+              ${Array.from({ length: nc }, (_, c) => `<th>${colL(c + 1)}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${Array.from({ length: nr }, (_, r) => `
+              <tr>
+                <th>${r + 1}</th>
+                ${Array.from({ length: nc }, (_, c) => {
+                  const addr = colL(c + 1) + (r + 1);
+                  const isTgt = targetKeys.includes(addr);
+                  const locked = !isEditable(addr);
+                  return `<td data-addr="${addr}" class="${locked ? 'lk' : ''} ${isTgt ? 'target-hint' : ''}"></td>`;
+                }).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      ${isChartTask ? `
+        <!-- Панель налаштування діаграми для смартфонів -->
+        <div class="chart-panel space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">1. Тип діаграми</label>
+            <select id="c-type">
+              <option value="">— Оберіть тип діаграми —</option>
+              <option value="BAR">Стовпчаста діаграма (Гістограма)</option>
+              <option value="LINE">Лінійна діаграма (Графік)</option>
+              <option value="PIE">Кругова діаграма</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">2. Підписи (категорії)</label>
+              <input id="c-labels" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="напр. A2:A5">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">3. Значення (числа)</label>
+              <input id="c-values" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="напр. B2:B5">
+            </div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col items-center justify-center">
+            <svg id="chart-svg" viewBox="0 0 340 185" class="w-full max-w-[340px] h-auto"></svg>
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- Нижні дії картки -->
+      <div class="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100">
+        <button type="button" id="btn-hint" class="btn sm text-xs">💡 Підказка</button>
+        <button type="button" id="btn-check" class="btn pri sm text-xs">Перевірити завдання</button>
+      </div>
+
+      <!-- Блок підказки -->
+      <div id="hint-box" class="hidden mt-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-950 leading-relaxed"></div>
+
+      <!-- Блок результату перевірки -->
+      <div id="feedback-box"></div>
+    </div>
+
+    <!-- Навігація Вперед / Назад -->
+    <div class="grid grid-cols-2 gap-2.5 mt-auto pt-2">
+      <button type="button" data-a="open" data-id="${taskObj.id - 1}" class="btn" ${taskObj.id <= 1 ? 'disabled' : ''}>
+        ← Попереднє
+      </button>
+      ${nextTaskObj
+        ? `<button type="button" data-a="open" data-id="${nextTaskObj.id}" class="btn ${isAlreadyDone ? 'pri' : ''}">Наступне →</button>`
+        : `<button type="button" data-a="summary" class="btn pri">Підсумок 🏆</button>`
+      }
+    </div>
+  `;
+
+  const nb = $('#nb');
+  const fb = $('#fb');
+  const sw = $('#sw');
+  const hintBox = $('#hint-box');
+  const feedbackBox = $('#feedback-box');
+  const tds = {};
+  document.querySelectorAll('#g td[data-addr]').forEach(td => { tds[td.dataset.addr] = td; });
+
+  function parseRangeCells(rngStr) {
+    const clean = (rngStr || '').toUpperCase().replace(/\s|\$/g, '');
+    const m = /^([A-Z])(\d+):([A-Z])(\d+)$/.exec(clean);
+    if (!m || m[1] !== m[3]) return null;
+    const rStart = +m[2], rEnd = +m[4];
+    if (rEnd < rStart || rEnd - rStart > 15) return null;
+    const list = [];
+    for (let r = rStart; r <= rEnd; r++) list.push(m[1] + r);
+    return list;
+  }
+
+  function renderChartPreview() {
+    if (!isChartTask) return;
+    const svg = $('#chart-svg');
+    const esc = s => String(s).replace(/[<>&"]/g, '');
+    const ty = chartState.type;
+    const lCells = parseRangeCells(chartState.labels);
+    const vCells = parseRangeCells(chartState.values);
+    const g = calc(raw);
+
+    if (!ty || !lCells || !vCells || lCells.length !== vCells.length) {
+      svg.innerHTML = `<text x="170" y="96" text-anchor="middle" fill="#64748b" font-size="12" font-family="Inter, sans-serif">Оберіть тип діаграми та вкажіть однакові за довжиною діапазони</text>`;
+      return;
+    }
+
+    const labels = lCells.map(c => esc(fmt(g(c)) || c));
+    const vals = vCells.map(c => {
+      const v = g(c);
+      return typeof v === 'number' && v > 0 ? v : 0;
+    });
+    const palette = ['#16a34a', '#0ea5e9', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6'];
+    let out = '';
+
+    if (ty === 'PIE') {
+      const total = vals.reduce((a, b) => a + b, 0) || 1;
+      let angle = -Math.PI / 2;
+      vals.forEach((v, i) => {
+        const slice = (v / total) * Math.PI * 2;
+        const nextAngle = angle + slice;
+        const x1 = 92 + 70 * Math.cos(angle), y1 = 92 + 70 * Math.sin(angle);
+        const x2 = 92 + 70 * Math.cos(nextAngle), y2 = 92 + 70 * Math.sin(nextAngle);
+        const largeArc = slice > Math.PI ? 1 : 0;
+        const col = palette[i % palette.length];
+        out += `<path d="M92 92 L${x1.toFixed(1)} ${y1.toFixed(1)} A70 70 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${col}" stroke="#ffffff" stroke-width="1.5"/>`;
+        out += `<rect x="178" y="${26 + i * 24}" width="11" height="11" rx="3" fill="${col}"/>`;
+        out += `<text x="195" y="${36 + i * 24}" font-size="11" fill="#1e293b" font-family="Inter, sans-serif">${labels[i]} (${v})</text>`;
+        angle = nextAngle;
+      });
+    } else {
+      const maxVal = Math.max(...vals, 1);
+      const count = vals.length;
+      const plotW = 290, startX = 32, baseY = 152, topY = 22, plotH = baseY - topY;
+      out += `<line x1="${startX}" y1="${baseY}" x2="${startX + plotW}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.5"/>`;
+      out += `<line x1="${startX}" y1="${topY}" x2="${startX}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.5"/>`;
+      const step = plotW / count;
+      const pts = [];
+
+      vals.forEach((v, i) => {
+        const h = (v / maxVal) * (plotH - 12);
+        const y = baseY - h;
+        const cx = startX + i * step + step / 2;
+        pts.push(`${cx.toFixed(1)},${y.toFixed(1)}`);
+
+        if (ty === 'BAR') {
+          const bw = Math.min(36, step * 0.62);
+          out += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="#22c55e" stroke="#15803d" stroke-width="1"/>`;
+        }
+        out += `<text x="${cx.toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d" font-family="Inter, sans-serif">${v}</text>`;
+        out += `<text x="${cx.toFixed(1)}" y="${baseY + 15}" text-anchor="middle" font-size="10" fill="#475569" font-family="Inter, sans-serif">${labels[i].slice(0, 9)}</text>`;
+      });
+
+      if (ty === 'LINE') {
+        out += `<polyline fill="none" stroke="#16a34a" stroke-width="2.5" points="${pts.join(' ')}"/>`;
+        pts.forEach(p => {
+          const [px, py] = p.split(',');
+          out += `<circle cx="${px}" cy="${py}" r="4" fill="#ffffff" stroke="#16a34a" stroke-width="2.5"/>`;
+        });
+      }
+    }
+    svg.innerHTML = out;
+  }
+
+  function checkSingleTarget(addr, g) {
+    const rule = inst.targets[addr];
+    if (!rule) return true;
+    const fStr = (raw[addr] || '').toUpperCase().replace(/\s/g, '');
+    const val = g(addr);
+    if (fStr[0] !== '=') return false;
+    if (!/\$?[A-Z]{1,2}\$?\d/.test(fStr)) return false;
+    if (rule.rx && !rule.rx.test(fStr)) return false;
+    if (typeof rule.expected === 'string') return val === rule.expected;
+    return typeof val === 'number' && Math.abs(val - rule.expected) < 1e-4;
+  }
+
+  function renderGrid() {
+    const g = calc(raw);
+    for (const addr in tds) {
+      const td = tds[addr];
+      const v = g(addr);
+      td.textContent = fmt(v);
+      td.classList.toggle('n', typeof v === 'number');
+      td.classList.toggle('e', v instanceof Err);
+      td.classList.toggle('act', !isChartTask && addr === activeAddr);
+
+      if (targetKeys.includes(addr)) {
+        const ok = checkSingleTarget(addr, g);
+        td.classList.toggle('done-cell', ok);
+      }
+    }
+    if (nb) nb.textContent = activeAddr;
+  }
+
+  function selectCell(addr, focusInput = false) {
+    activeAddr = addr;
+    if (fb) {
+      fb.value = raw[addr] || '';
+      fb.disabled = !isEditable(addr);
+      fb.placeholder = isEditable(addr) ? 'Введіть формулу, напр. =SUM(...)' : 'Клітинка з умовою (лише перегляд)';
+    }
+    renderGrid();
+    if (fb && focusInput && isEditable(addr)) {
+      fb.focus();
+    }
+  }
+
+  function commitFormula(moveToNextTarget = false) {
+    if (isChartTask || !fb || !isEditable(activeAddr)) return;
+    const val = fb.value.trim();
+    if (val === '') delete raw[activeAddr];
+    else raw[activeAddr] = val;
+
+    renderGrid();
+    validateAll(false);
+
+    if (moveToNextTarget) {
+      const g = calc(raw);
+      const nextUnfinished = targetKeys.find(k => !checkSingleTarget(k, g));
+      if (nextUnfinished) {
+        selectCell(nextUnfinished, false);
+      }
+    }
+  }
+
+  function validateAll(explicitClick = false) {
+    if (isChartTask) {
+      const exp = inst.chartExpected;
+      const normType = chartState.type.toUpperCase();
+      const normLabels = chartState.labels.toUpperCase().replace(/\s|\$/g, '');
+      const normValues = chartState.values.toUpperCase().replace(/\s|\$/g, '');
+      const allOk = normType === exp.type && normLabels === exp.labels && normValues === exp.values;
+
+      if (allOk) {
+        sw.classList.add('ok');
+        if (!state.completed[taskObj.id]) {
+          state.completed[taskObj.id] = true;
+          saveState();
+          updateHeaderBadge();
+        }
+        solvedNow = true;
+        feedbackBox.innerHTML = `
+          <div class="win">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-700">✓ Діаграму побудовано правильно!</span>
+              <span class="text-xs font-bold text-brand-800 bg-brand-200/60 px-2 py-0.5 rounded-full">+1 бал</span>
+            </div>
+            <p class="text-sm text-slate-700 mb-3">Ви обрали оптимальний тип діаграми та вірно вказали діапазони підписів і значень.</p>
+            ${nextTaskObj
+              ? `<button type="button" data-a="open" data-id="${nextTaskObj.id}" class="btn pri w-full">Перейти до Завдання ${nextTaskObj.id} →</button>`
+              : `<button type="button" data-a="summary" class="btn pri w-full">Переглянути фінальний результат 🏆</button>`
+            }
+          </div>
+        `;
+      } else if (explicitClick) {
+        let reason = 'Перевірте параметри побудови діаграми.';
+        if (!normType) reason = 'Оберіть <b>тип діаграми</b> зі списку.';
+        else if (normType !== exp.type) reason = 'Обрано не найкращий <b>тип діаграми</b> для цієї задачі. Подумайте, що саме потрібно показати (частки, зміну в часі чи порівняння).';
+        else if (normLabels !== exp.labels) reason = 'Неправильний діапазон <b>підписів (категорій)</b>. Вкажіть клітинки з назвами без заголовка таблиці (напр. <code>A2:A5</code>).';
+        else if (normValues !== exp.values) reason = 'Неправильний діапазон <b>значень (чисел)</b>. Вкажіть клітинки з числовими даними без заголовка стовпця.';
+
+        feedbackBox.innerHTML = `
+          <div class="mt-3 p-3.5 bg-red-50 border border-red-200 border-l-4 border-l-red-500 rounded-xl text-xs text-red-900">
+            <div class="font-bold mb-1">✗ Поки що не зараховано</div>
+            <p>${reason}</p>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    const g = calc(raw);
+    const results = targetKeys.map(k => ({
+      addr: k,
+      ok: checkSingleTarget(k, g),
+      currentVal: fmt(g(k)),
+      rawFormula: raw[k] || ''
+    }));
+    const allOk = results.every(r => r.ok);
+
+    if (allOk) {
+      sw.classList.add('ok');
+      if (!state.completed[taskObj.id]) {
+        state.completed[taskObj.id] = true;
+        saveState();
+        updateHeaderBadge();
+      }
+      solvedNow = true;
+      feedbackBox.innerHTML = `
+        <div class="win">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-brand-700">✓ Завдання виконано!</span>
+            <span class="text-xs font-bold text-brand-800 bg-brand-200/60 px-2 py-0.5 rounded-full">+1 бал</span>
+          </div>
+          <p class="text-sm text-slate-700 mb-3">Усі формули в таблиці записано правильно та обчислено без помилок.</p>
+          ${nextTaskObj
+            ? `<button type="button" data-a="open" data-id="${nextTaskObj.id}" class="btn pri w-full">Перейти до Завдання ${nextTaskObj.id} →</button>`
+            : `<button type="button" data-a="summary" class="btn pri w-full">Переглянути фінальний результат 🏆</button>`
+          }
+        </div>
+      `;
+    } else if (explicitClick) {
+      const firstBad = results.find(r => !r.ok);
+      let reason = `Перевірте клітинку <b>${firstBad.addr}</b>.`;
+      if (!firstBad.rawFormula) {
+        reason = `Клітинка <b>${firstBad.addr}</b> ще порожня. Введіть у неї формулу!`;
+      } else if (!firstBad.rawFormula.startsWith('=')) {
+        reason = `У клітинці <b>${firstBad.addr}</b> має бути формула (починається зі знака <code>=</code>), а не просто число чи текст.`;
+      } else if (firstBad.currentVal.startsWith('#')) {
+        reason = `У формулі клітинки <b>${firstBad.addr}</b> виникла помилка <code>${firstBad.currentVal}</code>.`;
+      } else {
+        reason = `Формула в <b>${firstBad.addr}</b> дає результат <b>${firstBad.currentVal}</b>, але це не відповідає умові або потрібній функції.`;
+      }
+      feedbackBox.innerHTML = `
+        <div class="mt-3 p-3.5 bg-red-50 border border-red-200 border-l-4 border-l-red-500 rounded-xl text-xs text-red-900">
+          <div class="font-bold mb-1">✗ Поки що не зараховано</div>
+          <p>${reason}</p>
+        </div>
+      `;
+    }
+  }
+
+  // Натискання на клітинки таблиці
+  if (!isChartTask && fb) {
+    sw.addEventListener('click', e => {
+      const td = e.target.closest('td[data-addr]');
+      if (!td) return;
+      const clickedAddr = td.dataset.addr;
+
+      // Якщо користувач зараз вводить формулу (починається з '=') і натискає на іншу клітинку — вставляємо її адресу!
+      const val = fb.value;
+      const isEditingFormula = val.startsWith('=') && isEditable(activeAddr) && clickedAddr !== activeAddr;
+      const endsWithOperator = /[=+\-*\/(,;:]$/.test(val.trim());
+
+      if (isEditingFormula && endsWithOperator) {
+        const pos = fb.selectionStart != null ? fb.selectionStart : val.length;
+        fb.value = val.slice(0, pos) + clickedAddr + val.slice(pos);
+        fb.focus();
+        const newPos = pos + clickedAddr.length;
+        fb.setSelectionRange(newPos, newPos);
+        return;
+      }
+
+      // Інакше зберігаємо попередню клітинку і переходимо на натиснуту
+      if (isEditable(activeAddr) && fb.value.trim() !== (raw[activeAddr] || '')) {
+        commitFormula(false);
+      }
+      selectCell(clickedAddr, true);
+    });
+
+    // Швидкі кнопки вставки функцій/операторів
+    $('#qkeys').addEventListener('click', e => {
+      const btn = e.target.closest('[data-ins]');
+      if (!btn || !isEditable(activeAddr)) return;
+      const ins = btn.dataset.ins;
+      const val = fb.value;
+      const pos = fb.selectionStart != null ? fb.selectionStart : val.length;
+      fb.value = val.slice(0, pos) + ins + val.slice(pos);
+      fb.focus();
+      const newPos = pos + ins.length;
+      fb.setSelectionRange(newPos, newPos);
+    });
+
+    // Введення та підтвердження у рядку формул
+    fb.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        fb.blur();
+        commitFormula(true);
+      }
+    });
+    fb.addEventListener('blur', () => {
+      commitFormula(false);
+    });
+    $('#btn-apply').addEventListener('click', () => {
+      commitFormula(true);
+    });
+  }
+
+  if (isChartTask) {
+    const cTypeEl = $('#c-type');
+    const cLabelsEl = $('#c-labels');
+    const cValuesEl = $('#c-values');
+    const onChartInput = () => {
+      chartState.type = cTypeEl.value;
+      chartState.labels = cLabelsEl.value;
+      chartState.values = cValuesEl.value;
+      renderChartPreview();
+      validateAll(false);
+    };
+    cTypeEl.addEventListener('change', onChartInput);
+    cLabelsEl.addEventListener('input', onChartInput);
+    cValuesEl.addEventListener('input', onChartInput);
+    renderChartPreview();
+  }
+
+  // Кнопка підказки
+  $('#btn-hint').addEventListener('click', () => {
+    showHint = !showHint;
+    hintBox.classList.toggle('hidden', !showHint);
+    hintBox.innerHTML = `<b>💡 Підказка:</b> ${taskObj.hint}`;
+  });
+
+  // Кнопка перевірки
+  $('#btn-check').addEventListener('click', () => {
+    commitFormula(false);
+    validateAll(true);
+  });
+
+  // Кнопка перегенерації чисел
+  $('#btn-regen').addEventListener('click', () => {
+    delete state.completed[taskObj.id];
+    saveState();
+    renderTask(taskObj.id, true);
+  });
+
+  // Ініціалізація початкового стану таблиці
+  selectCell(firstTarget, false);
+  if (isAlreadyDone) {
+    feedbackBox.innerHTML = `
+      <div class="mt-3 p-3 bg-brand-50 border border-brand-200 rounded-xl text-xs text-brand-800 font-semibold flex items-center justify-between">
+        <span>✓ Ви вже успішно виконали це завдання!</span>
+        <span class="text-brand-600">Можна тренуватися знову</span>
+      </div>
+    `;
+  }
+}
+
+/* ================= 6. Екран Фінального Підсумку ================= */
+function renderSummary() {
+  updateHeaderBadge();
+  homeBtn.classList.remove('hidden');
+  homeBtn.classList.add('inline-flex');
+
+  const doneCount = Object.keys(state.completed).length;
+  const grade12 = Math.round((doneCount / TASKS.length) * 12);
+
+  app.innerHTML = `
+    <div class="card text-center p-6">
+      <div class="w-16 h-16 rounded-2xl bg-brand-100 text-brand-700 flex items-center justify-center text-3xl mx-auto mb-3 border border-brand-200">
+        🏆
+      </div>
+      <span class="tag mb-2">Підсумок практикуму</span>
+      <h1 class="text-2xl font-extrabold text-slate-900 mb-1">Результат: ${doneCount} з ${TASKS.length}</h1>
+      <p class="text-sm text-slate-600 mb-4">Орієнтовна оцінка: <b class="text-brand-700 text-base">${grade12} із 12 балів</b></p>
+
+      <div class="text-left space-y-2 mb-5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        ${TASKS.map(t => {
+          const ok = !!state.completed[t.id];
+          return `
+            <div class="flex items-center justify-between text-xs py-1 border-b border-slate-200/60 last:border-0">
+              <span class="font-semibold text-slate-700">${t.id}. ${t.title}</span>
+              <span class="${ok ? 'text-brand-700 font-bold' : 'text-slate-400'}">${ok ? '✓ Виконано' : 'Не виконано'}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="space-y-2.5">
+        <button type="button" data-a="home" class="btn pri w-full">До списку завдань</button>
+        <button type="button" data-a="reset" class="btn dng w-full">Пройти заново (нові числа)</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ================= 7. Глобальна обробка подій ================= */
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-a]');
+  if (!btn || btn.disabled) return;
+  const action = btn.dataset.a;
+  if (action === 'home') renderHome();
+  else if (action === 'open') renderTask(Number(btn.dataset.id), false);
+  else if (action === 'summary') renderSummary();
+  else if (action === 'info') $('#dl-info').showModal();
+  else if (action === 'reset') $('#dl-reset').showModal();
+});
+
+$('#dl-reset').addEventListener('close', () => {
+  if ($('#dl-reset').returnValue === 'yes') {
+    state = { completed: {}, instances: {} };
+    saveState();
+    renderHome();
+  }
+});
+
+// Запуск програми
+renderHome();
+</script>
+</body>
+</html>
