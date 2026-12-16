@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мережевий Симулятор — Інформатика 9 клас</title>
+    <!-- Підключення Tailwind CSS для сучасного та адаптивного дизайну -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення іконок Lucide для інтуїтивного інтерфейсу -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Підключення шрифту Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+        }
+        /* Сітка на робочому полотні як у Packet Tracer */
+        .workspace-grid {
+            background-color: #f8fafc;
+            background-image: 
+                linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+                linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Анімація польоту пакета */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .packet-pulse {
+            animation: pulse-ring 1.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        /* Кастомний скролбар для консолі */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col bg-slate-100 text-slate-800">
+
+    <!-- Верхня панель навігації та швидких дій -->
+    <header class="bg-white border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm z-20">
+        <div class="flex items-center gap-3">
+            <div class="bg-blue-600 text-white p-2 rounded-xl shadow-sm">
+                <i data-lucide="network" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg text-slate-900 leading-tight">NetClass <span class="text-blue-600">9</span></h1>
+                <p class="text-xs text-slate-500">Навчальний симулятор комп'ютерних мереж</p>
+            </div>
+        </div>
+
+        <!-- Панель інструментів (Режими роботи) -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
+            <button id="tool-select" onclick="setMode('select')" class="tool-btn active flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-blue-600 shadow-sm" title="Вибір та переміщення пристроїв">
+                <i data-lucide="mouse-pointer-2" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Вибір</span>
+            </button>
+            <button id="tool-cable" onclick="setMode('cable')" class="tool-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all" title="З'єднати пристрої кабелем (Вита пара)">
+                <i data-lucide="cable" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Кабель</span>
+            </button>
+            <button id="tool-ping" onclick="setMode('ping')" class="tool-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all" title="Надіслати тестовий пакет (Ping)">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Надіслати пакет</span>
+            </button>
+            <button id="tool-delete" onclick="setMode('delete')" class="tool-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-red-600 transition-all" title="Видалити пристрій або кабель">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Видалити</span>
+            </button>
+        </div>
+
+        <!-- Готові приклади та довідка -->
+        <div class="flex items-center gap-2">
+            <select id="preset-select" onchange="loadPreset(this.value)" class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">📂 Завантажити приклад...</option>
+                <option value="p2p">1. Пряме з'єднання (2 ПК)</option>
+                <option value="lan">2. Локальна мережа (Комутатор + 3 ПК)</option>
+                <option value="routed">3. Дві підмережі (Маршрутизатор)</option>
+                <option value="broken">4. Завдання: Знайди помилку!</option>
+            </select>
+            <button onclick="clearWorkspace()" class="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors" title="Очистити все полотно">
+                <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+            </button>
+            <button onclick="toggleHelpModal(true)" class="flex items-center gap-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors">
+                <i data-lucide="help-circle" class="w-4 h-4"></i>
+                <span class="hidden md:inline">Пам'ятка учня</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Основна робоча область -->
+    <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- Ліва/Нижня панель вибору пристроїв -->
+        <aside class="bg-white border-b md:border-b-0 md:border-r border-slate-200 p-3 flex md:flex-col gap-3 overflow-x-auto md:w-56 shrink-0 z-10 shadow-sm">
+            <div class="hidden md:block text-xs font-semibold uppercase tracking-wider text-slate-400 px-1">
+                Мережеве обладнання
+            </div>
+
+            <!-- Картка: Комп'ютер -->
+            <button onclick="addDevice('pc')" class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left shrink-0 group">
+                <div class="bg-blue-100 text-blue-600 p-2 rounded-lg group-hover:scale-105 transition-transform">
+                    <i data-lucide="monitor" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="font-semibold text-sm text-slate-800">Комп'ютер</div>
+                    <div class="text-xs text-slate-500 hidden md:block">Кінцевий вузол (ПК)</div>
+                </div>
+            </button>
+
+            <!-- Картка: Ноутбук -->
+            <button onclick="addDevice('laptop')" class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left shrink-0 group">
+                <div class="bg-sky-100 text-sky-600 p-2 rounded-lg group-hover:scale-105 transition-transform">
+                    <i data-lucide="laptop" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="font-semibold text-sm text-slate-800">Ноутбук</div>
+                    <div class="text-xs text-slate-500 hidden md:block">Мобільний клієнт</div>
+                </div>
+            </button>
+
+            <!-- Картка: Сервер -->
+            <button onclick="addDevice('server')" class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-purple-400 hover:bg-purple-50/50 transition-all text-left shrink-0 group">
+                <div class="bg-purple-100 text-purple-600 p-2 rounded-lg group-hover:scale-105 transition-transform">
+                    <i data-lucide="server" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="font-semibold text-sm text-slate-800">Сервер</div>
+                    <div class="text-xs text-slate-500 hidden md:block">Веб/Файловий сервер</div>
+                </div>
+            </button>
+
+            <div class="hidden md:block border-t border-slate-100 my-1"></div>
+
+            <!-- Картка: Комутатор (Switch) -->
+            <button onclick="addDevice('switch')" class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition-all text-left shrink-0 group">
+                <div class="bg-emerald-100 text-emerald-600 p-2 rounded-lg group-hover:scale-105 transition-transform">
+                    <i data-lucide="git-fork" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="font-semibold text-sm text-slate-800">Комутатор</div>
+                    <div class="text-xs text-slate-500 hidden md:block">Switch (Локальна мережа)</div>
+                </div>
+            </button>
+
+            <!-- Картка: Маршрутизатор (Router) -->
+            <button onclick="addDevice('router')" class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition-all text-left shrink-0 group">
+                <div class="bg-amber-100 text-amber-600 p-2 rounded-lg group-hover:scale-105 transition-transform">
+                    <i data-lucide="router" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="font-semibold text-sm text-slate-800">Роутер</div>
+                    <div class="text-xs text-slate-500 hidden md:block">Маршрутизатор (Шлюз)</div>
+                </div>
+            </button>
+
+            <!-- Підказка поточного режиму -->
+            <div class="mt-auto hidden md:block bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1.5">
+                <div class="font-semibold text-slate-800 flex items-center gap-1">
+                    <i data-lucide="info" class="w-3.5 h-3.5 text-blue-600"></i> Підказка:
+                </div>
+                <p id="mode-hint">Натисніть на пристрій зліва, щоб додати його. Клікніть на пристрій на полі, щоб налаштувати IP.</p>
+            </div>
+        </aside>
+
+        <!-- Центральне інтерактивне полотно -->
+        <main id="workspace" class="flex-1 workspace-grid relative overflow-hidden cursor-default">
+            <!-- SVG шар для малювання кабелів та індикаторів портів -->
+            <svg id="cables-layer" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+            
+            <!-- Тимчасова лінія при протягуванні кабелю -->
+            <svg id="temp-cable-layer" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+            <!-- Контейнер для пристроїв -->
+            <div id="devices-layer" class="absolute inset-0 w-full h-full z-10"></div>
+
+            <!-- Контейнер для анімованих пакетів даних -->
+            <div id="packets-layer" class="absolute inset-0 w-full h-full pointer-events-none z-20"></div>
+
+            <!-- Плаваючий банер статусу дії -->
+            <div id="status-banner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg z-30 flex items-center gap-2 backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
+                <span id="status-banner-text">Оберіть перший пристрій...</span>
+                <button onclick="cancelAction()" class="ml-2 text-slate-400 hover:text-white">✕</button>
+            </div>
+
+            <!-- Журнал симуляції (лог передачі пакетів у правому нижньому куті) -->
+            <div class="absolute bottom-4 right-4 w-80 max-w-[calc(100vw-2rem)] bg-white/95 backdrop-blur border border-slate-200 rounded-2xl shadow-lg z-20 overflow-hidden">
+                <div class="bg-slate-50 px-3.5 py-2 border-b border-slate-200 flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <i data-lucide="activity" class="w-3.5 h-3.5 text-blue-600"></i> Журнал подій мережі
+                    </span>
+                    <button onclick="clearLogs()" class="text-[11px] text-slate-400 hover:text-slate-700">Очистити</button>
+                </div>
+                <div id="event-log" class="p-2.5 h-32 overflow-y-auto text-xs space-y-1.5 font-mono">
+                    <div class="text-slate-400 italic">Система готова. Додайте пристрої або завантажте приклад.</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальне вікно налаштування пристрою (IP-адреса, Маска, Шлюз, Командний рядок) -->
+    <div id="config-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <!-- Шапка вікна -->
+            <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div id="modal-device-icon" class="p-2 bg-blue-100 text-blue-600 rounded-xl"></div>
+                    <div>
+                        <h3 id="modal-device-title" class="font-bold text-slate-900">Налаштування пристрою</h3>
+                        <p id="modal-device-subtitle" class="text-xs text-slate-500">Конфігурація мережевого інтерфейсу</p>
+                    </div>
+                </div>
+                <button onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Вкладки: Налаштування IP / Командний рядок (Термінал) -->
+            <div class="flex border-b border-slate-200 px-5 bg-slate-50/50">
+                <button id="tab-btn-ip" onclick="switchModalTab('ip')" class="px-4 py-2.5 text-sm font-medium border-b-2 border-blue-600 text-blue-600">
+                    IP-конфігурація
+                </button>
+                <button id="tab-btn-cmd" onclick="switchModalTab('cmd')" class="px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+                    Командний рядок (CMD)
+                </button>
+            </div>
+
+            <!-- Вміст вкладки IP -->
+            <div id="tab-content-ip" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Назва пристрою в мережі</label>
+                    <input type="text" id="cfg-name" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+
+                <!-- Поля для звичайних пристроїв (ПК, Ноутбук, Сервер) -->
+                <div id="standard-ip-fields" class="space-y-3">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-semibold text-slate-700">IPv4-адреса</label>
+                            <button onclick="autoFillIP()" class="text-xs text-blue-600 hover:underline font-medium">✨ Заповнити автоматично</button>
+                        </div>
+                        <input type="text" id="cfg-ip" placeholder="Наприклад: 192.168.1.10" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Маска підмережі</label>
+                        <input type="text" id="cfg-mask" placeholder="255.255.255.0" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Основний шлюз (IP роутера)</label>
+                        <input type="text" id="cfg-gateway" placeholder="Наприклад: 192.168.1.1 (необов'язково для 1 мережі)" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Поля для Роутера (2 порти для зв'язку двох підмереж) -->
+                <div id="router-ip-fields" class="hidden space-y-3">
+                    <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
+                        Маршрутизатор з'єднує різні підмережі. Налаштуйте IP-адреси для його інтерфейсів (портів).
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3 border border-slate-200 rounded-xl bg-slate-50">
+                            <div class="text-xs font-bold text-slate-700 mb-2">Порт 1 (Підмережа A)</div>
+                            <input type="text" id="cfg-r-ip1" placeholder="192.168.1.1" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-mono mb-2">
+                            <input type="text" id="cfg-r-mask1" placeholder="255.255.255.0" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-mono">
+                        </div>
+                        <div class="p-3 border border-slate-200 rounded-xl bg-slate-50">
+                            <div class="text-xs font-bold text-slate-700 mb-2">Порт 2 (Підмережа B)</div>
+                            <input type="text" id="cfg-r-ip2" placeholder="192.168.2.1" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-mono mb-2">
+                            <input type="text" id="cfg-r-mask2" placeholder="255.255.255.0" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-mono">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Повідомлення для Комутатора (Switch) -->
+                <div id="switch-info-field" class="hidden p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-800 space-y-2">
+                    <div class="font-bold flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Комутатор працює автоматично!
+                    </div>
+                    <p class="text-xs leading-relaxed">
+                        Комутатор (Switch) працює на канальному рівні та об'єднує комп'ютери в одну локальну мережу без необхідності призначати йому IP-адресу. Просто підключіть до нього пристрої кабелями!
+                    </p>
+                </div>
+
+                <div id="cfg-error" class="hidden text-xs text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-200"></div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeConfigModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Скасувати</button>
+                    <button onclick="saveDeviceConfig()" class="px-4 py-2 text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 rounded-xl shadow-xs">Зберегти налаштування</button>
+                </div>
+            </div>
+
+            <!-- Вміст вкладки Командний рядок (Термінал) -->
+            <div id="tab-content-cmd" class="hidden p-4 bg-slate-900 text-emerald-400 font-mono text-xs">
+                <div id="cmd-output" class="h-56 overflow-y-auto space-y-1 mb-3 whitespace-pre-wrap"></div>
+                <div class="flex items-center gap-2 border-t border-slate-700 pt-2">
+                    <span class="text-slate-400">C:\&gt;</span>
+                    <input type="text" id="cmd-input" onkeydown="handleCmdKey(event)" placeholder="Введіть команду: ping 192.168.1.2, ipconfig, help..." class="flex-1 bg-transparent text-white focus:outline-none">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальне вікно: Пам'ятка учня 9 класу -->
+    <div id="help-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="bg-indigo-600 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="book-open" class="w-6 h-6"></i>
+                    <h2 class="font-bold text-lg">Довідник з мереж (9 клас)</h2>
+                </div>
+                <button onclick="toggleHelpModal(false)" class="text-indigo-200 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+                <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                    <h3 class="font-bold text-blue-900 mb-1">1. Що таке IP-адреса та Маска підмережі?</h3>
+                    <p><strong>IPv4-адреса</strong> — це унікальний числовий ідентифікатор пристрою в мережі (наприклад, <code class="bg-white px-1.5 py-0.5 rounded text-blue-700">192.168.1.10</code>). Вона складається з 4 чисел від 0 до 255.</p>
+                    <p class="mt-1"><strong>Маска підмережі</strong> (<code class="bg-white px-1.5 py-0.5 rounded text-blue-700">255.255.255.0</code>) визначає, яка частина IP-адреси вказує на номер мережі (перші 3 числа: <code class="bg-white px-1 rounded">192.168.1</code>), а яка — на номер конкретного комп'ютера (останнє число: <code class="bg-white px-1 rounded">.10</code>).</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="border border-slate-200 p-3.5 rounded-xl">
+                        <h4 class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Комутатор (Switch)
+                        </h4>
+                        <p class="text-xs text-slate-600">Об'єднує комп'ютери в <strong>одну локальну мережу</strong>. Усі пристрої, підключені до комутатора, повинні мати однакову адресу мережі (наприклад, <code>192.168.1.X</code>), але різні номери хостів (<code>X</code>).</p>
+                    </div>
+                    <div class="border border-slate-200 p-3.5 rounded-xl">
+                        <h4 class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Маршрутизатор (Router)
+                        </h4>
+                        <p class="text-xs text-slate-600">З'єднує <strong>різні мережі</strong> між собою (наприклад, <code>192.168.1.0</code> та <code>192.168.2.0</code>). Щоб комп'ютери бачили іншу мережу, у них має бути вказаний <strong>Основний шлюз</strong> — IP-адреса роутера.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h3 class="font-bold text-slate-900 mb-1">2. Як перевірити роботу мережі?</h3>
+                    <ul class="list-disc list-inside space-y-1 text-xs text-slate-600">
+                        <li>Оберіть інструмент <strong>«Надіслати пакет»</strong> у верхній панелі та натисніть по черзі на два комп'ютери.</li>
+                        <li>Або відкрийте налаштування комп'ютера, перейдіть у <strong>«Командний рядок (CMD)»</strong> та введіть команду <code class="bg-slate-200 px-1.5 py-0.5 rounded text-slate-900">ping [IP-адреса]</code>.</li>
+                        <li>Зелені індикатори на кабелях означають активне фізичне з'єднання.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex justify-end">
+                <button onclick="toggleHelpModal(false)" class="px-5 py-2 bg-indigo-600 text-white text-sm font-medium rounded-xl hover:bg-indigo-700">Зрозуміло!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // ГЛОБАЛЬНИЙ СТАН СИМУЛЯТОРА
+        // ==========================================
+        let devices = []; // Масив пристроїв: { id, type, name, x, y, ip, mask, gateway, rIp1, rMask1, rIp2, rMask2 }
+        let cables = [];  // Масив з'єднань: { id, from, to, routerPort }
+        let currentMode = 'select'; // 'select' | 'cable' | 'ping' | 'delete'
+        let selectedForAction = null; // ID першого обраного пристрою для кабелю або пінгу
+        let editingDeviceId = null;   // ID пристрою, який зараз редагується у модальному вікні
+        let draggingDevice = null;    // Стан перетягування пристрою
+        let dragOffset = { x: 0, y: 0 };
+        let deviceCounter = 1;
+
+        // Конфігурація візуального стилю типів пристроїв
+        const DEVICE_META = {
+            pc:     { label: "ПК", icon: "monitor", color: "bg-blue-100 text-blue-600 border-blue-300", maxPorts: 1 },
+            laptop: { label: "Ноутбук", icon: "laptop", color: "bg-sky-100 text-sky-600 border-sky-300", maxPorts: 1 },
+            server: { label: "Сервер", icon: "server", color: "bg-purple-100 text-purple-600 border-purple-300", maxPorts: 1 },
+            switch: { label: "Комутатор", icon: "git-fork", color: "bg-emerald-100 text-emerald-600 border-emerald-300", maxPorts: 8 },
+            router: { label: "Роутер", icon: "router", color: "bg-amber-100 text-amber-600 border-amber-300", maxPorts: 2 }
+        };
+
+        // Ініціалізація при завантаженні сторінки
+        window.onload = () => {
+            lucide.createIcons();
+            setupWorkspaceEvents();
+            loadPreset('lan'); // Одразу завантажуємо простий приклад для наочності
+        };
+
+        // ==========================================
+        // КЕРУВАННЯ РЕЖИМАМИ ІНСТРУМЕНТІВ
+        // ==========================================
+        function setMode(mode) {
+            currentMode = mode;
+            selectedForAction = null;
+            hideBanner();
+            document.getElementById('temp-cable-layer').innerHTML = '';
+
+            // Оновлення стилів кнопок панелі
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-blue-600', 'shadow-sm', 'text-red-600');
+                btn.classList.add('text-slate-600');
+            });
+
+            const activeBtn = document.getElementById(`tool-${mode}`);
+            activeBtn.classList.remove('text-slate-600');
+            activeBtn.classList.add('bg-white', 'shadow-sm', mode === 'delete' ? 'text-red-600' : 'text-blue-600');
+
+            // Оновлення підказки
+            const hints = {
+                select: "Перетягуйте пристрої мишкою. Натисніть на пристрій, щоб налаштувати його IP-адресу.",
+                cable: "Клікніть на перший пристрій, а потім на другий, щоб з'єднати їх кабелем (вита пара).",
+                ping: "Оберіть комп'ютер-відправник, а потім комп'ютер-отримувач для перевірки зв'язку.",
+                delete: "Клікніть на будь-який пристрій або кабель на полотні, щоб видалити його."
+            };
+            document.getElementById('mode-hint').textContent = hints[mode];
+
+            if (mode === 'cable') showBanner("Оберіть перший пристрій для підключення кабелю");
+            if (mode === 'ping') showBanner("Оберіть пристрій, з якого надіслати пакет (Ping)");
+        }
+
+        function cancelAction() {
+            setMode('select');
+        }
+
+        function showBanner(text) {
+            const banner = document.getElementById('status-banner');
+            document.getElementById('status-banner-text').textContent = text;
+            banner.classList.remove('hidden');
+        }
+
+        function hideBanner() {
+            document.getElementById('status-banner').classList.add('hidden');
+        }
+
+        // ==========================================
+        // РОБОТА З ПРИСТРОЯМИ ТА КАБЕЛЯМИ
+        // ==========================================
+        function addDevice(type, customProps = null) {
+            const workspace = document.getElementById('workspace');
+            const rect = workspace.getBoundingClientRect();
+            
+            // Випадкове зміщення біля центру, щоб пристрої не накладались
+            const offsetX = (Math.random() - 0.5) * 180;
+            const offsetY = (Math.random() - 0.5) * 140;
+
+            const id = customProps?.id || `dev_${Date.now()}_${Math.floor(Math.random()*1000)}`;
+            const count = deviceCounter++;
+            const defaultName = `${DEVICE_META[type].label}-${count}`;
+
+            const device = {
+                id,
+                type,
+                name: customProps?.name || defaultName,
+                x: customProps?.x ?? Math.max(60, Math.min(rect.width - 100, rect.width / 2 + offsetX)),
+                y: customProps?.y ?? Math.max(60, Math.min(rect.height - 120, rect.height / 2 + offsetY)),
+                ip: customProps?.ip || "",
+                mask: customProps?.mask || "255.255.255.0",
+                gateway: customProps?.gateway || "",
+                // Спеціальні поля для роутера (2 інтерфейси)
+                rIp1: customProps?.rIp1 || "",
+                rMask1: customProps?.rMask1 || "255.255.255.0",
+                rIp2: customProps?.rIp2 || "",
+                rMask2: customProps?.rMask2 || "255.255.255.0"
+            };
+
+            devices.push(device);
+            renderAll();
+            if (!customProps) {
+                logEvent(`Додано пристрій: ${device.name}`, "info");
+                setMode('select');
+            }
+            return device;
+        }
+
+        function getDevicePortCount(deviceId) {
+            return cables.filter(c => c.from === deviceId || c.to === deviceId).length;
+        }
+
+        function connectDevices(id1, id2) {
+            if (id1 === id2) return;
+            const d1 = devices.find(d => d.id === id1);
+            const d2 = devices.find(d => d.id === id2);
+            if (!d1 || !d2) return;
+
+            // Перевірка на вже існуюче з'єднання
+            const exists = cables.some(c => (c.from === id1 && c.to === id2) || (c.from === id2 && c.to === id1));
+            if (exists) {
+                logEvent(`Помилка: ${d1.name} та ${d2.name} вже з'єднані!`, "error");
+                return;
+            }
+
+            // Перевірка кількості вільних портів
+            if (getDevicePortCount(id1) >= DEVICE_META[d1.type].maxPorts) {
+                logEvent(`Помилка: у пристрою ${d1.name} немає вільних мережевих портів!`, "error");
+                return;
+            }
+            if (getDevicePortCount(id2) >= DEVICE_META[d2.type].maxPorts) {
+                logEvent(`Помилка: у пристрою ${d2.name} немає вільних мережевих портів!`, "error");
+                return;
+            }
+
+            // Визначення порту роутера (якщо один з пристроїв - роутер)
+            let routerPort = null;
+            if (d1.type === 'router') {
+                const usedPorts = cables.filter(c => c.from === d1.id || c.to === d1.id).map(c => c.routerPort);
+                routerPort = usedPorts.includes(1) ? 2 : 1;
+            } else if (d2.type === 'router') {
+                const usedPorts = cables.filter(c => c.from === d2.id || c.to === d2.id).map(c => c.routerPort);
+                routerPort = usedPorts.includes(1) ? 2 : 1;
+            }
+
+            cables.push({
+                id: `cab_${Date.now()}_${Math.random()}`,
+                from: id1,
+                to: id2,
+                routerPort
+            });
+
+            logEvent(`З'єднано: ${d1.name} ↔ ${d2.name}`, "success");
+            renderAll();
+        }
+
+        function deleteDevice(id) {
+            const dev = devices.find(d => d.id === id);
+            devices = devices.filter(d => d.id !== id);
+            cables = cables.filter(c => c.from !== id && c.to !== id);
+            if (dev) logEvent(`Видалено пристрій: ${dev.name}`, "warn");
+            renderAll();
+        }
+
+        function deleteCable(cableId) {
+            cables = cables.filter(c => c.id !== cableId);
+            logEvent(`Кабель від'єднано`, "warn");
+            renderAll();
+        }
+
+        // ==========================================
+        // ВІЗУАЛІЗАЦІЯ (РЕНДЕРИНГ ПОЛОТНА)
+        // ==========================================
+        function renderAll() {
+            renderCables();
+            renderDevices();
+            lucide.createIcons();
+        }
+
+        function renderDevices() {
+            const container = document.getElementById('devices-layer');
+            container.innerHTML = '';
+
+            devices.forEach(dev => {
+                const meta = DEVICE_META[dev.type];
+                const isSelected = selectedForAction === dev.id;
+                
+                // Формування підпису IP під пристроєм
+                let ipBadge = '';
+                if (dev.type === 'router') {
+                    const p1 = dev.rIp1 || 'не задано';
+                    const p2 = dev.rIp2 || 'не задано';
+                    ipBadge = `<div class="text-[10px] font-mono text-slate-600 bg-white/90 px-1.5 py-0.5 rounded border border-slate-200 mt-0.5 shadow-2xs">P1: ${p1} | P2: ${p2}</div>`;
+                } else if (dev.type !== 'switch') {
+                    ipBadge = dev.ip 
+                        ? `<div class="text-[11px] font-mono font-medium text-blue-700 bg-blue-50/95 px-2 py-0.5 rounded-md border border-blue-200 mt-0.5 shadow-2xs">${dev.ip}</div>`
+                        : `<div class="text-[10px] text-amber-700 bg-amber-50/95 px-1.5 py-0.5 rounded border border-amber-200 mt-0.5">Немає IP</div>`;
+                }
+
+                const el = document.createElement('div');
+                el.className = `absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer group transition-transform ${isSelected ? 'scale-110' : ''}`;
+                el.style.left = `${dev.x}px`;
+                el.style.top = `${dev.y}px`;
+                el.dataset.id = dev.id;
+
+                el.innerHTML = `
+                    <div class="relative p-3.5 rounded-2xl border-2 shadow-md bg-white transition-all ${meta.color} ${isSelected ? 'ring-4 ring-blue-400' : 'group-hover:shadow-lg'}">
+                        <i data-lucide="${meta.icon}" class="w-7 h-7"></i>
+                        ${currentMode === 'delete' ? '<div class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow">✕</div>' : ''}
+                    </div>
+                    <div class="mt-1.5 px-2 py-0.5 bg-white/95 rounded-md text-xs font-bold text-slate-800 shadow-2xs border border-slate-200 whitespace-nowrap">
+                        ${dev.name}
+                    </div>
+                    ${ipBadge}
+                `;
+
+                // Обробка натискання та початку перетягування
+                el.addEventListener('mousedown', (e) => handleDeviceMouseDown(e, dev));
+                el.addEventListener('touchstart', (e) => handleDeviceTouchStart(e, dev), { passive: false });
+
+                container.appendChild(el);
+            });
+        }
+
+        function renderCables() {
+            const svg = document.getElementById('cables-layer');
+            svg.innerHTML = '';
+
+            cables.forEach(cab => {
+                const d1 = devices.find(d => d.id === cab.from);
+                const d2 = devices.find(d => d.id === cab.to);
+                if (!d1 || !d2) return;
+
+                // Невидима товста лінія для зручного кліку (видалення кабелю)
+                const hitLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                hitLine.setAttribute('x1', d1.x);
+                hitLine.setAttribute('y1', d1.y);
+                hitLine.setAttribute('x2', d2.x);
+                hitLine.setAttribute('y2', d2.y);
+                hitLine.setAttribute('stroke', 'transparent');
+                hitLine.setAttribute('stroke-width', '16');
+                hitLine.style.pointerEvents = 'stroke';
+                hitLine.style.cursor = currentMode === 'delete' ? 'pointer' : 'default';
+                hitLine.addEventListener('click', () => {
+                    if (currentMode === 'delete') deleteCable(cab.id);
+                });
+
+                // Основна лінія кабелю
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', d1.x);
+                line.setAttribute('y1', d1.y);
+                line.setAttribute('x2', d2.x);
+                line.setAttribute('y2', d2.y);
+                line.setAttribute('stroke', currentMode === 'delete' ? '#ef4444' : '#475569');
+                line.setAttribute('stroke-width', '3');
+                line.setAttribute('stroke-linecap', 'round');
+
+                svg.appendChild(line);
+                svg.appendChild(hitLine);
+
+                // Індикатори активного порту (зелені трикутники/кружечки біля кінців кабелю як у Packet Tracer)
+                drawLinkIndicator(svg, d1, d2, cab.routerPort && d1.type === 'router' ? `P${cab.routerPort}` : null);
+                drawLinkIndicator(svg, d2, d1, cab.routerPort && d2.type === 'router' ? `P${cab.routerPort}` : null);
+            });
+        }
+
+        function drawLinkIndicator(svg, devA, devB, portLabel) {
+            const dx = devB.x - devA.x;
+            const dy = devB.y - devA.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 60) return;
+
+            // Позиція індикатора на відстані 38px від центру пристрою
+            const ratio = 38 / dist;
+            const ix = devA.x + dx * ratio;
+            const iy = devA.y + dy * ratio;
+
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', ix);
+            circle.setAttribute('cy', iy);
+            circle.setAttribute('r', '4.5');
+            circle.setAttribute('fill', '#22c55e');
+            circle.setAttribute('stroke', '#ffffff');
+            circle.setAttribute('stroke-width', '1.5');
+            svg.appendChild(circle);
+
+            if (portLabel) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', ix);
+                text.setAttribute('y', iy - 8);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', '#b45309');
+                text.setAttribute('font-size', '10');
+                text.setAttribute('font-weight', 'bold');
+                text.textContent = portLabel;
+                svg.appendChild(text);
+            }
+        }
+
+        // ==========================================
+        // ВЗАЄМОДІЯ З ПРИСТРОЯМИ (КЛІК ТА ПЕРЕТЯГУВАННЯ)
+        // ==========================================
+        let mouseDownPos = { x: 0, y: 0 };
+        let hasMoved = false;
+
+        function handleDeviceMouseDown(e, dev) {
+            e.stopPropagation();
+            mouseDownPos = { x: e.clientX, y: e.clientY };
+            hasMoved = false;
+
+            if (currentMode === 'select') {
+                draggingDevice = dev;
+                dragOffset = { x: e.clientX - dev.x, y: e.clientY - dev.y };
+            }
+        }
+
+        function handleDeviceTouchStart(e, dev) {
+            if (e.touches.length !== 1) return;
+            const touch = e.touches[0];
+            mouseDownPos = { x: touch.clientX, y: touch.clientY };
+            hasMoved = false;
+
+            if (currentMode === 'select') {
+                draggingDevice = dev;
+                dragOffset = { x: touch.clientX - dev.x, y: touch.clientY - dev.y };
+            }
+        }
+
+        function setupWorkspaceEvents() {
+            const workspace = document.getElementById('workspace');
+
+            window.addEventListener('mousemove', (e) => {
+                // Малювання тимчасового кабелю під час вибору другого пристрою
+                if (currentMode === 'cable' && selectedForAction) {
+                    const startDev = devices.find(d => d.id === selectedForAction);
+                    if (startDev) {
+                        const rect = workspace.getBoundingClientRect();
+                        const mx = e.clientX - rect.left;
+                        const my = e.clientY - rect.top;
+                        document.getElementById('temp-cable-layer').innerHTML = `
+                            <line x1="${startDev.x}" y1="${startDev.y}" x2="${mx}" y2="${my}" 
+                                  stroke="#3b82f6" stroke-width="2.5" stroke-dasharray="6,6" />
+                        `;
+                    }
+                }
+
+                // Перетягування пристрою
+                if (draggingDevice) {
+                    if (Math.hypot(e.clientX - mouseDownPos.x, e.clientY - mouseDownPos.y) > 4) {
+                        hasMoved = true;
+                    }
+                    const rect = workspace.getBoundingClientRect();
+                    draggingDevice.x = Math.max(40, Math.min(rect.width - 40, e.clientX - dragOffset.x));
+                    draggingDevice.y = Math.max(40, Math.min(rect.height - 60, e.clientY - dragOffset.y));
+                    renderAll();
+                }
+            });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!draggingDevice || e.touches.length !== 1) return;
+                const touch = e.touches[0];
+                if (Math.hypot(touch.clientX - mouseDownPos.x, touch.clientY - mouseDownPos.y) > 4) {
+                    hasMoved = true;
+                }
+                const rect = workspace.getBoundingClientRect();
+                draggingDevice.x = Math.max(40, Math.min(rect.width - 40, touch.clientX - dragOffset.x));
+                draggingDevice.y = Math.max(40, Math.min(rect.height - 60, touch.clientY - dragOffset.y));
+                renderAll();
+            }, { passive: false });
+
+            window.addEventListener('mouseup', (e) => {
+                if (draggingDevice) {
+                    const clickedDev = draggingDevice;
+                    draggingDevice = null;
+                    if (!hasMoved) {
+                        handleDeviceClick(clickedDev);
+                    }
+                }
+            });
+
+            // Обробка кліків у режимах cable, ping, delete
+            document.getElementById('devices-layer').addEventListener('click', (e) => {
+                const devEl = e.target.closest('[data-id]');
+                if (!devEl) return;
+                const dev = devices.find(d => d.id === devEl.dataset.id);
+                if (!dev) return;
+
+                if (currentMode !== 'select') {
+                    handleDeviceClick(dev);
+                }
+            });
+        }
+
+        function handleDeviceClick(dev) {
+            if (currentMode === 'select') {
+                openConfigModal(dev.id);
+            } else if (currentMode === 'delete') {
+                deleteDevice(dev.id);
+            } else if (currentMode === 'cable') {
+                if (!selectedForAction) {
+                    selectedForAction = dev.id;
+                    showBanner(`Обрано: ${dev.name}. Тепер натисніть на другий пристрій.`);
+                    renderAll();
+                } else {
+                    connectDevices(selectedForAction, dev.id);
+                    selectedForAction = null;
+                    document.getElementById('temp-cable-layer').innerHTML = '';
+                    setMode('select');
+                }
+            } else if (currentMode === 'ping') {
+                if (dev.type === 'switch' || dev.type === 'router') {
+                    logEvent(`Оберіть комп'ютер, ноутбук або сервер для відправки пакету.`, "warn");
+                    return;
+                }
+                if (!selectedForAction) {
+                    selectedForAction = dev.id;
+                    showBanner(`Відправник: ${dev.name}. Оберіть пристрій-отримувач.`);
+                    renderAll();
+                } else {
+                    if (selectedForAction === dev.id) {
+                        logEvent(`Не можна надіслати пакет самому собі через мережу.`, "warn");
+                        return;
+                    }
+                    const sourceId = selectedForAction;
+                    selectedForAction = null;
+                    setMode('select');
+                    runPingSimulation(sourceId, dev.id);
+                }
+            }
+        }
+
+        // ==========================================
+        // МЕРЕЖЕВА ЛОГІКА ТА СИМУЛЯЦІЯ ПАКЕТІВ (PING)
+        // ==========================================
+        function isValidIP(ip) {
+            if (!ip) return false;
+            const parts = ip.trim().split('.');
+            if (parts.length !== 4) return false;
+            return parts.every(p => /^\d+$/.test(p) && Number(p) >= 0 && Number(p) <= 255);
+        }
+
+        function getNetworkAddress(ip, mask) {
+            const ipParts = ip.split('.').map(Number);
+            const maskParts = mask.split('.').map(Number);
+            return ipParts.map((part, i) => part & maskParts[i]).join('.');
+        }
+
+        // Пошук маршруту та перевірка конфігурації IP
+        function findNetworkPath(sourceId, targetId) {
+            const src = devices.find(d => d.id === sourceId);
+            const dst = devices.find(d => d.id === targetId);
+
+            if (!isValidIP(src.ip)) {
+                return { ok: false, reason: `На пристрої ${src.name} не налаштована коректна IP-адреса!` };
+            }
+            if (!isValidIP(dst.ip)) {
+                return { ok: false, reason: `На пристрої ${dst.name} не налаштована коректна IP-адреса!` };
+            }
+            if (src.ip === dst.ip) {
+                return { ok: false, reason: `Конфлікт IP-адрес! Обидва пристрої мають однакову адресу ${src.ip}.` };
+            }
+
+            // Пошук фізичного шляху графом (BFS)
+            const queue = [[sourceId]];
+            const visited = new Set([sourceId]);
+            let physicalPath = null;
+
+            while (queue.length > 0) {
+                const path = queue.shift();
+                const currId = path[path.length - 1];
+
+                if (currId === targetId) {
+                    physicalPath = path;
+                    break;
+                }
+
+                const neighbors = cables
+                    .filter(c => c.from === currId || c.to === currId)
+                    .map(c => (c.from === currId ? c.to : c.from));
+
+                for (const nextId of neighbors) {
+                    // Кінцеві вузли (ПК/Ноутбук/Сервер) не пересилають чужий трафік далі
+                    const nextDev = devices.find(d => d.id === nextId);
+                    if (!visited.has(nextId) && (nextId === targetId || nextDev.type === 'switch' || nextDev.type === 'router')) {
+                        visited.add(nextId);
+                        queue.push([...path, nextId]);
+                    }
+                }
+            }
+
+            if (!physicalPath) {
+                return { ok: false, reason: `Немає фізичного з'єднання (кабелю) між ${src.name} та ${dst.name}.` };
+            }
+
+            // Перевірка логічного рівня (підмережі та шлюзи)
+            const srcNet = getNetworkAddress(src.ip, src.mask);
+            const dstNet = getNetworkAddress(dst.ip, dst.mask);
+            const routersInPath = physicalPath
+                .map(id => devices.find(d => d.id === id))
+                .filter(d => d.type === 'router');
+
+            // Випадок 1: Пристрої в одній підмережі
+            if (srcNet === dstNet) {
+                if (routersInPath.length > 0) {
+                    return { ok: false, reason: `Пристрої знаходяться в одній підмережі (${srcNet}), але розділені роутером. Використайте комутатор або різні підмережі.` };
+                }
+                return { ok: true, path: physicalPath };
+            }
+
+            // Випадок 2: Пристрої в різних підмережах (потрібен роутер і шлюзи)
+            if (routersInPath.length === 0) {
+                return { ok: false, reason: `Пристрої у різних підмережах (${srcNet} та ${dstNet}). Для їх зв'язку потрібен Маршрутизатор (Роутер)!` };
+            }
+
+            const router = routersInPath[0];
+            if (!isValidIP(router.rIp1) || !isValidIP(router.rIp2)) {
+                return { ok: false, reason: `На маршрутизаторі ${router.name} не налаштовані IP-адреси обох портів!` };
+            }
+
+            const rNet1 = getNetworkAddress(router.rIp1, router.rMask1);
+            const rNet2 = getNetworkAddress(router.rIp2, router.rMask2);
+
+            // Перевіряємо, чи відповідає шлюз відправника порту роутера в його мережі
+            const expectedSrcGateway = (srcNet === rNet1) ? router.rIp1 : (srcNet === rNet2 ? router.rIp2 : null);
+            if (!expectedSrcGateway) {
+                return { ok: false, reason: `Підмережа ${srcNet} не збігається з налаштуваннями портів роутера ${router.name}.` };
+            }
+            if (src.gateway !== expectedSrcGateway) {
+                return { ok: false, reason: `На ${src.name} невірно вказано Основний шлюз! Має бути ${expectedSrcGateway}.` };
+            }
+
+            // Перевіряємо шлюз отримувача для відповіді
+            const expectedDstGateway = (dstNet === rNet1) ? router.rIp1 : (dstNet === rNet2 ? router.rIp2 : null);
+            if (!expectedDstGateway) {
+                return { ok: false, reason: `Підмережа ${dstNet} не збігається з налаштуваннями портів роутера ${router.name}.` };
+            }
+            if (dst.gateway !== expectedDstGateway) {
+                return { ok: false, reason: `На ${dst.name} невірно вказано Основний шлюз для відповіді! Має бути ${expectedDstGateway}.` };
+            }
+
+            return { ok: true, path: physicalPath };
+        }
+
+        async function runPingSimulation(sourceId, targetId) {
+            const src = devices.find(d => d.id === sourceId);
+            const dst = devices.find(d => d.id === targetId);
+            logEvent(`Ping: ${src.name} (${src.ip || '?'}) → ${dst.name} (${dst.ip || '?'})...`, "info");
+
+            const result = findNetworkPath(sourceId, targetId);
+
+            if (!result.ok) {
+                // Анімуємо невдалий пакет на старті
+                await animatePacketFailure(src);
+                logEvent(`Збій доставки: ${result.reason}`, "error");
+                return;
+            }
+
+            // Анімація руху пакета туди (Запит)
+            await animatePacketAlongPath(result.path, '#3b82f6', 'ICMP');
+            // Анімація руху пакета назад (Відповідь)
+            const reversePath = [...result.path].reverse();
+            await animatePacketAlongPath(reversePath, '#10b981', 'OK');
+
+            logEvent(`Успіх! Відповідь від ${dst.name} (${dst.ip}) отримана за 4 мс.`, "success");
+        }
+
+        function animatePacketAlongPath(nodeIds, color, label) {
+            return new Promise(async (resolve) => {
+                const layer = document.getElementById('packets-layer');
+                const packet = document.createElement('div');
+                packet.className = 'absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-md text-[10px] font-bold text-white shadow-lg px-2 py-1 z-30';
+                packet.style.backgroundColor = color;
+                packet.textContent = label;
+                layer.appendChild(packet);
+
+                for (let i = 0; i < nodeIds.length - 1; i++) {
+                    const startDev = devices.find(d => d.id === nodeIds[i]);
+                    const endDev = devices.find(d => d.id === nodeIds[i + 1]);
+                    if (!startDev || !endDev) continue;
+
+                    await moveElement(packet, startDev.x, startDev.y, endDev.x, endDev.y, 650);
+                }
+
+                packet.remove();
+                resolve();
+            });
+        }
+
+        function animatePacketFailure(dev) {
+            return new Promise((resolve) => {
+                const layer = document.getElementById('packets-layer');
+                const badge = document.createElement('div');
+                badge.className = 'absolute -translate-x-1/2 -translate-y-1/2 bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-lg animate-bounce';
+                badge.style.left = `${dev.x}px`;
+                badge.style.top = `${dev.y - 35}px`;
+                badge.textContent = '✕ Помилка';
+                layer.appendChild(badge);
+                setTimeout(() => {
+                    badge.remove();
+                    resolve();
+                }, 1400);
+            });
+        }
+
+        function moveElement(el, x1, y1, x2, y2, duration) {
+            return new Promise((resolve) => {
+                const startTime = performance.now();
+                function step(now) {
+                    const progress = Math.min((now - startTime) / duration, 1);
+                    el.style.left = `${x1 + (x2 - x1) * progress}px`;
+                    el.style.top = `${y1 + (y2 - y1) * progress}px`;
+                    if (progress < 1) {
+                        requestAnimationFrame(step);
+                    } else {
+                        resolve();
+                    }
+                }
+                requestAnimationFrame(step);
+            });
+        }
+
+        // ==========================================
+        // МОДАЛЬНЕ ВІКНО КОНФІГУРАЦІЇ ТА CMD
+        // ==========================================
+        function openConfigModal(deviceId) {
+            editingDeviceId = deviceId;
+            const dev = devices.find(d => d.id === deviceId);
+            if (!dev) return;
+
+            const meta = DEVICE_META[dev.type];
+            document.getElementById('modal-device-icon').innerHTML = `<i data-lucide="${meta.icon}" class="w-5 h-5"></i>`;
+            document.getElementById('modal-device-title').textContent = dev.name;
+            document.getElementById('modal-device-subtitle').textContent = `Тип: ${meta.label}`;
+            document.getElementById('cfg-name').value = dev.name;
+            document.getElementById('cfg-error').classList.add('hidden');
+
+            // Показуємо відповідні поля залежно від типу пристрою
+            const stdFields = document.getElementById('standard-ip-fields');
+            const routerFields = document.getElementById('router-ip-fields');
+            const switchField = document.getElementById('switch-info-field');
+            const cmdTabBtn = document.getElementById('tab-btn-cmd');
+
+            stdFields.classList.add('hidden');
+            routerFields.classList.add('hidden');
+            switchField.classList.add('hidden');
+
+            if (dev.type === 'switch') {
+                switchField.classList.remove('hidden');
+                cmdTabBtn.classList.add('hidden');
+            } else if (dev.type === 'router') {
+                routerFields.classList.remove('hidden');
+                cmdTabBtn.classList.add('hidden');
+                document.getElementById('cfg-r-ip1').value = dev.rIp1;
+                document.getElementById('cfg-r-mask1').value = dev.rMask1;
+                document.getElementById('cfg-r-ip2').value = dev.rIp2;
+                document.getElementById('cfg-r-mask2').value = dev.rMask2;
+            } else {
+                stdFields.classList.remove('hidden');
+                cmdTabBtn.classList.remove('hidden');
+                document.getElementById('cfg-ip').value = dev.ip;
+                document.getElementById('cfg-mask').value = dev.mask;
+                document.getElementById('cfg-gateway').value = dev.gateway;
+            }
+
+            switchModalTab('ip');
+            initTerminal(dev);
+            document.getElementById('config-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeConfigModal() {
+            document.getElementById('config-modal').classList.add('hidden');
+            editingDeviceId = null;
+        }
+
+        function switchModalTab(tab) {
+            const isIp = tab === 'ip';
+            document.getElementById('tab-content-ip').classList.toggle('hidden', !isIp);
+            document.getElementById('tab-content-cmd').classList.toggle('hidden', isIp);
+
+            document.getElementById('tab-btn-ip').className = `px-4 py-2.5 text-sm font-medium border-b-2 ${isIp ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`;
+            document.getElementById('tab-btn-cmd').className = `px-4 py-2.5 text-sm font-medium border-b-2 ${!isIp ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`;
+
+            if (!isIp) {
+                setTimeout(() => document.getElementById('cmd-input').focus(), 50);
+            }
+        }
+
+        function autoFillIP() {
+            // Знаходимо вільний номер хоста у мережі 192.168.1.X
+            const usedLastOctets = devices
+                .filter(d => d.id !== editingDeviceId && d.ip && d.ip.startsWith('192.168.1.'))
+                .map(d => Number(d.ip.split('.')[3]));
+            
+            let hostNum = 10;
+            while (usedLastOctets.includes(hostNum)) {
+                hostNum++;
+            }
+            document.getElementById('cfg-ip').value = `192.168.1.${hostNum}`;
+            document.getElementById('cfg-mask').value = '255.255.255.0';
+        }
+
+        function saveDeviceConfig() {
+            const dev = devices.find(d => d.id === editingDeviceId);
+            if (!dev) return;
+
+            const errBox = document.getElementById('cfg-error');
+            errBox.classList.add('hidden');
+
+            const newName = document.getElementById('cfg-name').value.trim();
+            if (!newName) {
+                errBox.textContent = "Введіть назву пристрою!";
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            if (dev.type === 'router') {
+                const ip1 = document.getElementById('cfg-r-ip1').value.trim();
+                const mask1 = document.getElementById('cfg-r-mask1').value.trim();
+                const ip2 = document.getElementById('cfg-r-ip2').value.trim();
+                const mask2 = document.getElementById('cfg-r-mask2').value.trim();
+
+                if ((ip1 && !isValidIP(ip1)) || (ip2 && !isValidIP(ip2))) {
+                    errBox.textContent = "Некоректний формат IPv4-адреси порту роутера (приклад: 192.168.1.1).";
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+                dev.rIp1 = ip1;
+                dev.rMask1 = mask1 || "255.255.255.0";
+                dev.rIp2 = ip2;
+                dev.rMask2 = mask2 || "255.255.255.0";
+            } else if (dev.type !== 'switch') {
+                const ip = document.getElementById('cfg-ip').value.trim();
+                const mask = document.getElementById('cfg-mask').value.trim();
+                const gw = document.getElementById('cfg-gateway').value.trim();
+
+                if (ip && !isValidIP(ip)) {
+                    errBox.textContent = "Некоректна IP-адреса! Введіть 4 числа від 0 до 255 через крапку (наприклад: 192.168.1.5).";
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+                if (mask && !isValidIP(mask)) {
+                    errBox.textContent = "Некоректна маска підмережі (стандартна: 255.255.255.0).";
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+                if (gw && !isValidIP(gw)) {
+                    errBox.textContent = "Некоректна IP-адреса основного шлюзу.";
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+
+                dev.ip = ip;
+                dev.mask = mask || "255.255.255.0";
+                dev.gateway = gw;
+            }
+
+            dev.name = newName;
+            logEvent(`Збережено налаштування для ${dev.name}`, "info");
+            renderAll();
+            closeConfigModal();
+        }
+
+        // ==========================================
+        // КОМАНДНИЙ РЯДОК (CMD) ДЛЯ УЧНІВ
+        // ==========================================
+        function initTerminal(dev) {
+            const out = document.getElementById('cmd-output');
+            out.innerHTML = `NetClass OS [Версія 9.0]\nПристрій: ${dev.name}\nВведіть 'help' для списку доступних команд.\n\n`;
+        }
+
+        function handleCmdKey(e) {
+            if (e.key !== 'Enter') return;
+            const input = document.getElementById('cmd-input');
+            const cmdRaw = input.value.trim();
+            input.value = '';
+            if (!cmdRaw) return;
+
+            const out = document.getElementById('cmd-output');
+            out.innerHTML += `<span class="text-white">C:\\&gt; ${cmdRaw}</span>\n`;
+
+            const dev = devices.find(d => d.id === editingDeviceId);
+            const parts = cmdRaw.toLowerCase().split(/\s+/);
+            const cmd = parts[0];
+
+            if (cmd === 'help') {
+                out.innerHTML += `Доступні команди:\n  ipconfig         - показати поточні мережеві налаштування\n  ping [IP-адреса] - перевірити зв'язок з іншим пристроєм\n  cls              - очистити екран терміналу\n\n`;
+            } else if (cmd === 'cls' || cmd === 'clear') {
+                out.innerHTML = '';
+            } else if (cmd === 'ipconfig') {
+                out.innerHTML += `Адаптер Ethernet:\n  IPv4-адреса . . . : ${dev.ip || 'Не призначено'}\n  Маска підмережі . : ${dev.mask}\n  Основний шлюз . . : ${dev.gateway || 'Не вказано'}\n\n`;
+            } else if (cmd === 'ping') {
+                const targetIp = parts[1];
+                if (!targetIp) {
+                    out.innerHTML += `Помилка: вкажіть IP-адресу. Приклад: ping 192.168.1.2\n\n`;
+                } else if (targetIp === dev.ip) {
+                    out.innerHTML += `Обмін пакетами з ${targetIp} по 32 байти:\nВідповідь від ${targetIp}: час <1мс TTL=128\n\n`;
+                } else {
+                    const targetDev = devices.find(d => d.ip === targetIp);
+                    if (!targetDev) {
+                        out.innerHTML += `Обмін пакетами з ${targetIp}...\nПеревищено інтервал очікування запиту (Пристрій не знайдено).\n\n`;
+                    } else {
+                        const res = findNetworkPath(dev.id, targetDev.id);
+                        if (res.ok) {
+                            out.innerHTML += `Обмін пакетами з ${targetIp} (${targetDev.name}) по 32 байти:\nВідповідь від ${targetIp}: число байт=32 час=4мс TTL=128\nВідповідь від ${targetIp}: число байт=32 час=3мс TTL=128\nСтатистика Ping: Відправлено = 2, Отримано = 2 (0% втрат)\n\n`;
+                        } else {
+                            out.innerHTML += `Обмін пакетами з ${targetIp}...\nПомилка: ${res.reason}\n\n`;
+                        }
+                    }
+                }
+            } else {
+                out.innerHTML += `'${cmd}' не є внутрішньою командою. Введіть 'help'.\n\n`;
+            }
+
+            out.scrollTop = out.scrollHeight;
+        }
+
+        // ==========================================
+        // ГОТОВІ НАВЧАЛЬНІ ПРИКЛАДИ (ПРЕСЕТИ)
+        // ==========================================
+        function clearWorkspace() {
+            devices = [];
+            cables = [];
+            deviceCounter = 1;
+            selectedForAction = null;
+            setMode('select');
+            renderAll();
+            logEvent("Робоче полотно очищено.", "info");
+        }
+
+        function loadPreset(presetKey) {
+            if (!presetKey) return;
+            clearWorkspace();
+
+            const workspace = document.getElementById('workspace');
+            const w = workspace.clientWidth || 800;
+            const h = workspace.clientHeight || 500;
+            const cx = w / 2;
+            const cy = h / 2;
+
+            if (presetKey === 'p2p') {
+                const pc1 = addDevice('pc', { name: 'ПК-Учень 1', x: cx - 140, y: cy, ip: '192.168.1.1', mask: '255.255.255.0' });
+                const pc2 = addDevice('pc', { name: 'ПК-Учень 2', x: cx + 140, y: cy, ip: '192.168.1.2', mask: '255.255.255.0' });
+                connectDevices(pc1.id, pc2.id);
+                logEvent("Завантажено: Пряме з'єднання двох ПК. Спробуйте надіслати пакет!", "success");
+            } 
+            else if (presetKey === 'lan') {
+                const sw = addDevice('switch', { name: 'Комутатор-1', x: cx, y: cy - 60 });
+                const pc1 = addDevice('pc', { name: 'ПК-1', x: cx - 180, y: cy + 80, ip: '192.168.1.10', mask: '255.255.255.0' });
+                const pc2 = addDevice('laptop', { name: 'Ноутбук-2', x: cx, y: cy + 100, ip: '192.168.1.11', mask: '255.255.255.0' });
+                const srv = addDevice('server', { name: 'Шкільний Сервер', x: cx + 180, y: cy + 80, ip: '192.168.1.100', mask: '255.255.255.0' });
+                
+                connectDevices(pc1.id, sw.id);
+                connectDevices(pc2.id, sw.id);
+                connectDevices(srv.id, sw.id);
+                logEvent("Завантажено: Локальна мережа класу. Усі пристрої в підмережі 192.168.1.0.", "success");
+            }
+            else if (presetKey === 'routed') {
+                const router = addDevice('router', { 
+                    name: 'Головний Роутер', x: cx, y: cy - 80,
+                    rIp1: '192.168.1.1', rMask1: '255.255.255.0',
+                    rIp2: '192.168.2.1', rMask2: '255.255.255.0'
+                });
+                const sw1 = addDevice('switch', { name: 'Кабінет 1 (Switch)', x: cx - 170, y: cy + 10 });
+                const sw2 = addDevice('switch', { name: 'Кабінет 2 (Switch)', x: cx + 170, y: cy + 10 });
+
+                const pc1 = addDevice('pc', { name: 'ПК-101', x: cx - 220, y: cy + 120, ip: '192.168.1.10', mask: '255.255.255.0', gateway: '192.168.1.1' });
+                const pc2 = addDevice('pc', { name: 'ПК-201', x: cx + 220, y: cy + 120, ip: '192.168.2.10', mask: '255.255.255.0', gateway: '192.168.2.1' });
+
+                connectDevices(router.id, sw1.id);
+                connectDevices(router.id, sw2.id);
+                connectDevices(pc1.id, sw1.id);
+                connectDevices(pc2.id, sw2.id);
+                logEvent("Завантажено: Дві різні підмережі, об'єднані через Маршрутизатор.", "success");
+            }
+            else if (presetKey === 'broken') {
+                const sw = addDevice('switch', { name: 'Комутатор', x: cx, y: cy - 60 });
+                const pc1 = addDevice('pc', { name: 'ПК-Аліса', x: cx - 160, y: cy + 80, ip: '192.168.1.5', mask: '255.255.255.0' });
+                // Навмисна помилка: інша підмережа (192.168.5.6) без роутера!
+                const pc2 = addDevice('pc', { name: 'ПК-Богдан', x: cx + 160, y: cy + 80, ip: '192.168.5.6', mask: '255.255.255.0' });
+                
+                connectDevices(pc1.id, sw.id);
+                connectDevices(pc2.id, sw.id);
+                logEvent("ЗАВДАННЯ: Спробуйте надіслати пакет від Аліси до Богдана, знайдіть помилку в IP-адресі та виправте її!", "warn");
+            }
+
+            // Скидаємо випадаючий список
+            document.getElementById('preset-select').value = "";
+        }
+
+        // ==========================================
+        // ЖУРНАЛ ПОДІЙ ТА ДОВІДКА
+        // ==========================================
+        function logEvent(message, type = "info") {
+            const logBox = document.getElementById('event-log');
+            const time = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            const colors = {
+                info: "text-slate-700",
+                success: "text-emerald-700 font-medium",
+                error: "text-red-600 font-medium",
+                warn: "text-amber-700"
+            };
+
+            const entry = document.createElement('div');
+            entry.className = `${colors[type] || colors.info} leading-snug`;
+            entry.innerHTML = `<span class="text-slate-400">[${time}]</span> ${message}`;
+            
+            logBox.appendChild(entry);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('event-log').innerHTML = '';
+        }
+
+        function toggleHelpModal(show) {
+            document.getElementById('help-modal').classList.toggle('hidden', !show);
+        }
+    </script>
+</body>
+</html>
