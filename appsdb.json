@@ -41,6 +41,13 @@
       "image": "https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/study-programs/refs/heads/main/Other-Images/sprite-paint-pic.jpg",
       "description": "SpritePaint — безкоштовний браузерний редактор для створення піксель-арту та покадрової анімації.",
       "appUrl": "https://spritepaint.com"
+    },
+    {
+      "id": 7,
+      "title": "NetClass 9",
+      "image": "https://raw.githubusercontent.com/InfoStudy-gymnasium201-kyiv/study-programs/refs/heads/main/NetClass9/netclass9-pic.jpg",
+      "description": "Візуальний тренажер, створений для практичного вивчення принципів побудови та налаштування локальних мереж.",
+      "appUrl": "https://infostudy-gymnasium201-kyiv.github.io/study-programs/NetClass9/"
     }
   ]
 }
